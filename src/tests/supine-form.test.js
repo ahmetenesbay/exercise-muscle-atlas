@@ -1,0 +1,86 @@
+// Sırtüstü yerde yapılan hareketlerin duruşu: kollar gövdenin yanında ya da tavana dik ve paralel, ayaklar kalça genişliğinde,
+// düz bacaklar bitişik. Denetimde (crunch, dead bug, lying leg raise) kollar gövdeden 25–35° açık, dizler "V", düz bacaklar
+// tepede ayrık görünüyordu. Kök neden: dünya yönüyle yazılan kolda verilen yön kemiğin yerel ekseni; modelin kolu bağlama
+// duruşunda omuz→dirsek 9°, dirsek→bilek 12° dışa eğik, kalıpların ayrıca verdiği 6–8° dışa açıklıkla toplanıyordu.
+import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
+import catalog from '../data/exercises.json';
+import { PATTERNS } from '../motion/patterns.js';
+import { samplePose } from '../motion/pose.js';
+import { fk } from '../motion/fk.js';
+import { measure } from '../motion/anatomy.js';
+
+const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
+const FRAMES = 8;
+const R2D = 180 / Math.PI;
+const each = (id, fn) => { const m = motionOf(id); for (let f = 0; f < FRAMES; f++) fn(fk(samplePose(m.keys, f / FRAMES)), f); };
+/** Omuz → bilek doğrusunun gövdenin sagital düzleminden dışa açısı (derece). */
+const armOut = (F, s) => {
+  const a = F.pos[`hand_${s}`].clone().sub(F.pos[`upperarm_${s}`]).normalize();
+  return Math.asin(a.dot(new THREE.Vector3(1, 0, 0).applyQuaternion(F.quat.chest)) * (s === 'L' ? 1 : -1)) * R2D;
+};
+const ankles = (F) => F.pos.foot_L.clone().sub(F.pos.foot_R).dot(new THREE.Vector3(1, 0, 0).applyQuaternion(F.quat.pelvis));
+
+describe('lying on the back', () => {
+  for (const id of ['lying_leg_raise', 'glute_bridge']) {
+    it(`${id}: arms lie along the body, hands beside the hips (≤ 10° out)`, () => {
+      each(id, (F, f) => { for (const s of ['L', 'R']) expect(armOut(F, s), `${id} f${f} ${s} arm out (°)`).toBeLessThan(10); });
+    });
+  }
+  it('dead bug: arms point at the ceiling, parallel (≤ 6° out)', () => {
+    const F = fk(motionOf('dead_bug').keys[0]);
+    for (const s of ['L', 'R']) expect(Math.abs(armOut(F, s)), `${s} arm out (°)`).toBeLessThan(6);
+  });
+  for (const id of ['crunch', 'sit_up', 'glute_bridge']) {
+    it(`${id}: feet hip-width apart (ankles ≤ 24 cm)`, () => {
+      each(id, (F, f) => expect(ankles(F), `${id} f${f} ankle gap (m)`).toBeLessThan(0.24));
+    });
+  }
+  for (const id of ['crunch', 'bicycle_crunch']) {
+    it(`${id}: the neck curls with the trunk (chin drawn in, not thrown back): neck flexion ≥ 60% of trunk flexion`, () => {
+      // Denetim: crunch'ın tepesinde baş geriye atık, çene yukarıda görünüyordu (gövde 34° bükülürken boyun 12°).
+      for (const k of motionOf(id).keys) {
+        const M = measure(k);
+        if (M.trunk_flex < 10) continue;
+        expect(M.neck_flex, `${id} neck vs trunk ${M.trunk_flex.toFixed(0)}° (°)`).toBeGreaterThan(0.6 * M.trunk_flex);
+      }
+    });
+  }
+  it('bicycle crunch: the legs pass each other, never both tucked at once (feet ≥ 15 cm apart along the body)', () => {
+    // Denetim: 2 anahtarın eklem uzayındaki ara değeri evre 0.25 ve 0.75'te iki bacağı aynı pozda topluyordu.
+    const m = motionOf('bicycle_crunch');
+    for (let f = 0; f < 16; f++) {
+      const F = fk(samplePose(m.keys, f / 16));
+      const inv = F.quat.pelvis.clone().invert();
+      const d = F.pos.foot_L.clone().sub(F.pos.foot_R).applyQuaternion(inv);
+      expect(Math.hypot(d.y, d.z), `f${f}/16 feet apart in the sagittal plane (m)`).toBeGreaterThan(0.15);
+    }
+  });
+  it('lying leg raise: straight legs stay together all the way up (ankles ≤ 12 cm)', () => {
+    each('lying_leg_raise', (F, f) => expect(ankles(F), `f${f} ankle gap (m)`).toBeLessThan(0.12));
+  });
+});
+
+// Kalça itişi ve köprü: ayaklar kalça genişliğinde, dizler ayakların üstünde, ayak uçları ileri ya da hafif dışa.
+// Denetim (barbell_hip_thrust #1): ayaklar 48 cm (kalça genişliğinin 3,3 katı), dizler dışa açık, uçlar 25° dışa ("wide" duruş).
+const kneesX = (F) => F.pos.shin_L.clone().sub(F.pos.shin_R).dot(new THREE.Vector3(1, 0, 0).applyQuaternion(F.quat.pelvis));
+const toeOut = (F, s) => {
+  const f = new THREE.Vector3(0, 0, 1).applyQuaternion(F.quat[`foot_${s}`]);
+  return Math.atan2(Math.abs(f.x), Math.hypot(f.y, f.z)) * R2D;
+};
+describe('hip thrust and glute bridge: feet under the knees, hip-width apart', () => {
+  for (const id of ['barbell_hip_thrust', 'glute_bridge']) {
+    it(`${id}: ankles hip-width apart (14–24 cm)`, () => {
+      each(id, (F, f) => {
+        expect(ankles(F), `${id} f${f} ankle gap (m)`).toBeLessThan(0.24);
+        expect(ankles(F), `${id} f${f} ankle gap (m)`).toBeGreaterThan(0.14);
+      });
+    });
+    it(`${id}: knees stay over the feet (knee and ankle gaps within 5 cm)`, () => {
+      each(id, (F, f) => expect(Math.abs(kneesX(F) - ankles(F)), `${id} f${f} knee–ankle gap difference (m)`).toBeLessThan(0.05));
+    });
+    it(`${id}: toes point forward or slightly out (≤ 15°)`, () => {
+      each(id, (F, f) => { for (const s of ['L', 'R']) expect(toeOut(F, s), `${id} f${f} ${s} toe-out (°)`).toBeLessThanOrEqual(15); });
+    });
+  }
+});

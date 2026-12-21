@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kas Atlası</title>
+    <meta name="claude:search" content="Döndürülebilen 3D insan kas atlası. Her kas ayrı seçilebilir; tıklayınca Türkçe ve Latince adı, görevi ve o kası çalıştıran gym hareketleri görünür. Koyu zeminde kırmızı anatomik model, arama listesi ve sağda bilgi paneli. Anatomy atlas, muscle map, exercise guide." />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="view" aria-label="3D kas modeli. Sürükleyerek döndürün, tekerlekle yakınlaştırın, bir kasa tıklayın."></canvas>
+
+      <header class="top">
+        <h1>Kas Atlası</h1>
+        <div id="finder"></div>
+      </header>
+
+      <aside id="panel" aria-live="polite"></aside>
+      <aside id="exercises" aria-label="Bütün hareketler"></aside>
+      <div id="playbar" role="status"></div>
+
+      <p id="hint" class="hint">Bir kasa tıkla: adını ve onu çalıştıran hareketleri gör.</p>
+      <nav id="toolbar" class="toolbar" aria-label="Görünüm"></nav>
+
+      <div id="tip" class="tip" hidden></div>
+
+      <div id="loading" class="loading" role="status">
+        <p>Model yükleniyor…</p>
+        <div class="bar"><span id="bar"></span></div>
+      </div>
+
+      <footer class="credit">
+        3D model: <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a>
+        (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>),
+        BodyParts3D'den türetilmiştir (© The Database Center for Life Science, CC BY 4.0). Eğitim amaçlıdır.
+      </footer>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

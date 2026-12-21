@@ -1,0 +1,167 @@
+{
+ "side_lying_lateral_crunch": {
+  "en": "Side-Lying Lateral Crunch (fixed legs)",
+  "tr": "Yan yatarak yan mekik (ayaklar sabit)",
+  "basis": "emg",
+  "sources": [
+   {
+    "short": "Konrad ve ark. 2001",
+    "cite": "Konrad P, Schmitz K, Denner A (2001). Neuromuscular evaluation of trunk-training exercises. J Athl Train 36(2):109-118",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC155519/"
+   }
+  ],
+  "emg": {
+   "external_oblique": {
+    "pct": 97.77,
+    "src": 0,
+    "what": "external oblique — 'Lateral flexion, fixed legs' (side-lying, upper foot crossed over lower leg and fixed, trunk lateral flexion until upper body lifted off ground, bodyweight, n=10); MEAN EMG of the flexion period (repetitions 2-9 averaged), normalized to highest of 12 static MVC tasks; no SD in text; text says supramaximal peaks occur at end of flexion"
+   }
+  },
+  "targets": [
+   "external_oblique",
+   "rectus_abdominis_upper",
+   "rectus_abdominis_lower",
+   "longissimus",
+   "internal_oblique",
+   "quadratus_lumborum"
+  ]
+ },
+ "lateral_hip_lift": {
+  "en": "Lateral Hip Lift (elbow support)",
+  "tr": "Yan kalça kaldırma (dirsek desteğinde)",
+  "basis": "emg",
+  "sources": [
+   {
+    "short": "Konrad ve ark. 2001",
+    "cite": "Konrad P, Schmitz K, Denner A (2001). Neuromuscular evaluation of trunk-training exercises. J Athl Train 36(2):109-118",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC155519/"
+   }
+  ],
+  "emg": {
+   "external_oblique": {
+    "pct": 80.78,
+    "src": 0,
+    "what": "external oblique — 'Lateral hip lift' (elbow and foot support, from hip lowered (30° hip-to-ground) up to neutral 0°, bodyweight, n=10); MEAN EMG of the movement period named 'flexion period' in text (whether it is the lift or the lowering is not clear from text), normalized to highest of 12 static MVC tasks; no SD in text"
+   }
+  },
+  "targets": [
+   "external_oblique",
+   "rectus_abdominis_upper",
+   "rectus_abdominis_lower",
+   "longissimus",
+   "internal_oblique",
+   "quadratus_lumborum"
+  ]
+ },
+ "feet_elevated_side_plank": {
+  "en": "Feet-Elevated Side Plank (side-supported)",
+  "tr": "Ayaklar yükseltilmiş yan plank",
+  "basis": "emg",
+  "sources": [
+   {
+    "short": "Kinney ve ark. 2020",
+    "cite": "Kinney AL, Giel M, Harre B, Heffner K, McCullough T, Savino M, Scott A, Barrios JA (2020; basılı 2021). Surface electromyography of the internal and external oblique muscles during isometric tasks targeting the lateral trunk. J Sport Rehabil 30(2):255-260",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32369764/"
+   }
+  ],
+  "emg": {
+   "internal_oblique": {
+    "pct": 205,
+    "src": 0,
+    "what": "internal oblique — 'feet-elevated side-supported' isometric task, n=63 (35 F); value from ABSTRACT ONLY (full text paywalled, could not be verified; side, mean/peak and SD not seen); normalized to 2 MVC tasks, >100% = exceeds those MVC tasks"
+   },
+   "external_oblique": {
+    "pct": 55,
+    "src": 0,
+    "what": "external oblique — 'feet-elevated side-supported' isometric task, n=63; value from ABSTRACT ONLY (full text paywalled; side, mean/peak and SD not seen); MVC-normalized"
+   }
+  },
+  "targets": [
+   "internal_oblique",
+   "external_oblique",
+   "quadratus_lumborum"
+  ]
+ },
+ "machine_torso_rotation": {
+  "en": "Seated Torso Rotation Machine",
+  "tr": "Torso twist makinesi (oturarak gövde döndürme)",
+  "basis": "emg",
+  "sources": [
+   {
+    "short": "Vinstrup ve ark. 2015",
+    "cite": "Vinstrup J, Sundstrup E, Brandt M, Jakobsen MD, Calatayud J, Andersen LL (2015). Core muscle activity, exercise preference, and perceived exertion during core exercise with elastic resistance versus machine. Scientifica 2015:403068",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4628648/"
+   }
+  ],
+  "emg": {
+   "external_oblique": {
+    "pct": 77,
+    "src": 0,
+    "what": "external oblique, LEFT (agonist: start rotated left, twist to right; right side 41) — torso-twist in machine, 10RM, 3 reps, n=17 untrained men; PEAK RMS averaged over 3 reps, normalized to trunk flexion/extension isometric MVC (not rotation MVC); least-squares mean, 95% CI 64-90 (no SD); Table 2"
+   },
+   "longissimus": {
+    "pct": 32,
+    "src": 0,
+    "what": "erector spinae, RIGHT (left side 18; SENIAM site, mapped to longissimus as elsewhere in catalog; 95% CI 18-46) — torso-twist in machine, 10RM, peak normalized; Table 2"
+   },
+   "rectus_abdominis_upper": {
+    "pct": 16,
+    "src": 0,
+    "what": "rectus abdominis (single SENIAM electrode, whole muscle; same value given to upper and lower) — torso-twist in machine, 10RM, peak normalized; 95% CI 3-29; Table 2"
+   },
+   "rectus_abdominis_lower": {
+    "pct": 16,
+    "src": 0,
+    "what": "rectus abdominis (single SENIAM electrode, whole muscle; same value given to upper and lower) — torso-twist in machine, 10RM, peak normalized; 95% CI 3-29; Table 2"
+   }
+  },
+  "targets": [
+   "external_oblique",
+   "longissimus",
+   "rectus_abdominis_upper",
+   "rectus_abdominis_lower",
+   "internal_oblique"
+  ]
+ },
+ "band_torso_rotation": {
+  "en": "Standing Torso Rotation with Elastic Band",
+  "tr": "Lastikle ayakta gövde döndürme",
+  "basis": "emg",
+  "sources": [
+   {
+    "short": "Vinstrup ve ark. 2015",
+    "cite": "Vinstrup J, Sundstrup E, Brandt M, Jakobsen MD, Calatayud J, Andersen LL (2015). Core muscle activity, exercise preference, and perceived exertion during core exercise with elastic resistance versus machine. Scientifica 2015:403068",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4628648/"
+   }
+  ],
+  "emg": {
+   "external_oblique": {
+    "pct": 54,
+    "src": 0,
+    "what": "external oblique, LEFT (right side 47) — torso-twist with elastic tube (TheraBand, prestretched to 2x resting length), 10RM, 3 reps, n=17 untrained men; PEAK RMS averaged over 3 reps, normalized to trunk flexion/extension isometric MVC (not rotation MVC); least-squares mean, 95% CI 40-67 (no SD); Table 2"
+   },
+   "longissimus": {
+    "pct": 50,
+    "src": 0,
+    "what": "erector spinae, RIGHT (left side 24; SENIAM site, mapped to longissimus as elsewhere in catalog; 95% CI 36-64) — torso-twist with elastic tube, 10RM, peak normalized; Table 2"
+   },
+   "rectus_abdominis_upper": {
+    "pct": 10,
+    "src": 0,
+    "what": "rectus abdominis (single SENIAM electrode, whole muscle; same value given to upper and lower) — torso-twist with elastic tube, 10RM, peak normalized; 95% CI -3 to 24; Table 2"
+   },
+   "rectus_abdominis_lower": {
+    "pct": 10,
+    "src": 0,
+    "what": "rectus abdominis (single SENIAM electrode, whole muscle; same value given to upper and lower) — torso-twist with elastic tube, 10RM, peak normalized; 95% CI -3 to 24; Table 2"
+   }
+  },
+  "targets": [
+   "external_oblique",
+   "longissimus",
+   "rectus_abdominis_upper",
+   "rectus_abdominis_lower",
+   "internal_oblique"
+  ]
+ }
+}

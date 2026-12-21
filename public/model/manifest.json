@@ -1,0 +1,1675 @@
+{
+ "muscles": [
+  {
+   "key": "abductor_digiti_minimi_foot",
+   "region": "Ayak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Abductor_digiti_minimi_of_footl",
+    "Abductor_digiti_minimi_of_footr"
+   ]
+  },
+  {
+   "key": "abductor_digiti_minimi_hand",
+   "region": "El",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Abductor_digiti_minimi_of_handl",
+    "Abductor_digiti_minimi_of_handr"
+   ]
+  },
+  {
+   "key": "abductor_hallucis",
+   "region": "Ayak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Abductor_hallucisl",
+    "Abductor_hallucisr"
+   ]
+  },
+  {
+   "key": "abductor_pollicis_brevis",
+   "region": "El",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Abductor_pollicis_brevisl",
+    "Abductor_pollicis_brevisr"
+   ]
+  },
+  {
+   "key": "abductor_pollicis_longus",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Abductor_pollicis_longusl",
+    "Abductor_pollicis_longusr"
+   ]
+  },
+  {
+   "key": "adductor_brevis",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Adductor_brevisl",
+    "Adductor_brevisr"
+   ]
+  },
+  {
+   "key": "adductor_hallucis",
+   "region": "Ayak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Transverse_head_of_adductor_hallucisl",
+    "Oblique_head_of_adductor_hallucisl",
+    "Transverse_head_of_adductor_hallucisr",
+    "Oblique_head_of_adductor_hallucisr"
+   ]
+  },
+  {
+   "key": "adductor_longus",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Adductor_longusl",
+    "Adductor_longusr"
+   ]
+  },
+  {
+   "key": "adductor_magnus_adductor",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Adductor_magnusl (adductor kısmı)",
+    "(Adductor_minimus)l (adductor kısmı)",
+    "Adductor_magnusr (adductor kısmı)",
+    "(Adductor_minimus)r (adductor kısmı)"
+   ]
+  },
+  {
+   "key": "adductor_magnus_hamstring",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Adductor_magnusl (hamstring kısmı)",
+    "(Adductor_minimus)l (hamstring kısmı)",
+    "Adductor_magnusr (hamstring kısmı)",
+    "(Adductor_minimus)r (hamstring kısmı)"
+   ]
+  },
+  {
+   "key": "adductor_pollicis",
+   "region": "El",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Oblique_head_of_adductor_pollicisl",
+    "Transverse_head_of_adductor_pollicisl",
+    "Transverse_head_of_adductor_pollicisr",
+    "Oblique_head_of_adductor_pollicisr"
+   ]
+  },
+  {
+   "key": "anconeus",
+   "region": "Üst kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Anconeus_musclel",
+    "Anconeus_muscler"
+   ]
+  },
+  {
+   "key": "biceps_brachii_long",
+   "region": "Üst kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Long_head_of_biceps_brachiil",
+    "Long_head_of_biceps_brachiir"
+   ]
+  },
+  {
+   "key": "biceps_brachii_short",
+   "region": "Üst kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Short_head_of_biceps_brachiil",
+    "Short_head_of_biceps_brachiir"
+   ]
+  },
+  {
+   "key": "biceps_femoris_long",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Long_head_of_biceps_femorisl",
+    "Long_head_of_biceps_femorisr"
+   ]
+  },
+  {
+   "key": "biceps_femoris_short",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Short_head_of_biceps_femorisl",
+    "Short_head_of_biceps_femorisr"
+   ]
+  },
+  {
+   "key": "brachialis",
+   "region": "Üst kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Brachialis_musclel",
+    "Brachialis_muscler"
+   ]
+  },
+  {
+   "key": "brachioradialis",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Brachioradialis_musclel",
+    "Brachioradialis_muscler"
+   ]
+  },
+  {
+   "key": "coracobrachialis",
+   "region": "Üst kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Coracobrachialis_musclel",
+    "Coracobrachialis_muscler"
+   ]
+  },
+  {
+   "key": "deltoid_anterior",
+   "region": "Omuz",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Clavicular_part_of_deltoid_musclel",
+    "Clavicular_part_of_deltoid_muscler"
+   ]
+  },
+  {
+   "key": "deltoid_lateral",
+   "region": "Omuz",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Acromial_part_of_deltoid_musclel",
+    "Acromial_part_of_deltoid_muscler"
+   ]
+  },
+  {
+   "key": "deltoid_posterior",
+   "region": "Omuz",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Scapular_spinal_part_of_deltoid_musclel",
+    "Scapular_spinal_part_of_deltoid_muscler"
+   ]
+  },
+  {
+   "key": "diaphragm",
+   "region": "Göğüs",
+   "sides": [
+    "C"
+   ],
+   "sourceNames": [
+    "Diaphragm"
+   ]
+  },
+  {
+   "key": "dorsal_interossei_foot",
+   "region": "Ayak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Dorsal_interossei_muscles_of_footl",
+    "Dorsal_interossei_muscles_of_footr"
+   ]
+  },
+  {
+   "key": "dorsal_interossei_hand",
+   "region": "El",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Dorsal_interossei_muscles_of_handl",
+    "Dorsal_interossei_muscles_of_handr"
+   ]
+  },
+  {
+   "key": "extensor_carpi_radialis_brevis",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Extensor_carpi_radialis_brevisl",
+    "Extensor_carpi_radialis_brevisr"
+   ]
+  },
+  {
+   "key": "extensor_carpi_radialis_longus",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Extensor_carpi_radialis_longusl",
+    "Extensor_carpi_radialis_longusr"
+   ]
+  },
+  {
+   "key": "extensor_carpi_ulnaris",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Humeral_head_of_extensor_carpi_ulnarisl",
+    "Ulnar_head_of_extensor_carpi_ulnarisl",
+    "Ulnar_head_of_extensor_carpi_ulnarisr",
+    "Humeral_head_of_extensor_carpi_ulnarisr"
+   ]
+  },
+  {
+   "key": "extensor_digiti_minimi",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Extensor_digiti_minimil",
+    "Extensor_digiti_minimir"
+   ]
+  },
+  {
+   "key": "extensor_digitorum_brevis",
+   "region": "Ayak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Extensor_digitorum_brevisl",
+    "Extensor_digitorum_brevisr"
+   ]
+  },
+  {
+   "key": "extensor_digitorum_longus",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Extensor_digitorum_longusl",
+    "Extensor_digitorum_longusr"
+   ]
+  },
+  {
+   "key": "extensor_digitorum",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Extensor_digitoruml",
+    "Extensor_digitorumr"
+   ]
+  },
+  {
+   "key": "extensor_hallucis_brevis",
+   "region": "Ayak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Extensor_hallucis_brevisl",
+    "Extensor_hallucis_brevisr"
+   ]
+  },
+  {
+   "key": "extensor_hallucis_longus",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Extensor_hallucis_longusl",
+    "Extensor_hallucis_longusr"
+   ]
+  },
+  {
+   "key": "extensor_indicis",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Extensor_indicisl",
+    "Extensor_indicisr"
+   ]
+  },
+  {
+   "key": "extensor_pollicis_brevis",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Extensor_pollicis_brevisl",
+    "Extensor_pollicis_brevisr"
+   ]
+  },
+  {
+   "key": "extensor_pollicis_longus",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Extensor_pollicis_longusl",
+    "Extensor_pollicis_longusr"
+   ]
+  },
+  {
+   "key": "external_oblique",
+   "region": "Karın",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "External_abdominal_oblique_musclel",
+    "External_abdominal_oblique_muscler"
+   ]
+  },
+  {
+   "key": "fibularis_brevis",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Fibularis_brevis_musclel",
+    "Fibularis_brevis_muscler"
+   ]
+  },
+  {
+   "key": "fibularis_longus",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Fibularis_longus_musclel",
+    "Fibularis_longus_muscler"
+   ]
+  },
+  {
+   "key": "fibularis_tertius",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Fibularis_tertius_musclel",
+    "Fibularis_tertius_muscler"
+   ]
+  },
+  {
+   "key": "flexor_carpi_radialis",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Flexor_carpi_radialisl",
+    "Flexor_carpi_radialisr"
+   ]
+  },
+  {
+   "key": "flexor_carpi_ulnaris",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Humeral_head_of_flexor_carpi_ulnarisl",
+    "Ulnar_head_of_flexor_carpi_ulnarisl",
+    "Humeral_head_of_flexor_carpi_ulnarisr",
+    "Ulnar_head_of_flexor_carpi_ulnarisr"
+   ]
+  },
+  {
+   "key": "flexor_digiti_minimi_foot",
+   "region": "Ayak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Flexor_digiti_minimi_of_footl",
+    "Flexor_digiti_minimi_of_footr"
+   ]
+  },
+  {
+   "key": "flexor_digiti_minimi_hand",
+   "region": "El",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Flexor_digiti_minimi_of_handl",
+    "Flexor_digiti_minimi_of_handr"
+   ]
+  },
+  {
+   "key": "flexor_digitorum_brevis",
+   "region": "Ayak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Flexor_digitorum_brevisl",
+    "Flexor_digitorum_brevisr"
+   ]
+  },
+  {
+   "key": "flexor_digitorum_longus",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Flexor_digitorum_longusl",
+    "Flexor_digitorum_longusr"
+   ]
+  },
+  {
+   "key": "flexor_digitorum_profundus",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Flexor_digitorum_profundusl",
+    "Flexor_digitorum_profundusr"
+   ]
+  },
+  {
+   "key": "flexor_digitorum_superficialis",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Radial_head_of_flexor_digitorum_superficialisl",
+    "Humero-ulnar_head_of_flexor_digitorum_superficialisl",
+    "Humero-ulnar_head_of_flexor_digitorum_superficialisr",
+    "Radial_head_of_flexor_digitorum_superficialisr"
+   ]
+  },
+  {
+   "key": "flexor_hallucis_brevis",
+   "region": "Ayak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Medial_head_of_flexor_hallucis_brevisl",
+    "Lateral_head_of_flexor_hallucis_brevisl",
+    "Medial_head_of_flexor_hallucis_brevisr",
+    "Lateral_head_of_flexor_hallucis_brevisr"
+   ]
+  },
+  {
+   "key": "flexor_hallucis_longus",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Flexor_hallucis_longusl",
+    "Flexor_hallucis_longusr"
+   ]
+  },
+  {
+   "key": "flexor_pollicis_brevis",
+   "region": "El",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Superficial_head_of_flexor_pollicis_brevisl",
+    "Deep_head_of_flexor_pollicis_brevisl",
+    "Deep_head_of_flexor_pollicis_brevisr",
+    "Superficial_head_of_flexor_pollicis_brevisr"
+   ]
+  },
+  {
+   "key": "flexor_pollicis_longus",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Flexor_pollicis_longusl",
+    "Flexor_pollicis_longusr"
+   ]
+  },
+  {
+   "key": "gastrocnemius_lateral",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Lateral_head_of_gastrocnemiusl",
+    "Lateral_head_of_gastrocnemiusr"
+   ]
+  },
+  {
+   "key": "gastrocnemius_medial",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Medial_head_of_gastrocnemiusl",
+    "Medial_head_of_gastrocnemiusr"
+   ]
+  },
+  {
+   "key": "gemelli",
+   "region": "Kalça",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Inferior_gemellus_musclel",
+    "Superior_gemellus_musclel",
+    "Superior_gemellus_muscler",
+    "Inferior_gemellus_muscler"
+   ]
+  },
+  {
+   "key": "gluteus_maximus",
+   "region": "Kalça",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Gluteus_maximus_musclel",
+    "Gluteus_maximus_muscler"
+   ]
+  },
+  {
+   "key": "gluteus_medius",
+   "region": "Kalça",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Gluteus_medius_musclel",
+    "Gluteus_medius_muscler"
+   ]
+  },
+  {
+   "key": "gluteus_minimus",
+   "region": "Kalça",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Gluteus_minimus_musclel",
+    "Gluteus_minimus_muscler"
+   ]
+  },
+  {
+   "key": "gracilis",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Gracilis_musclel",
+    "Gracilis_muscler"
+   ]
+  },
+  {
+   "key": "iliacus",
+   "region": "Kalça",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Iliacus_musclel",
+    "Iliacus_muscler"
+   ]
+  },
+  {
+   "key": "iliocostalis",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Iliocostalis_thoracis_musclel",
+    "Iliocostalis_lumborum_musclel",
+    "Iliocostalis_colli_muscle",
+    "Iliocostalis_thoracis_muscler",
+    "Iliocostalis_lumborum_muscler",
+    "Iliocostalis_colli_muscler"
+   ]
+  },
+  {
+   "key": "infraspinatus",
+   "region": "Omuz",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Infraspinatus_musclel",
+    "Infraspinatus_muscler"
+   ]
+  },
+  {
+   "key": "internal_oblique",
+   "region": "Karın",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Internal_abdominal_oblique_musclel",
+    "Internal_abdominal_oblique_muscler"
+   ]
+  },
+  {
+   "key": "latissimus_dorsi",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Latissimus_dorsi_musclel",
+    "Latissimus_dorsi_muscler"
+   ]
+  },
+  {
+   "key": "levator_ani",
+   "region": "Kalça",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Pubococcygeus_musclel",
+    "Iliococcygeus_musclel",
+    "Pubo-analis_musclel",
+    "Pubo-analis_muscler",
+    "Pubococcygeus_muscler",
+    "Iliococcygeus_muscler"
+   ]
+  },
+  {
+   "key": "levator_scapulae",
+   "region": "Boyun",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Levator_scapulael",
+    "Levator_scapulaer"
+   ]
+  },
+  {
+   "key": "longissimus",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Longissimus_capitis_musclel",
+    "Longissimus_colli_musclel",
+    "Longissimus_thoracis_musclel",
+    "Longissimus_colli_muscler",
+    "Longissimus_capitis_muscler",
+    "Longissimus_thoracis_muscler"
+   ]
+  },
+  {
+   "key": "longus_capitis",
+   "region": "Boyun",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Longus_capitis_musclel",
+    "Longus_capitis_muscler"
+   ]
+  },
+  {
+   "key": "longus_colli",
+   "region": "Boyun",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Longus_colli_musclel",
+    "Longus_colli_muscler"
+   ]
+  },
+  {
+   "key": "lumbricals_foot",
+   "region": "Ayak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Lumbrical_muscles_of_footl",
+    "Lumbrical_muscles_of_footr"
+   ]
+  },
+  {
+   "key": "lumbricals_hand",
+   "region": "El",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Lumbrical_muscles_of_handl",
+    "Lumbrical_muscles_of_handr"
+   ]
+  },
+  {
+   "key": "masseter",
+   "region": "Baş",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Superficial_part_of_masseterl",
+    "Deep_part_of_masseterl",
+    "Deep_part_of_masseterr",
+    "Superficial_part_of_masseterr"
+   ]
+  },
+  {
+   "key": "multifidus",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Multifidus_colli_musclel",
+    "Multifidus_lumborum_musclel",
+    "Multifidus_thoracis_musclel",
+    "Multifidus_thoracis_muscler",
+    "Multifidus_lumborum_muscler",
+    "Multifidus_colli_muscler"
+   ]
+  },
+  {
+   "key": "obturator_externus",
+   "region": "Kalça",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Obturator_externusl",
+    "Obturator_externusr"
+   ]
+  },
+  {
+   "key": "obturator_internus",
+   "region": "Kalça",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Obturator_internusl",
+    "Obturator_internusr"
+   ]
+  },
+  {
+   "key": "opponens_digiti_minimi",
+   "region": "El",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Opponens_digiti_minimi_muscle_of_handl",
+    "Opponens_digiti_minimi_muscle_of_handr"
+   ]
+  },
+  {
+   "key": "opponens_pollicis",
+   "region": "El",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Opponens_pollicis_musclel",
+    "Opponens_pollicis_muscler"
+   ]
+  },
+  {
+   "key": "palmar_interossei",
+   "region": "El",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Palmar_interossei_musclesl",
+    "Palmar_interossei_musclesr"
+   ]
+  },
+  {
+   "key": "palmaris_longus",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Palmaris_longus_musclel",
+    "Palmaris_longus_muscler"
+   ]
+  },
+  {
+   "key": "pectineus",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Pectineus_musclel",
+    "Pectineus_muscler"
+   ]
+  },
+  {
+   "key": "pectoralis_major_clavicular",
+   "region": "Göğüs",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Clavicular_head_of_pectoralis_major_musclel",
+    "Clavicular_head_of_pectoralis_major_muscler"
+   ]
+  },
+  {
+   "key": "pectoralis_major_sternal",
+   "region": "Göğüs",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "(Abdominal_part_of_pectoralis_major_muscle)l",
+    "Sternocostal_head_of_pectoralis_major_musclel",
+    "Sternocostal_head_of_pectoralis_major_muscler",
+    "(Abdominal_part_of_pectoralis_major_muscle)r"
+   ]
+  },
+  {
+   "key": "pectoralis_minor",
+   "region": "Göğüs",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Pectoralis_minor_musclel",
+    "Pectoralis_minor_muscler"
+   ]
+  },
+  {
+   "key": "piriformis",
+   "region": "Kalça",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Piriformis_musclel",
+    "Piriformis_muscler"
+   ]
+  },
+  {
+   "key": "plantar_interossei",
+   "region": "Ayak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Plantar_interossei_musclesl",
+    "Plantar_interossei_musclesr"
+   ]
+  },
+  {
+   "key": "plantaris",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Plantaris_musclel",
+    "Plantaris_muscler"
+   ]
+  },
+  {
+   "key": "popliteus",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Popliteus_musclel",
+    "Popliteus_muscler"
+   ]
+  },
+  {
+   "key": "pronator_quadratus",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Pronator_quadratusl",
+    "Pronator_quadratusr"
+   ]
+  },
+  {
+   "key": "pronator_teres",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Superficial_head_of_pronator_teresl",
+    "Deep_head_of_pronator_teresl",
+    "Superficial_head_of_pronator_teresr",
+    "Deep_head_of_pronator_teresr"
+   ]
+  },
+  {
+   "key": "psoas_major",
+   "region": "Kalça",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Psoas_majorl",
+    "Psoas_majorr"
+   ]
+  },
+  {
+   "key": "pyramidalis",
+   "region": "Karın",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Pyramidalis_musclel",
+    "Pyramidalis_muscler"
+   ]
+  },
+  {
+   "key": "quadratus_femoris",
+   "region": "Kalça",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Quadratus_femoris_musclel",
+    "Quadratus_femoris_muscler"
+   ]
+  },
+  {
+   "key": "quadratus_lumborum",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Quadratus_lumborum_musclel",
+    "Quadratus_lumborum_muscler"
+   ]
+  },
+  {
+   "key": "quadratus_plantae",
+   "region": "Ayak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Quadratus_plantae_musclel",
+    "Quadratus_plantae_muscler"
+   ]
+  },
+  {
+   "key": "rectus_abdominis",
+   "region": "Karın",
+   "sides": [
+    "C",
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Linea_alba",
+    "Rectus_abdominis_musclel",
+    "Rectus_abdominis_muscler"
+   ]
+  },
+  {
+   "key": "rectus_femoris",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Rectus_femoris_musclel",
+    "Rectus_femoris_muscler"
+   ]
+  },
+  {
+   "key": "rhomboid_major",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Rhomboid_major_musclel",
+    "Rhomboid_major_muscler"
+   ]
+  },
+  {
+   "key": "rhomboid_minor",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Rhomboid_minor_musclel",
+    "Rhomboid_minor_muscler"
+   ]
+  },
+  {
+   "key": "sartorius",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Sartorius_musclel",
+    "Sartorius_muscler"
+   ]
+  },
+  {
+   "key": "scalenes",
+   "region": "Boyun",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Scalenus_anterior_musclel",
+    "Scalenus_posterior_musclel",
+    "Scalenus_medius_musclel",
+    "Scalenus_posterior_muscler",
+    "Scalenus_medius_muscler",
+    "Scalenus_anterior_muscler"
+   ]
+  },
+  {
+   "key": "semimembranosus",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Semimembranosus_musclel",
+    "Semimembranosus_muscler"
+   ]
+  },
+  {
+   "key": "semispinalis",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Semispinalis_thoracis_musclel",
+    "Semispinalis_colli_musclel",
+    "Semispinalis_colli_muscler",
+    "Semispinalis_thoracis_muscler"
+   ]
+  },
+  {
+   "key": "semitendinosus",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Semitendinosus_musclel",
+    "Semitendinosus_muscler"
+   ]
+  },
+  {
+   "key": "serratus_anterior",
+   "region": "Göğüs",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Serratus_anterior_musclel",
+    "Serratus_anterior_muscler"
+   ]
+  },
+  {
+   "key": "serratus_posterior_inferior",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Serratus_posterior_inferior_musclel",
+    "Serratus_posterior_inferior_muscler"
+   ]
+  },
+  {
+   "key": "serratus_posterior_superior",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Serratus_posterior_superior_musclel",
+    "Serratus_posterior_superior_muscler"
+   ]
+  },
+  {
+   "key": "soleus",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Soleus_musclel",
+    "Soleus_muscler"
+   ]
+  },
+  {
+   "key": "spinalis",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Spinalis_thoracis_musclel",
+    "Spinalis_colli_musclel",
+    "Spinalis_capitis_musclel",
+    "Spinalis_capitis_muscler",
+    "Spinalis_thoracis_muscler",
+    "Spinalis_colli_muscler"
+   ]
+  },
+  {
+   "key": "splenius",
+   "region": "Boyun",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Splenius_colli_musclel",
+    "Splenius_capitis_musclel",
+    "Splenius_capitis_muscler",
+    "Splenius_colli_muscler"
+   ]
+  },
+  {
+   "key": "sternocleidomastoid",
+   "region": "Boyun",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Sternocleidomastoid_musclel",
+    "Sternocleidomastoid_muscler"
+   ]
+  },
+  {
+   "key": "suboccipitals",
+   "region": "Boyun",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Rectus_posterior_major_capitis_musclel",
+    "Rectus_posterior_minor_capitis_musclel",
+    "Obliquus_inferior_capitis_musclel",
+    "Obliquus_superior_capitis_musclel",
+    "Obliquus_superior_capitis_muscler",
+    "Rectus_posterior_major_capitis_muscler",
+    "Rectus_posterior_minor_capitis_muscler",
+    "Obliquus_inferior_capitis_muscler"
+   ]
+  },
+  {
+   "key": "subscapularis",
+   "region": "Omuz",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Subscapularis_musclel",
+    "Subscapularis_muscler"
+   ]
+  },
+  {
+   "key": "supinator",
+   "region": "Ön kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Supinatorl",
+    "Supinatorr"
+   ]
+  },
+  {
+   "key": "supraspinatus",
+   "region": "Omuz",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Supraspinatus_musclel",
+    "Supraspinatus_muscler"
+   ]
+  },
+  {
+   "key": "temporalis",
+   "region": "Baş",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Temporalis_musclel",
+    "Temporalis_muscler"
+   ]
+  },
+  {
+   "key": "tensor_fasciae_latae",
+   "region": "Kalça",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Tensor_fasciae_latael",
+    "Tensor_fasciae_lataer"
+   ]
+  },
+  {
+   "key": "teres_major",
+   "region": "Omuz",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Teres_major_musclel",
+    "Teres_major_muscler"
+   ]
+  },
+  {
+   "key": "teres_minor",
+   "region": "Omuz",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Teres_minor_musclel",
+    "Teres_minor_muscler"
+   ]
+  },
+  {
+   "key": "tibialis_anterior",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Tibialis_anterior_musclel",
+    "Tibialis_anterior_muscler"
+   ]
+  },
+  {
+   "key": "tibialis_posterior",
+   "region": "Alt bacak",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Tibialis_posterior_musclel",
+    "Tibialis_posterior_muscler"
+   ]
+  },
+  {
+   "key": "transversus_abdominis",
+   "region": "Karın",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Transversus_abdominis_musclel",
+    "Transversus_abdominis_muscler"
+   ]
+  },
+  {
+   "key": "trapezius_lower",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Descending_part_of_trapezius_musclel",
+    "Descending_part_of_trapezius_muscler"
+   ]
+  },
+  {
+   "key": "trapezius_middle",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Transverse_part_of_trapezius_musclel",
+    "Transverse_part_of_trapezius_muscler"
+   ]
+  },
+  {
+   "key": "trapezius_upper",
+   "region": "Sırt",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Ascending_part_of_trapezius_musclel",
+    "Ascending_part_of_trapezius_muscler"
+   ]
+  },
+  {
+   "key": "triceps_brachii_lateral",
+   "region": "Üst kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Lateral_head_of_triceps_brachiil",
+    "Lateral_head_of_triceps_brachiir"
+   ]
+  },
+  {
+   "key": "triceps_brachii_long",
+   "region": "Üst kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Long_head_of_triceps_brachiil",
+    "Long_head_of_triceps_brachiir"
+   ]
+  },
+  {
+   "key": "triceps_brachii_medial",
+   "region": "Üst kol",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Medial_head_of_triceps_brachiil",
+    "Medial_head_of_triceps_brachiir"
+   ]
+  },
+  {
+   "key": "vastus_intermedius",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Vastus_intermedius_musclel",
+    "Vastus_intermedius_muscler"
+   ]
+  },
+  {
+   "key": "vastus_lateralis",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Vastus_lateralis_musclel",
+    "Vastus_lateralis_muscler"
+   ]
+  },
+  {
+   "key": "vastus_medialis",
+   "region": "Uyluk",
+   "sides": [
+    "L",
+    "R"
+   ],
+   "sourceNames": [
+    "Vastus_medialis_musclel",
+    "Vastus_medialis_muscler"
+   ]
+  }
+ ],
+ "tendons": [
+  "calcaneal_tendon",
+  "iliotibial_tract"
+ ],
+ "bones": [
+  "skeleton"
+ ],
+ "joints": [
+  "pelvis",
+  "spine",
+  "chest",
+  "neck",
+  "head",
+  "clavicle_L",
+  "upperarm_L",
+  "forearm_L",
+  "hand_L",
+  "fingers_L",
+  "clavicle_R",
+  "upperarm_R",
+  "forearm_R",
+  "hand_R",
+  "fingers_R",
+  "thigh_L",
+  "shin_L",
+  "foot_L",
+  "thigh_R",
+  "shin_R",
+  "foot_R"
+ ],
+ "stats": {
+  "muscleCount": 131,
+  "meshCount": 262,
+  "joints": 21,
+  "muscleRatio": 1,
+  "boneRatio": 0.6,
+  "glbBytes": 7090228,
+  "jsonBytes": 9311809
+ }
+}
