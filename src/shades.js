@@ -1,15 +1,15 @@
-// Komşu kaslara farklı ton: kaslar tek bir kırmızı kütle gibi görünmesin.
+// Different shades for neighbouring muscles: so the muscles don't look like one red mass.
 
-// Gerçek kas kırmızısının tonları; komşu kaslar açık/koyu farkıyla ayrılır.
+// Shades of real muscle red; neighbouring muscles are told apart by light/dark contrast.
 export const MUSCLE_SHADES = ['#a8352a', '#7a2320', '#c4503f', '#8f2a30', '#b2442e', '#651d1d', '#cf6250', '#94372a'];
 
 /**
- * Hangi kasların yüzeyi birbirine değiyor, ne kadar uzun bir sınır boyunca?
- * Köşe noktaları `cell` boyutlu ızgaraya (ve yarım hücre kaydırılmış ikinci ızgaraya) dağıtılır;
- * aynı hücreyi paylaşan her kas çifti için ağırlık 1 artar.
- * @param {Array<{key: string, positions: ArrayLike<number>}>} meshes dünya koordinatında (metre)
- * @param {number} cell metre
- * @returns {Map<string, Map<string, number>>} kas → (komşu kas → temas ağırlığı)
+ * Which muscle surfaces touch each other, and along how long a border?
+ * Vertices are distributed into a grid of size `cell` (and a second grid shifted by half a cell);
+ * for each muscle pair sharing a cell the weight goes up by 1.
+ * @param {Array<{key: string, positions: ArrayLike<number>}>} meshes in world coordinates (metres)
+ * @param {number} cell metres
+ * @returns {Map<string, Map<string, number>>} muscle → (neighbour muscle → contact weight)
  */
 export function contactGraph(meshes, cell = 0.01) {
   const graph = new Map();
@@ -49,11 +49,11 @@ export function contactGraph(meshes, cell = 0.01) {
 }
 
 /**
- * Ağırlıklı açgözlü graf boyama: her kas, aynı tonu taşıyan komşularıyla toplam temas
- * ağırlığı en küçük olan tonu alır. Ton yetmezse yalnızca en kısa sınırlar aynı tonu paylaşır.
- * @param {Map<string, Map<string, number>>} graph contactGraph çıktısı
+ * Weighted greedy graph colouring: each muscle takes the shade with the smallest total contact weight
+ * with neighbours of that shade. If shades run out, only the shortest borders share a shade.
+ * @param {Map<string, Map<string, number>>} graph output of contactGraph
  * @param {{paletteSize?: number}} [opts]
- * @returns {Map<string, number>} kas → ton indeksi
+ * @returns {Map<string, number>} muscle → shade index
  */
 export function assignShades(graph, { paletteSize = MUSCLE_SHADES.length } = {}) {
   const total = (k) => [...graph.get(k).values()].reduce((a, b) => a + b, 0);

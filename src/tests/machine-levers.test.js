@@ -1,5 +1,5 @@
-// Bütün makineler: mavi parça yok; bacak makinelerinin kolları sert ve çalışan eklemin ekseninde döner, ucu pedde / silindirde;
-// elleri boşta kalan makinelerde yan tutamaklar avuçlarda.
+// All machines: no blue parts; the arms of the leg machines are rigid and turn on the axis of the working joint, their end on the pad / roller;
+// on machines where the hands are free, the side handles are in the palms.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -25,7 +25,7 @@ describe('no blue machine parts', () => {
       obj.traverse((o) => {
         if (!o.isMesh) return;
         const { r, g, b } = o.material.color;
-        // Doğrusal renk: eski mavi kol (#2d5a86) b/maks(r,g) ≈ 2,3; çerçeve / krom gibi nötr griler < 1,4.
+        // Linear colour: the old blue arm (#2d5a86) has b/max(r,g) ≈ 2.3; neutral greys such as frame / chrome < 1.4.
         expect(b / Math.max(r, g, 1e-3), `${id} ${o.parent?.name ?? ''} is blue`).toBeLessThan(1.6);
       });
     });
@@ -47,7 +47,7 @@ describe('leg machine levers are rigid and turn about the trained joint', () => 
         placeProp(obj, jointsOf(F));
         for (const s of ['L', 'R']) {
           const lever = obj.getObjectByName(`lever_${s}`);
-          // Dönme ekseni sabit (dünya x ya da y); konum pivotta.
+          // The rotation axis is fixed (world x or y); position at the pivot.
           expect(ax.clone().applyQuaternion(lever.quaternion).dot(ax)).toBeCloseTo(1, 6);
           const p0 = ref[s]?.p ?? lever.position.clone();
           expect(lever.position.distanceTo(p0)).toBeLessThan(1e-9);
@@ -55,12 +55,12 @@ describe('leg machine levers are rigid and turn about the trained joint', () => 
           const r = end.distanceTo(lever.position);
           ref[s] ??= { p: p0, r };
           expect(r).toBeCloseTo(ref[s].r, 6);
-          // Uç, pedin / silindirin yanında (silindir mili ±0,21 m; kalça makinesinde diz pedi).
+          // The end is next to the pad / roller (roller shaft ±0.21 m; knee pad on the hip machine).
           let pad;
           if (MACHINE_OF[id] === 'hip_ab') {
-            // Kalça makinesi: uç diz pedinin dış yanında (dış ped) ya da pedin altında pivot hizasında (iç ped).
+            // Hip machine: the end is outside the knee pad (outer pad) or below the pad at pivot level (inner pad).
             pad = obj.getObjectByName(`kneepad_${s}`).position.clone();
-            // Ped dizin yanında kalır.
+            // The pad stays next to the knee.
             expect(Math.hypot(pad.x - F.pos[`shin_${s}`].x, pad.z - F.pos[`shin_${s}`].z) - spec.padOut, `f${f} ${s} knee pad off the knee`).toBeLessThan(0.03);
             const side = new THREE.Vector3(1, 0, 0).applyQuaternion(obj.getObjectByName(`kneepad_${s}`).quaternion).multiplyScalar(s === 'L' ? 1 : -1);
             if (spec.pads === 'inside') side.negate();
@@ -79,9 +79,9 @@ describe('idle hands hold side handles', () => {
     return spec?.sideHandles && typeof spec.sideHandles === 'object';
   });
   it('lying leg curl has front handles', () => expect(ids).toContain('lying_leg_curl'));
-  // Tutamaklı makinelerde iki el tutamakta: leg press'te koltuğun yan tutamakları, hack squat / ayakta calf'ta omuz pedlerinin
-  // tutamakları (pedlerle birlikte kayar). Eskiden leg press'te eller dizde / kalça yanında havadaydı (tutamak boş), hack squat'ta
-  // tutamak eli izleyen yüzen bir saptı (denetim leg_press #2, hack_squat #1).
+  // On machines with handles both hands are on the handles: the seat's side handles in the leg press, the shoulder pad handles in the hack squat / standing calf
+  // (they slide with the pads). In the leg press the hands used to be in the air by the knees / hips (handle empty), in the hack squat
+  // the handle was a floating grip following the hand (visual review leg_press #2, hack_squat #1).
   it('every machine with handles has the hands on them', () => {
     expect(ids).toEqual(expect.arrayContaining(['leg_press', 'leg_press_calf_raise', 'hack_squat', 'standing_calf_raise', 'lying_leg_curl']));
   });
@@ -94,8 +94,8 @@ describe('idle hands hold side handles', () => {
         expect(gripPoint(F, s, new THREE.Vector3()).distanceTo(at), `f${f} ${s} palm → handle (m)`).toBeLessThan(0.015);
       }
     });
-    // Tutamağı tutan kol gövdenin yanında: üst kol göğsün orta düzleminden en çok 40° yana açılır. Eskiden yatarak leg curl'de kollar
-    // 62° "kanat gibi" açıktı (denetim lying_leg_curl #1).
+    // The arm holding the handle is beside the torso: the upper arm opens at most 40° sideways from the chest mid-plane. In the lying leg curl the arms used to be
+    // flared 62° like wings (visual review lying_leg_curl #1).
     it(`${id}: the elbows stay by the body (no winged arms)`, () => {
       const m = motionOf(id);
       for (const [f, F] of frames(m).entries()) for (const s of ['L', 'R']) {
@@ -117,7 +117,7 @@ describe('lying leg curl machine', () => {
     expect(Math.abs(lp.z - F.pos.shin_L.z)).toBeLessThan(0.02);
     const obj = createProp(spec);
     placeProp(obj, jointsOf(F));
-    // Pedler (döşeme): gövdenin hemen altında, dizlerin ötesine taşmaz.
+    // Pads (upholstery): right under the torso, not extending past the knees.
     const box = new THREE.Box3();
     obj.updateMatrixWorld(true);
     obj.traverse((o) => { if (o.isMesh && o.material.name === '' && o.material.roughness === 0.85) box.expandByObject(o); });

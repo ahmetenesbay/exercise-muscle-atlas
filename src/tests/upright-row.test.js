@@ -1,7 +1,7 @@
-// Barbell upright row: üst tutuşla bar uyluktan gövdeye yakın dikey yükselir; tepede bar üst göğüste, köprücüklerin hemen altında,
-// dirsekler yana açık, omuz hizasında ve bileklerden yukarıda (ön kol içe-yukarı eğik). Eskiden tepedeki avuç hedefi omuzun ~22 cm
-// altındaydı: bar alt kaburga / üst karın hizasında kalıyor, dirsekler omuz hizasındayken ön kollar dikeye yakın sarkıyordu
-// (denetim barbell_upright_row #1, #2).
+// Barbell upright row: with an overhand grip the bar rises vertically from the thigh, close to the torso; at the top the bar is at the upper chest, just below the clavicles,
+// elbows out to the side, at shoulder level and above the wrists (forearm slanted in and up). The palm target at the top used to be ~22 cm below the shoulder:
+// the bar stayed at lower rib / upper abdomen level, and with the elbows at shoulder level the forearms hung nearly vertical
+// (visual review barbell_upright_row #1, #2).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -13,7 +13,7 @@ import { loadBody, skinMatrices, skin } from './helpers/body-model.js';
 
 const ID = 'barbell_upright_row';
 const PHASES = 24;
-/** Barın yarıçapı (props.js barbell sapı ~2,8 cm çap). */
+/** Radius of the bar (props.js barbell handle ~2.8 cm diameter). */
 const BAR_R = 0.014;
 
 describe('barbell upright row: the bar rises to the upper chest, elbows lead above the wrists', async () => {
@@ -45,7 +45,7 @@ describe('barbell upright row: the bar rises to the upper chest, elbows lead abo
       .filter(({ dom }) => dom.some((d) => TORSO.has(d)));
     for (const [i, F] of frames.entries()) {
       const mats = skinMatrices(F, J);
-      // Barın iki el arasındaki bölümü.
+      // The section of the bar between the two hands.
       const bar = new THREE.Line3(gripPoint(F, 'L', new THREE.Vector3()), gripPoint(F, 'R', new THREE.Vector3()));
       let d = Infinity;
       const q = new THREE.Vector3(), v = new THREE.Vector3();

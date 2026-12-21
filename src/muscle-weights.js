@@ -1,13 +1,13 @@
-// Kas köşelerinin deri ağırlıklarını kasın kendi kemiklerine sınırlar (muscle-joints.js tablosu).
-// İzin verilmeyen bir kemiğe düşen ağırlık, köşeye en yakın izinli kemik parçasına taşınır.
+// Restricts muscle vertex skin weights to the muscle's own bones (muscle-joints.js table).
+// Weight on a disallowed bone is moved to the allowed bone segment nearest to the vertex.
 
-/** Parçanın uç noktası yoksa eklemden bu yönde uzatılır (m). */
+/** If a segment has no end point, it is extended from the joint in this direction (m). */
 const TIP = {
   head: [0, 0.2, 0.02],
   fingers_L: [0.004, -0.09, 0.02], fingers_R: [-0.004, -0.09, 0.02],
   foot_L: [0, -0.04, 0.16], foot_R: [0, -0.04, 0.16],
 };
-/** Eklem → parçanın öbür ucundaki eklem. */
+/** Joint → joint at the other end of the segment. */
 const NEXT = {
   pelvis: 'spine', spine: 'chest', chest: 'neck', neck: 'head',
   clavicle_L: 'upperarm_L', upperarm_L: 'forearm_L', forearm_L: 'hand_L', hand_L: 'fingers_L',
@@ -16,10 +16,10 @@ const NEXT = {
 };
 
 /**
- * Kürek kemiğinin köşeleri (bağlama duruşu, m; iskelet mesh'inin clavicle_L köşelerinden ölçüldü, sağ taraf x'in aynası).
- * Omuz kuşağı eklemi (clavicle_S) köprücükle birlikte kürek kemiğini de döndürür; ama köprücüğün tek doğru parçası
- * kürek kemiğini temsil etmiyordu: kürek kemiği üstündeki rotator cuff ve teres major köşelerinin kaburga (göğüs)
- * payı "en yakın izinli parça" olarak humerusa gidiyor, kol kalkınca kasın kürek kemiğindeki ucu kolla birlikte uçuyordu.
+ * Shoulder blade points (bind pose, m; measured from the clavicle_L vertices of the skeleton mesh, the right side is the x mirror).
+ * The shoulder girdle joint (clavicle_S) rotates the shoulder blade along with the clavicle; but the single clavicle segment did not
+ * represent the shoulder blade: the chest (rib) share of rotator cuff and teres major vertices on the blade went to the humerus as
+ * "nearest allowed segment", so when the arm rose the muscle's end on the blade flew along with the arm.
  */
 const SCAPULA_L = {
   superiorAngle: [0.082, 1.401, -0.09], spineRoot: [0.061, 1.359, -0.112], inferiorAngle: [0.094, 1.245, -0.113],
@@ -30,16 +30,16 @@ export const SCAPULA = {
   R: Object.fromEntries(Object.entries(SCAPULA_L).map(([k, [x, y, z]]) => [k, [-x, y, z]])),
 };
 /**
- * Kürek kemiğini çizen parçalar: iç kenar (üst açı → spina kökü → alt açı) ve spina (kök → akromiyon). Dış kenar yok:
- * koltuk altında humerusa daha yakın olan triceps uzun başı köşeleri ona çekilip kol kalkınca yırtılıyordu.
+ * Segments that draw the shoulder blade: medial border (superior angle → root of spine → inferior angle) and spine (root → acromion).
+ * No lateral border: triceps long head vertices in the armpit, closer to the humerus, were pulled to it and tore when the arm rose.
  */
 const scapulaSegments = (s) => [
   [s.superiorAngle, s.spineRoot], [s.spineRoot, s.inferiorAngle], [s.spineRoot, s.acromion],
 ];
 
 /**
- * Bağlama duruşunda her eklemin kemik parçası (eklem merkezinden bir sonraki ekleme). Omuz kuşağı (clavicle_S)
- * köprücük parçasına ek olarak kürek kemiğinin parçalarını da taşır: değer tek parça [a, b] ya da parça listesidir.
+ * Bone segment of each joint in the bind pose (joint centre to the next joint). The shoulder girdle (clavicle_S) also
+ * carries the shoulder blade segments besides the clavicle: a value is a single segment [a, b] or a list of segments.
  * @param {Record<string, number[]>} bindPos
  * @returns {Record<string, [number[], number[]] | [number[], number[]][]>}
  */
@@ -53,7 +53,7 @@ export function boneSegments(bindPos) {
   return out;
 }
 
-/** Tek parça ya da parça listesi → parça listesi. */
+/** Single segment or segment list → segment list. */
 const segList = (s) => (typeof s[0][0] === 'number' ? [s] : s);
 
 function segDist2(x, y, z, [a, b]) {
@@ -66,27 +66,27 @@ function segDist2(x, y, z, [a, b]) {
 }
 
 /**
- * İzinli payı olmayan köşede yasak ağırlık en yakın izinli kemik parçasına ve ondan en çok bu kadar uzaktaki parçalara
- * azalarak paylaşılır (m): sert "en yakın" kararı iki kemiğe neredeyse eşit uzak komşu köşeleri ayrı kemiklere veriyordu.
+ * On a vertex with no allowed share, the forbidden weight is shared among the nearest allowed bone segment and segments at most
+ * this much farther, with falloff (m): a hard "nearest" decision gave neighbouring vertices almost equidistant from two bones to different bones.
  */
 export const RESTRICT_BLEND = 0.03;
 /**
- * Köşenin izinli payı (toplamın) en az bu orandaysa yasak pay tamamen izinli payların oranında dağılır: ham ağırlık
- * kemiklere yakınlıkla verildiği için bu, aktarımı yalnız izinli kemiklerle yapmaya denk düşer ve komşu köşeler aynı
- * oranı alır. Daha az izinli payda en yakın parça kuralıyla doğrusal karışır.
+ * If the vertex's allowed share is at least this fraction (of the total), the forbidden share is spread in proportion to the
+ * allowed shares: raw weights are given by closeness to bones, so this is like transferring with allowed bones only, and neighbouring
+ * vertices get the same ratio. With a smaller allowed share it blends linearly with the nearest-segment rule.
  */
 export const RESTRICT_OWN = 0.5;
 
 /**
- * Köşe ağırlıklarını yerinde düzeltir: izin verilmeyen eklemdeki ağırlık köşenin izinli paylarının oranında
- * (RESTRICT_OWN), izinli payı azsa en yakın izinli kemik parçalarına (RESTRICT_BLEND) dağılır. Toplam değişmez.
- * @param {ArrayLike<number>} positions bağlama duruşu, metre
- * @param {Uint16Array|number[]} skinIndex köşe başına 4
- * @param {Float32Array|number[]} skinWeight köşe başına 4
- * @param {(string|null)[]} jointOf kemik indeksi → eklem adı
- * @param {string[]} allowed izinli eklem adları
- * @param {ReturnType<typeof boneSegments>} segments boneSegments çıktısı
- * @returns {number} değişen köşe sayısı
+ * Fixes vertex weights in place: weight on a disallowed joint is spread in proportion to the vertex's allowed shares
+ * (RESTRICT_OWN), or, if the allowed share is small, onto the nearest allowed bone segments (RESTRICT_BLEND). The total is unchanged.
+ * @param {ArrayLike<number>} positions bind pose, metres
+ * @param {Uint16Array|number[]} skinIndex 4 per vertex
+ * @param {Float32Array|number[]} skinWeight 4 per vertex
+ * @param {(string|null)[]} jointOf bone index → joint name
+ * @param {string[]} allowed allowed joint names
+ * @param {ReturnType<typeof boneSegments>} segments output of boneSegments
+ * @returns {number} number of changed vertices
  */
 export function restrictWeights(positions, skinIndex, skinWeight, jointOf, allowed, segments) {
   const okList = [...new Set(allowed.map((j) => jointOf.indexOf(j)).filter((i) => i >= 0))];
@@ -94,7 +94,7 @@ export function restrictWeights(positions, skinIndex, skinWeight, jointOf, allow
   const isOk = new Uint8Array(jointOf.length);
   for (const i of okList) isOk[i] = 1;
   const segs = okList.map((i) => segList(segments[jointOf[i]]));
-  /** eklem indeksi → ağırlık: köşenin izinli payları + paylaşılan yasak pay */
+  /** joint index → weight: the vertex's allowed shares + the shared forbidden share */
   const acc = new Float64Array(jointOf.length), dist = new Float64Array(okList.length);
   let changed = 0;
   for (let v = 0; v < skinWeight.length / 4; v++) {
@@ -125,7 +125,7 @@ export function restrictWeights(positions, skinIndex, skinWeight, jointOf, allow
       for (let k = 0; k < okList.length; k++) acc[okList[k]] += (bad * (1 - keep) * dist[k]) / sum;
     }
     const all = okList.filter((i) => acc[i] > 1e-6).map((i) => [i, acc[i]]).sort((p, q) => q[1] - p[1]);
-    // 4 yuvaya sığmayan en hafif paylar en ağıra eklenir.
+    // The lightest shares that don't fit in 4 slots are added to the heaviest.
     while (all.length > 4) { const [, w] = all.pop(); all[0][1] += w; }
     for (let c = 0; c < 4; c++) { skinIndex[v * 4 + c] = all[c]?.[0] ?? 0; skinWeight[v * 4 + c] = all[c]?.[1] ?? 0; }
   }
@@ -133,19 +133,19 @@ export function restrictWeights(positions, skinIndex, skinWeight, jointOf, allow
 }
 
 /**
- * Ağırlıkları mesh komşuluğu boyunca yumuşatır (yerinde): her köşe komşularının ortalamasına yaklaşır.
- * Eklem üstünde bir kemikten öbürüne geçiş birkaç köşe yerine kasın bir bölümüne yayılır; böylece
- * eklem bükülünce kas tek bir kıvrımda ezilip uzamaz. Köşe başına en ağır 4 eklem kalır.
- * @param {ArrayLike<number>} index üçgen köşe indeksleri
+ * Smooths weights over mesh adjacency (in place): each vertex moves towards the mean of its neighbours.
+ * The transition from one bone to the other over a joint spreads over part of the muscle instead of a few vertices, so
+ * bending the joint doesn't crush and stretch the muscle in a single fold. The 4 heaviest joints per vertex remain.
+ * @param {ArrayLike<number>} index triangle vertex indices
  * @param {Uint16Array|number[]} skinIndex
  * @param {Float32Array|number[]} skinWeight
  * @param {number} iterations
- * @param {number} [alpha] her adımda komşu ortalamasına yaklaşma oranı
+ * @param {number} [alpha] fraction moved towards the neighbour mean each step
  */
 export function smoothWeights(index, skinIndex, skinWeight, iterations, alpha = 0.5) {
   const n = skinWeight.length / 4;
   if (!iterations || !n) return;
-  // Komşuluk (CSR).
+  // Adjacency (CSR).
   const deg = new Uint32Array(n);
   for (let t = 0; t < index.length; t += 3) for (let k = 0; k < 3; k++) { deg[index[t + k]] += 2; }
   const start = new Uint32Array(n + 1);
@@ -155,7 +155,7 @@ export function smoothWeights(index, skinIndex, skinWeight, iterations, alpha = 
     const a = index[t + k], b = index[t + (k + 1) % 3], c = index[t + (k + 2) % 3];
     nb[fill[a]++] = b; nb[fill[a]++] = c;
   }
-  // Yoğun ağırlıklar: bu mesh'te geçen eklemler üzerinden.
+  // Dense weights: over the joints that occur in this mesh.
   const used = [...new Set(Array.from(skinIndex).filter((_, i) => skinWeight[i] > 0))];
   const col = new Map(used.map((j, c) => [j, c]));
   const J = used.length;
@@ -187,18 +187,18 @@ export function smoothWeights(index, skinIndex, skinWeight, iterations, alpha = 
   }
 }
 
-/** Boyun arkası kasları: omurgaya yaslanan payları yüksekliğe göre göğüs → boyun → kafa kemiğine dağıtılır. true: kafatasına yapışır. */
+/** Back-of-neck muscles: their spine-bound shares are spread by height over chest → neck → head bone. true: attaches to the skull. */
 export const CERVICAL = { semispinalis: true, splenius: true, trapezius_upper: true, levator_scapulae: false };
 const smooth01 = (x) => Math.min(1, Math.max(0, x));
 
 /**
- * Model kurulurken boyun arkası kaslarının (semispinalis %85, üst trapez %73) ağırlığı göğüs kafesinde kalmıştı:
- * baş öne-arkaya eğilince bu kaslar yerinde durup boyundan ayrılıyordu. Köşenin omurga payı (göğüs + boyun + kafa)
- * bağlama duruşundaki yüksekliğine göre yeniden dağıtılır: C7'nin altı göğüs, üstü boyun, kafatası hizası kafa.
- * Omuz kuşağı (köprücük) payı olduğu gibi kalır; toplam değişmez.
+ * When the model was built, most of the back-of-neck muscles' weight (semispinalis 85%, upper trapezius 73%) stayed on the rib cage:
+ * when the head tilted forward or back these muscles stayed put and separated from the neck. The vertex's spine share (chest + neck + head)
+ * is redistributed by its height in the bind pose: below C7 chest, above it neck, at skull level head.
+ * The shoulder girdle (clavicle) share stays as is; the total is unchanged.
  * @param {ArrayLike<number>} positions @param {Uint16Array|number[]} skinIndex @param {Float32Array|number[]} skinWeight
- * @param {(string|null)[]} jointOf @param {{ neck: number, head: number }} Y boyun ve kafa ekleminin yüksekliği
- * @param {boolean} skull kas kafatasına kadar uzanıyor mu
+ * @param {(string|null)[]} jointOf @param {{ neck: number, head: number }} Y height of the neck and head joints
+ * @param {boolean} skull whether the muscle reaches the skull
  */
 export function cervicalWeights(positions, skinIndex, skinWeight, jointOf, Y, skull) {
   const J = { chest: jointOf.indexOf('chest'), neck: jointOf.indexOf('neck'), head: jointOf.indexOf('head') };
@@ -219,7 +219,7 @@ export function cervicalWeights(positions, skinIndex, skinWeight, jointOf, Y, sk
       if (w && !axial.has(skinIndex[v * 4 + c])) others.push([skinIndex[v * 4 + c], w]);
     }
     const all = [...others, ...want].sort((p, q) => q[1] - p[1]);
-    // 4 yuvaya sığmayan en hafif paylar en ağıra eklenir.
+    // The lightest shares that don't fit in 4 slots are added to the heaviest.
     while (all.length > 4) { const [, w] = all.pop(); all[0][1] += w; }
     for (let c = 0; c < 4; c++) { skinIndex[v * 4 + c] = all[c]?.[0] ?? 0; skinWeight[v * 4 + c] = all[c]?.[1] ?? 0; }
     changed++;
@@ -227,23 +227,23 @@ export function cervicalWeights(positions, skinIndex, skinWeight, jointOf, Y, sk
   return changed;
 }
 
-/** Karın duvarı kasları: kaburgadan leğene köprü kurar, aradaki bel omurlarıyla bükülür. */
+/** Abdominal wall muscles: they bridge ribs and pelvis and bend with the lumbar vertebrae in between. */
 export const TRUNK = new Set(['rectus_abdominis', 'rectus_abdominis_upper', 'rectus_abdominis_lower', 'external_oblique', 'internal_oblique', 'transversus_abdominis']);
 
 /**
- * Karın duvarının ön ve yan yüzü bel omurlarından uzak: "en yakın kemik" aktarımı bel hizasındaki köşeleri ya alt
- * kaburgaya (göğüs) ya leğen kemiğine %100 bağlamıştı. Komşu iki köşe biri göğüs biri leğenle döndüğünden mekik,
- * dönüş ve yana eğilmede karın göbek hizasında 5-12 cm yırtılıyordu. Köşenin gövde payı (leğen + bel + göğüs)
- * yüksekliğine göre yeniden dağıtılır: kalça kemiği tepesinin altı leğen, bel hizası bel omurları, alt kaburgalardan
- * yukarısı göğüs; geçişler yumuşak (TRUNK_BANDS).
- * Uyluk gibi gövde dışı paylar olduğu gibi kalır; toplam değişmez.
+ * The front and sides of the abdominal wall are far from the lumbar vertebrae: the "nearest bone" transfer had bound waist-level
+ * vertices 100% either to the lower rib (chest) or to the pelvis. With two neighbouring vertices rotating one with the chest and one with
+ * the pelvis, the belly tore 5-12 cm at navel level in sit-ups, rotation and side bends. The vertex's trunk share (pelvis + spine + chest)
+ * is redistributed by height: below the iliac crest pelvis, waist level lumbar vertebrae, from the lower ribs
+ * up chest; transitions are smooth (TRUNK_BANDS).
+ * Non-trunk shares such as thigh stay as is; the total is unchanged.
  * @param {ArrayLike<number>} positions @param {Uint16Array|number[]} skinIndex @param {Float32Array|number[]} skinWeight
- * @param {(string|null)[]} jointOf @param {{ spine: number, chest: number }} Y bel (L5/S1) ve göğüs (T12/L1) ekleminin yüksekliği
+ * @param {(string|null)[]} jointOf @param {{ spine: number, chest: number }} Y height of the lumbar (L5/S1) and chest (T12/L1) joints
  */
 /**
- * Geçiş bantları (m), bel (L5/S1) ve göğüs (T12/L1) ekleminin yüksekliğine göre: leğen → bel, L5/S1'in 1 cm üstünden
- * 4 cm boyunca (kalça kemiği tepesine değen köşeler leğende kalır); bel → göğüs, T12/L1'in 10 cm altından 5 cm boyunca
- * (yan tarafta en alt kaburgalar o hizaya iner, onlara değen köşeler göğüste kalır).
+ * Transition bands (m), relative to the height of the lumbar (L5/S1) and chest (T12/L1) joints: pelvis → spine, from 1 cm above L5/S1
+ * over 4 cm (vertices touching the iliac crest stay on the pelvis); spine → chest, from 10 cm below T12/L1 over 5 cm
+ * (at the sides the lowest ribs reach that level; vertices touching them stay on the chest).
  */
 export const TRUNK_BANDS = { spine: [0.01, 0.04], chest: [-0.1, 0.05] };
 export function trunkWeights(positions, skinIndex, skinWeight, jointOf, Y) {
@@ -273,70 +273,70 @@ export function trunkWeights(positions, skinIndex, skinWeight, jointOf, Y) {
 }
 
 /**
- * Dirsek iç yüzü (2026-12-19 dirsek çukuru). Model kurulurken kas ağırlıkları kemik noktalarına ters kare uzaklıkla 6 cm yarıçapta
- * aktarıldı (tools/lib/rig.mjs transferWeights). Dirsekte humerusun alt ucu ile radius/ulna başı bu yarıçapta birlikte kaldığından
- * kasların humerus → ön kol geçişi eklemin ±6–8 cm'sine yayıldı: eklem hizasında ön kol payı %30, 3 cm yukarıda %18 (biceps,
- * brachialis, brachioradialis, pronator teres, bilek bükücüleri). Kemik ise katı. Dirsek bükülünce humerusun önünde yatan doku ön kolla
- * kısmen dönüp humerusun ön yüzünden kayıyor, ön kolun başındaki doku da geride kalıyordu: dirsek çukurunda kaslar arası yarık
- * açılıyor, epikondiller ve trochlea görünüyordu (90°'de), 130°'de ilk görünen yüzey düz dirsekteki kas örtüsünden 2 cm içeri iniyordu.
- * Bükülmenin iç (ön) yüzünde geçiş eski geçişin ortasına daraltılır: ön kol payı g, [0,5 − k, 0,5 + k] aralığında 0 → 1 (smoothstep):
- * humerusa yaslanan doku humerusla, ön kola yaslanan doku ön kolla kalır, iç yüzde iki yan birbirine yaslanır.
- * Arka yüzde (olekranonun üstünden gerilen triceps, anconeus) geniş geçiş kalır: dış yüz bükülünce gerilir, orada dar geçiş kası yırtar.
- * İç epikondildeki ortak bükücü başlangıcında (FCR, palmaris, FDS, FCU) daraltma iç yana doğru söner: bu kirişli tabaka epikondile
- * yapışık, 130°'de dar geçişle başlangıcından kopup içi görünüyordu.
+ * Inner elbow (2026-12-19 elbow pit). When the model was built, muscle weights were transferred to bone points by inverse square distance within
+ * a 6 cm radius (tools/lib/rig.mjs transferWeights). At the elbow the lower end of the humerus and the radius/ulna heads are both in this radius,
+ * so the muscles' humerus → forearm transition spread over ±6–8 cm around the joint: forearm share 30% at joint level, 18% 3 cm above (biceps,
+ * brachialis, brachioradialis, pronator teres, wrist flexors). But bone is rigid. When the elbow bent, tissue lying in front of the humerus
+ * partly rotated with the forearm and slid off the humerus front, and tissue at the top of the forearm lagged behind: a gap opened
+ * between muscles in the elbow pit, showing epicondyles and trochlea (at 90°); at 130° the first visible surface sank 2 cm below the straight-elbow muscle cover.
+ * On the inner (front) side of the bend the transition is narrowed to the middle of the old one: forearm share g goes 0 → 1 (smoothstep) over [0.5 − k, 0.5 + k]:
+ * tissue resting on the humerus stays with the humerus, tissue on the forearm with the forearm, and on the inner side the two press against each other.
+ * The back (triceps stretched over the olecranon, anconeus) keeps the wide transition: the outer side stretches when bent, a narrow transition there tears the muscle.
+ * At the common flexor origin on the medial epicondyle (FCR, palmaris, FDS, FCU) the narrowing fades out medially: this tendinous sheet is stuck
+ * to the epicondyle, and with a narrow transition at 130° it tore off its origin and showed the inside.
  */
 export const ELBOW = {
-  /** daraltma: g'nin 0,5 ± k aralığı 0 → 1'e yayılır */
+  /** narrowing: the 0.5 ± k range of g is spread to 0 → 1 */
   k: 0.2,
-  /** ön yüz: köşe kol ekseninin (bağlama duruşu) bu kadar önündeyse (m) daraltma 0 → 1 */
+  /** front side: narrowing goes 0 → 1 if the vertex is this far (m) in front of the arm axis (bind pose) */
   front: [-0.005, 0.01],
-  /** iç yan: köşe dirsek merkezinden iç yana bu kadar uzaktaysa (m) daraltma 1 → 0 */
+  /** medial: narrowing goes 1 → 0 if the vertex is this far (m) medial of the elbow centre */
   medial: [0, 0.015],
-  /** dirsek merkezinden uzaklık (m): bunun ötesinde dokunulmaz (orada g zaten 0 ya da 1) */
+  /** distance from the elbow centre (m): beyond this nothing is touched (g is already 0 or 1 there) */
   reach: 0.12,
 };
 const sstep = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 /**
- * Dirseği geçen kasın humerus / ön kol paylarını bükülmenin iç yüzünde daraltır (yerinde). Yalnız iki eklemin (upperarm_S, forearm_S)
- * kendi payları değişir; toplam değişmez. Yardımcı (twist) kemikler dağıtılmadan önce çağrılmalı.
- * @param {ArrayLike<number>} positions bağlama duruşu, m @param {Uint16Array|number[]} skinIndex @param {Float32Array|number[]} skinWeight
+ * Narrows the humerus / forearm shares of a muscle crossing the elbow on the inner side of the bend (in place). Only the two joints'
+ * (upperarm_S, forearm_S) own shares change; the total is unchanged. Must be called before the helper (twist) bones are distributed.
+ * @param {ArrayLike<number>} positions bind pose, m @param {Uint16Array|number[]} skinIndex @param {Float32Array|number[]} skinWeight
  * @param {(string|null)[]} jointOf @param {'L'|'R'} side
- * @param {Record<string, number[]>} bindPos eklem merkezleri (BIND_POS)
- * @returns {number} değişen köşe sayısı
+ * @param {Record<string, number[]>} bindPos joint centres (BIND_POS)
+ * @returns {number} number of changed vertices
  */
 export function elbowWeights(positions, skinIndex, skinWeight, jointOf, side, bindPos) {
   const { k, front, medial, reach } = ELBOW;
   return foldWeights(positions, skinIndex, skinWeight, jointOf.indexOf(`upperarm_${side}`), jointOf.indexOf(`forearm_${side}`),
     [bindPos[`upperarm_${side}`], bindPos[`forearm_${side}`], bindPos[`hand_${side}`]],
-    { k, reach, inner: 1, band: front, medial, inward: side === 'R' ? 1 : -1 }); // +x vücudun solu: sağ kolda iç yan +x
+    { k, reach, inner: 1, band: front, medial, inward: side === 'R' ? 1 : -1 }); // +x is the body's left: on the right arm medial is +x
 }
 
 /**
- * Diz arkası (2026-12-19 diz arkası). Dirsekteki aktarım hatası dizde de vardı: diz arkasını geçen kasların (hamstringler,
- * gastrocnemius iki baş, plantaris, popliteus, gracilis/sartorius uçları) uyluk → kaval geçişi eklemin ±4–6 cm'sine yayılmıştı (diz
- * hizasında kaval payı ~%50, 2 cm yukarıda %20, 2 cm aşağıda %80). Diz bükülünce arka-iç yanda femur ve tibia kondilleri kas yüzeyinin
- * 1,2 cm dışına çıkıyordu (90–120°: leg press, hack squat, leg curl'ler, nordic, lunge).
- * Bükülmenin iç yüzü burada arka: geçiş orada eski geçişin ortasına daraltılır (dirsekle aynı k). Uyluğa yaslanan doku (gastrocnemius
- * başlarının femur kondillerindeki başlangıcı dahil) femurla, kavala yaslanan doku (hamstring yapışmaları) kavalla kalır.
- * Ön yüzde (patella üstündeki quadriceps) geniş geçiş kalır: bükülünce gerilen yüz, dar geçiş orada kası yırtar.
- * Yan yönde sönüm yok: kondillerin yan yüzü ve fibula başı arkadaki daraltmanın dışında kalıyor; ölçümde iç/dış yanda kopma görülmedi.
+ * Back of the knee (2026-12-19 knee back). The elbow transfer error also existed at the knee: the thigh → shin transition of muscles crossing the back
+ * of the knee (hamstrings, both gastrocnemius heads, plantaris, popliteus, gracilis/sartorius ends) spread over ±4–6 cm around the joint (shin share
+ * ~50% at knee level, 20% 2 cm above, 80% 2 cm below). With the knee bent, femur and tibia condyles stuck out 1.2 cm beyond the muscle
+ * surface at the back-inner side (90–120°: leg press, hack squat, leg curls, nordic, lunge).
+ * Here the inner side of the bend is the back: the transition there is narrowed to the middle of the old one (same k as the elbow). Tissue on the thigh
+ * (including the gastrocnemius head origins on the femoral condyles) stays with the femur, tissue on the shin (hamstring insertions) with the shin.
+ * The front (quadriceps over the patella) keeps the wide transition: it stretches when bent, a narrow transition tears the muscle there.
+ * No fading sideways: the sides of the condyles and the fibula head are outside the back narrowing; no tearing was seen medially/laterally.
  */
 export const KNEE = {
-  /** daraltma: g'nin 0,5 ± k aralığı 0 → 1'e yayılır */
+  /** narrowing: the 0.5 ± k range of g is spread to 0 → 1 */
   k: 0.2,
-  /** arka yüz: köşe bacak ekseninin (bağlama duruşu) bu kadar arkasındaysa (m) daraltma 0 → 1 */
+  /** back side: narrowing goes 0 → 1 if the vertex is this far (m) behind the leg axis (bind pose) */
   back: [-0.005, 0.01],
-  /** diz merkezinden uzaklık (m): bunun ötesinde dokunulmaz (orada g zaten 0 ya da 1) */
+  /** distance from the knee centre (m): beyond this nothing is touched (g is already 0 or 1 there) */
   reach: 0.15,
 };
 
 /**
- * Dizi geçen kasın uyluk / kaval paylarını bükülmenin iç (arka) yüzünde daraltır (yerinde). Yalnız thigh_S ve shin_S payları değişir;
- * toplam değişmez.
- * @param {ArrayLike<number>} positions bağlama duruşu, m @param {Uint16Array|number[]} skinIndex @param {Float32Array|number[]} skinWeight
- * @param {(string|null)[]} jointOf @param {'L'|'R'} side @param {Record<string, number[]>} bindPos eklem merkezleri (BIND_POS)
- * @returns {number} değişen köşe sayısı
+ * Narrows the thigh / shin shares of a muscle crossing the knee on the inner (back) side of the bend (in place). Only thigh_S and shin_S shares change;
+ * the total is unchanged.
+ * @param {ArrayLike<number>} positions bind pose, m @param {Uint16Array|number[]} skinIndex @param {Float32Array|number[]} skinWeight
+ * @param {(string|null)[]} jointOf @param {'L'|'R'} side @param {Record<string, number[]>} bindPos joint centres (BIND_POS)
+ * @returns {number} number of changed vertices
  */
 export function kneeWeights(positions, skinIndex, skinWeight, jointOf, side, bindPos) {
   const { k, back, reach } = KNEE;
@@ -345,12 +345,12 @@ export function kneeWeights(positions, skinIndex, skinWeight, jointOf, side, bin
 }
 
 /**
- * Menteşe eklemin (dirsek, diz) bükülme iç yüzünde üst / alt kemik paylarını daraltan ortak kural (yerinde).
- * @param {number} ju üst kemik eklem indeksi @param {number} jf alt kemik eklem indeksi
- * @param {number[][]} pts [üst eklem, menteşe merkezi, alt kemiğin ucu] (bağlama duruşu)
+ * Common rule that narrows upper / lower bone shares on the inner side of a hinge joint's (elbow, knee) bend (in place).
+ * @param {number} ju upper bone joint index @param {number} jf lower bone joint index
+ * @param {number[][]} pts [upper joint, hinge centre, end of lower bone] (bind pose)
  * @param {{ k: number, reach: number, inner: 1|-1, band: number[], medial?: number[], inward?: number }} o
- *   inner: bükülmenin iç yüzü +z (dirsek: ön) ya da −z (diz: arka); band: köşenin eksenden iç yüze uzaklığında daraltma 0 → 1;
- *   medial/inward: verilirse daraltma iç yana (inward·x) doğru 1 → 0 söner.
+ *   inner: the inner side of the bend is +z (elbow: front) or −z (knee: back); band: narrowing 0 → 1 over the vertex's distance from the axis to the inner side;
+ *   medial/inward: if given, narrowing fades 1 → 0 towards medial (inward·x).
  */
 function foldWeights(positions, skinIndex, skinWeight, ju, jf, [S, E, H], o) {
   if (ju < 0 || jf < 0) return 0;
@@ -366,7 +366,7 @@ function foldWeights(positions, skinIndex, skinWeight, ju, jf, [S, E, H], o) {
     if (!a || !b) continue;
     const x = positions[v * 3], y = positions[v * 3 + 1], z = positions[v * 3 + 2];
     if (Math.hypot(x - E[0], y - E[1], z - E[2]) > reach) continue;
-    // Uzuv ekseninin (merkezin üstünde üst kemik, altında alt kemik) bu yükseklikteki z'si; köşe iç yüze ne kadar yakın.
+    // z of the limb axis (upper bone above the centre, lower bone below) at this height; how close the vertex is to the inner side.
     const T = y > E[1] ? S : H, axz = E[2] + ((y - E[1]) / (T[1] - E[1])) * (T[2] - E[2]);
     let f = sstep(((z - axz) * inner - band[0]) / (band[1] - band[0]));
     if (medial) f *= 1 - sstep(((x - E[0]) * inward - medial[0]) / (medial[1] - medial[0]));

@@ -95,7 +95,7 @@ describe('rankExercises', () => {
     expect(rankExercises('vastus_lateralis', ok())[0]).toMatchObject({ pct: 94.9, sd: 47.8, source: 'Park et al. 2026' });
   });
   it('the lateral deltoid list puts a lateral raise near the top, not the upright row first', () => {
-    // Sıra ölçülen %MVIC'e göre: Y-raise (Reinold 2007, %63) kablolu yan açışın (%55) önüne geçebilir.
+    // Order follows measured %MVIC: the Y-raise (Reinold 2007, 63%) can rank above the cable lateral raise (55%).
     const ids = rankExercises('deltoid_lateral', catalog).map((r) => r.id);
     expect(ids.slice(0, 3).some((id) => /lateral_raise/.test(id))).toBe(true);
     expect(ids[0]).not.toMatch(/upright_row/);

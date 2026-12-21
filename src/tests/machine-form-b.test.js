@@ -1,12 +1,12 @@
-// Makine kıyası B (2026-12-18; Life Fitness / Hammer Strength ürün sayfalarıyla):
-//  - Leg press kızağı sabit 45° ve sırt pedine dik; ayaklar kızak doğrultusunda iter (eskiden kızak ayak yolundan türüyordu: leg press
-//    53°, calf raise 40°). Makinenin kendi oturak ve sırt pedi var: genel sehpa minderi üstüne binmez. Ayak plakası mat koyu.
-//  - Hack squat: kızak kişinin arkasına doğru 45° yükselir; sırt pedi kızağa paralel, gövde her evrede pede yaslı; ayaklar öndeki eğimli
-//    platformda (eskiden kızak serbest squat'ın kalça yolundan türüyor, öne doğru yükseliyordu; ped dikey ve gövdeyle dönüyordu).
-//  - Oturarak calf raise: ayağın ön tabanı basamakta, topuk basamağın gerisinde boşta aşağı sarkar (eskiden düz alçak plaka, parmaklar
-//    plakanın altına giriyordu).
-//  - Yatarak leg curl: makine gerçek boyunda (≤ 1,8 m; eskiden 2,15 m).
-//  - Preacher pedi iki dirseği taşır (≥ 0,55 m; eskiden 0,36 m, dirsekler dışındaydı).
+// Machine comparison B (2026-12-18; against Life Fitness / Hammer Strength product pages):
+//  - The leg press sled is fixed at 45° and perpendicular to the back pad; the feet push along the sled (the sled used to be derived from the foot path: leg press
+//    53°, calf raise 40°). The machine has its own seat and back pad: no generic bench pad on top. The foot plate is matte dark.
+//  - Hack squat: the sled rises at 45° towards the person's back; the back pad is parallel to the sled, the torso rests on the pad at every phase; feet on the angled
+//    platform in front (the sled used to be derived from the hip path of the free squat and rose forwards; the pad was vertical and turned with the torso).
+//  - Seated calf raise: the forefoot is on the step, the heel hangs free behind the step (it used to be a flat low plate and the toes
+//    went under it).
+//  - Lying leg curl: the machine is its real length (≤ 1.8 m; used to be 2.15 m).
+//  - The preacher pad carries both elbows (≥ 0.55 m; used to be 0.36 m, elbows outside it).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -25,9 +25,9 @@ const frames = (m) => Array.from({ length: N + 1 }, (_, f) => fk(samplePose(m.ke
 const deg = (a, b) => THREE.MathUtils.radToDeg(a.angleTo(b));
 const v3 = (a) => new THREE.Vector3(...a);
 
-// Makine kıyası leg_press_calf_raise M2: aynı makine harekete göre farklı boyda kuruluyordu (calf raise 1,72–1,78 m yüksek, leg press
-// 1,41–1,49). Kök neden: kızak raylarının alt / üst ucu ilk pozdaki ayaklardan ölçülüyordu; calf raise'te bacaklar düz, ayaklar kızağın
-// 40 cm yukarısında. Raylar oturağa göre sabit: sabit gövde (kayan kızak hariç) iki harekette aynı boyda.
+// Machine comparison leg_press_calf_raise M2: the same machine was built at different sizes depending on the movement (calf raise 1.72–1.78 m high, leg press
+// 1.41–1.49). Root cause: the lower / upper ends of the sled rails were measured from the feet in the first pose; in the calf raise the legs are straight, the feet 40 cm
+// higher up the sled. The rails are fixed relative to the seat: the fixed body (sliding sled excluded) is the same size in both movements.
 describe('leg press: one machine, the same frame in both exercises', () => {
   const frameBox = (id) => {
     const m = motionOf(id);
@@ -40,14 +40,14 @@ describe('leg press: one machine, the same frame in both exercises', () => {
       for (let p = o; p; p = p.parent) if (p.name === 'carriage') return;
       box.expandByObject(o);
     });
-    // Oturağa göre (leğen eklemi): iki harekette kişi oturakta aynı yerde.
+    // Relative to the seat (pelvis joint): the person is in the same place on the seat in both movements.
     const pel = fk(m.keys[0]).pos.pelvis;
     return { size: box.getSize(new THREE.Vector3()), min: box.min.clone().sub(pel), max: box.max.clone().sub(pel) };
   };
-  // Kalan fark: calf raise duruşunda ayak bilekleri kızak doğrultusuna dik yönde leg press'tekinden 16 cm farklı yerde (kızak çizgisi
-  // ayaklardan geçer), raylar 11 cm daha yukarıda kalır. Raylar kızak boyunca oturağa göre aynı yerde başlayıp biter.
+  // Remaining difference: in the calf raise pose the ankles are 16 cm away from the leg press position perpendicular to the sled (the sled line
+  // passes through the feet), the rails stay 11 cm higher. Along the sled the rails start and end at the same place relative to the seat.
   it('the frame is about the same size in both and about real height', () => {
-    // Raylar leğenin izdüşümünden sabit uzaklıkta (machines.js LEG_PRESS_RAILS) çizilir; burada çizilen gövdenin boyu ölçülür.
+    // The rails are drawn at a fixed distance from the pelvis projection (machines.js LEG_PRESS_RAILS); here the length of the drawn body is measured.
     const a = frameBox('leg_press'), b = frameBox('leg_press_calf_raise');
     expect(Math.abs(a.size.y - b.size.y), `height ${a.size.y.toFixed(2)} vs ${b.size.y.toFixed(2)} m`).toBeLessThan(0.13);
     expect(Math.abs(a.size.z - b.size.z), `length ${a.size.z.toFixed(2)} vs ${b.size.z.toFixed(2)} m`).toBeLessThan(0.13);
@@ -89,15 +89,15 @@ describe('leg press: fixed 45° sled, square to the back pad; the feet push alon
 describe('hack squat: sled rising behind the lifter, back pad parallel to it, the back stays on the pad', () => {
   const m = motionOf('hack_squat'), spec = machineOf(m);
   const r = v3(spec.rail);
-  // Gövde ekseni (leğen → boyun) kızağa paralel: kişi sırtını eğik pede verir, gövde dikeyden geriye yatık (yönetici, 2026-12-18:
-  // görüntüde gövde dik, kızak arkada 45° çaprazdı).
+  // The torso axis (pelvis → neck) is parallel to the sled: the person rests the back on the inclined pad, the torso leans back from vertical (2026-12-18:
+  // in the screenshot the torso was upright with the sled at 45° behind it).
   it('the trunk axis stays parallel to the sled in every phase (≤ 5°)', () => {
     for (const [i, F] of frames(m).entries()) {
       const t = F.pos.neck.clone().sub(F.pos.pelvis).normalize();
       expect(deg(t, r), `phase ${i}/${N} trunk vs sled (°)`).toBeLessThanOrEqual(5);
     }
   });
-  // Tarayıcının çizdiği hatla aynı: oynatıcı (player.js play + seek) uygulamanın kalıp tablosundan pozu kurar.
+  // Same as what the browser draws: the player (player.js play + seek) builds the pose from the app's movement pattern table.
   it('through the player: trunk (pelvis → shoulder centre) leans back with the sled at phases 0 and 0.5', () => {
     let pose;
     const pl = createPlayer({ applyPose: (p) => { pose = p; }, setEffort: () => {}, setProps: () => {} });
@@ -212,7 +212,7 @@ describe('preacher curl pad carries both elbows', () => {
     pad.updateMatrixWorld(true);
     let half = 0;
     pad.traverse((o) => {
-      if (!o.isMesh || o.material.roughness !== 0.85) return; // döşeme
+      if (!o.isMesh || o.material.roughness !== 0.85) return; // upholstery
       o.geometry.computeBoundingBox();
       half = Math.max(half, Math.abs(o.geometry.boundingBox.min.x), Math.abs(o.geometry.boundingBox.max.x));
     });
@@ -221,8 +221,8 @@ describe('preacher curl pad carries both elbows', () => {
   });
 });
 
-// Kızakta düz bir yolu izlemek için konan ara anahtarlar hareketi durdurmaz (pose.js glide): her anahtar aralığı ayrı yumuşatılınca
-// yarım tekrarda 4–5 kez duruluyordu (leg press, hack squat, GHR).
+// Intermediate keys added to follow a straight path on the sled do not stop the motion (pose.js glide): easing each key interval separately
+// came to a stop 4–5 times in half a rep (leg press, hack squat, GHR).
 describe('path keys: the motion does not stop at the intermediate keys', () => {
   for (const [id, j] of [['leg_press', 'foot_L'], ['hack_squat', 'pelvis'], ['glute_ham_raise', 'neck']]) {
     it(`${id}: ${j} keeps moving through mid-stroke`, () => {

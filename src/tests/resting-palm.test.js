@@ -1,7 +1,7 @@
-// Yanda sarkan kolda avuç uyluğa bakar (nötr tutuş). Bağlama duruşu anatomik duruştur (avuç öne, tam supinasyon); boşta kalan el
-// bu duruşta kalıyordu: tek kollu hareketlerde dinlenen kol, lunge / calf raise / tibialis raise'de kollar avuç öne sarkıyordu.
-// Gerçekte gevşek sarkan kolda ön kol nötrdedir (avuç uyluğa). Elde dambıl / plaka taşınan ve kolun hep yanda sarktığı hareketlerde
-// (farmers walk, suitcase carry, dambıllı lunge, shrug, side bend) tutuş da nötrdür.
+// In an arm hanging at the side the palm faces the thigh (neutral grip). The bind pose is the anatomical position (palm forward, full supination); the free hand
+// stayed in it: the resting arm in one-arm movements, and the arms in lunge / calf raise / tibialis raise, hung with the palm forward.
+// In reality the forearm of a relaxed hanging arm is neutral (palm to the thigh). In movements carrying a dumbbell / plate where the arm always hangs at the side
+// (farmers walk, suitcase carry, dumbbell lunge, shrug, side bend) the grip is neutral too.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -24,19 +24,19 @@ function segPoint(p, a, b) {
 }
 
 /**
- * Kol yanda sarkıyor: üst kol ve ön kol dikeyden ≤ 30°, el aynı taraftaki uyluğun ≤ 30 cm yakınında ve onun yanında (önünde değil:
- * dizlere dayanan eller sayılmaz; uyluğun kendi çerçevesinde). Yerde / sehpada duran eller uyluktan uzaktır.
+ * The arm hangs at the side: upper arm and forearm ≤ 30° from vertical, hand within 30 cm of the thigh of the same side and beside it (not in front:
+ * hands resting on the knees do not count; in the thigh's own frame). Hands on the floor / bench are far from the thigh.
  */
 function hangsBeside(F, s) {
   const sh = F.pos[`upperarm_${s}`], el = F.pos[`forearm_${s}`], wr = F.pos[`hand_${s}`];
   if (el.clone().sub(sh).angleTo(DOWN) * R2D > 30 || wr.clone().sub(el).angleTo(DOWN) * R2D > 30) return false;
   const near = segPoint(wr, F.pos[`thigh_${s}`], F.pos[`shin_${s}`]);
   if (wr.distanceTo(near) > 0.3) return false;
-  const v = wr.clone().sub(near).applyQuaternion(F.quat[`thigh_${s}`].clone().invert()); // uyluğun çerçevesinde: yanında mı önünde mi
+  const v = wr.clone().sub(near).applyQuaternion(F.quat[`thigh_${s}`].clone().invert()); // in the thigh's frame: beside it or in front of it
   return (s === 'L' ? v.x : -v.x) >= Math.abs(v.z);
 }
 
-/** Avuç normalinin (ön kola dik bileşeni) gövdenin orta hattına (leğen çerçevesinde içe) göre açısı. */
+/** Angle of the palm normal (component perpendicular to the forearm) to the torso midline (inward, in the pelvis frame). */
 function palmToThigh(F, s) {
   const f = F.pos[`hand_${s}`].clone().sub(F.pos[`forearm_${s}`]).normalize();
   const pr = (v) => v.clone().addScaledVector(f, -v.dot(f)).normalize();
@@ -45,7 +45,7 @@ function palmToThigh(F, s) {
 }
 
 const HELD = new Set(['dumbbell', 'plate', 'kettlebell']);
-/** Hareketin her anahtarında yanda sarkan eller: { id, s, held } (held: elde tek elli yük). */
+/** Hands hanging at the side at every key of the movement: { id, s, held } (held: one-hand load in the hand). */
 function hangingHands() {
   const out = [];
   for (const id of ids) {
@@ -83,7 +83,7 @@ describe('a hanging arm turns the palm to the thigh (neutral forearm)', () => {
     expect(has('suitcase_carry', 'L', false)).toBe(true);
     for (const id of ['farmers_walk', 'walking_lunge', 'step_up']) expect(has(id, 'R', true), id).toBe(true);
     expect(has('suitcase_carry', 'R', true)).toBe(true);
-    // Elleri dizlerde (boyun koşumu) ya da yerde (dört ayak) olanlar sarkan kol değildir.
+    // Hands on the knees (neck harness) or on the floor (all fours) are not hanging arms.
     expect(list.filter((h) => h.id === 'neck_harness_extension' || h.id === 'stomach_vacuum').map((h) => `${h.id} ${h.s}`)).toEqual([]);
   }, 60000);
 
@@ -96,10 +96,10 @@ describe('a hanging arm turns the palm to the thigh (neutral forearm)', () => {
   }, 60000);
 });
 
-// Kolun yanda değil, gövdenin altında / önünde sarktığı tek dambıllı hareketlerde de tutuş nötrdür (tek bacak RDL, side bend, tek kol
-// ve göğüs destekli dambıl row: avuç gövdeye / uyluğa). Eskiden yalnız uyluğun yanında sarkan kol kurala giriyordu; bunlarda avuç öne
-// ya da geriye (78–86°) kalıyordu. Tek bacak RDL ve side bend'de boştaki el de serbest sarkar: avuç uyluğa.
-// Kollar göğüste çaprazken (GHR, sit-up, yan yatış crunch) avuçlar göğse yaslanır (eskiden 65° açıktı).
+// The grip is neutral also in one-dumbbell movements where the arm hangs not at the side but below / in front of the torso (single leg RDL, side bend, one-arm
+// and chest supported dumbbell row: palm to the torso / thigh). Only an arm hanging beside the thigh used to fall under the rule; in these the palm stayed forward
+// or back (78–86°). In the single leg RDL and side bend the free hand also hangs loose: palm to the thigh.
+// With the arms crossed on the chest (GHR, sit-up, side-lying crunch) the palms rest on the chest (used to be 65° open).
 describe('neutral grip where the forearm hangs, palms on the chest where the arms cross', () => {
   const D = new THREE.Vector3(0, -1, 0);
   const forearmHangs = (F, s) => F.pos[`hand_${s}`].clone().sub(F.pos[`forearm_${s}`]).angleTo(D) * R2D <= 30;
@@ -138,7 +138,7 @@ describe('neutral grip where the forearm hangs, palms on the chest where the arm
       const keys = m.keys.map((k) => fk(k));
       for (const s of ['L', 'R']) {
         if (m.props.some((p) => p.attach === `hand_${s}` || p.attach === 'hands')) continue;
-        // El orta hattın öbür yanında, göğsün önünde ve ona yakın.
+        // The hand is past the midline, in front of the chest and close to it.
         const crossed = keys.every((F) => {
           const l = F.pos[`hand_${s}`].clone().sub(F.pos.chest).applyQuaternion(F.quat.chest.clone().invert());
           return (s === 'L' ? l.x : -l.x) < 0.02 && l.z > 0 && l.length() < 0.35;

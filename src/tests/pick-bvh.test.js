@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildBvh, rayBvh, rayHitsBvh } from '../pick-bvh.js';
 
-/** Kaba kuvvet: bütün üçgenleri dene (Möller–Trumbore, çift yüzlü). */
+/** Brute force: try every triangle (Möller–Trumbore, double sided). */
 function brute(pos, index, o, d) {
   let best = Infinity;
   const n = index ? index.length / 3 : pos.length / 9;
@@ -27,7 +27,7 @@ function brute(pos, index, o, d) {
 function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) / 2147483647); }
 
 describe('pick-bvh', () => {
-  it('rastgele üçgen çorbasında kaba kuvvetle aynı en yakın mesafeyi bulur', () => {
+  it('finds the same nearest distance as brute force in a random triangle soup', () => {
     const r = rng(7);
     const nv = 3000, nt = 4000;
     const pos = new Float32Array(nv * 3).map(() => r() * 2 - 1);
@@ -44,7 +44,7 @@ describe('pick-bvh', () => {
     }
   });
 
-  it('indekssiz geometride de çalışır ve sınır kutusunu verir', () => {
+  it('also works on non-indexed geometry and gives the bounding box', () => {
     const pos = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]);
     const bvh = buildBvh(pos, null);
     expect(rayBvh(bvh, [0.2, 0.2, 5], [0, 0, -1])).toBeCloseTo(5, 6);
@@ -56,7 +56,7 @@ describe('pick-bvh', () => {
 
 describe('rayHitsBvh', () => {
   it('returns every crossing along the ray up to the limit, not only the nearest', () => {
-    // Üç paralel kare (z = 0.1, 0.2, 0.5), ışın z ekseni boyunca.
+    // Three parallel squares (z = 0.1, 0.2, 0.5), ray along the z axis.
     const quad = (z) => [-1, -1, z, 1, -1, z, 1, 1, z, -1, -1, z, 1, 1, z, -1, 1, z];
     const bvh = buildBvh(new Float32Array([...quad(0.1), ...quad(0.2), ...quad(0.5)]), null);
     const hits = rayHitsBvh(bvh, [0.2, 0.3, 0], [0, 0, 1], 0.3).sort((a, b) => a - b);

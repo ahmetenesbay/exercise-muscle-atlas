@@ -1,5 +1,5 @@
-// Pec deck / ters pec deck: kollar sert (şekli değişmez, yalnız pivotun dikey ekseni etrafında döner), sap avuçta,
-// kol koyu çerçeve renginde (mavi değil) ve başa / gövdeye girmez.
+// Pec deck / reverse pec deck: the arms are rigid (shape does not change, they only rotate about the pivot's vertical axis), handle in the palm,
+// arm in the dark frame colour (not blue) and not entering the head / torso.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -17,7 +17,7 @@ function segDist(p, a, b) {
   const ab = new THREE.Vector3().subVectors(b, a), t = THREE.MathUtils.clamp(new THREE.Vector3().subVectors(p, a).dot(ab) / (ab.lengthSq() || 1), 0, 1);
   return a.clone().addScaledVector(ab, t).distanceTo(p);
 }
-/** Kolun (sap hariç) dünya köşeleri. */
+/** World vertices of the arm (handle excluded). */
 function leverPoints(lever) {
   lever.updateMatrixWorld(true);
   const out = [];
@@ -60,7 +60,7 @@ for (const id of ['pec_deck_fly', 'reverse_pec_deck']) {
           expect(lever.position.distanceTo(p)).toBeLessThan(1e-6);
           const e = new THREE.Euler().setFromQuaternion(lever.quaternion, 'YXZ');
           expect(Math.abs(e.x) + Math.abs(e.z), `${s} tilts`).toBeLessThan(1e-6);
-          // Uç noktası: pivottan yatay uzaklık ve yükseklik farkı sabit.
+          // End point: horizontal distance from the pivot and height difference are constant.
           const end = lever.userData.end.clone().applyMatrix4(lever.matrix);
           const r = Math.hypot(end.x - p.x, end.z - p.z), dy = end.y - p.y;
           ref[s] ??= { r, dy };
@@ -76,12 +76,12 @@ for (const id of ['pec_deck_fly', 'reverse_pec_deck']) {
         const g = gripPoint(F, s, new THREE.Vector3()), p = new THREE.Vector3(...spec.pivots[s]);
         expect(Math.abs(Math.hypot(g.x - p.x, g.z - p.z) - spec.lever.radius), `${s} radius`).toBeLessThan(0.01);
         expect(Math.abs(g.y - p.y - spec.lever.drop), `${s} height`).toBeLessThan(0.01);
-        // Avuç omuz hizasında (üstünde değil, çok altında değil).
+        // Palm at shoulder level (not above, not far below).
         const sh = F.pos[`upperarm_${s}`];
         expect(g.y).toBeLessThanOrEqual(sh.y);
         expect(g.y).toBeGreaterThan(sh.y - 0.12);
       }
-      // Kapalı pozda eller göğsün önünde buluşur, açık pozda omuz hizasında yanlarda.
+      // In the closed pose the hands meet in front of the chest, in the open pose they are at the sides at shoulder level.
       const gx = frames.map((F) => gripPoint(F, 'L', new THREE.Vector3()));
       const sh = frames[0].pos.upperarm_L;
       expect(Math.min(...gx.map((g) => g.x))).toBeLessThan(0.1);
@@ -93,7 +93,7 @@ for (const id of ['pec_deck_fly', 'reverse_pec_deck']) {
     it('the lever is dark frame metal, not blue', () => {
       for (const s of ['L', 'R']) {
         obj.getObjectByName(`lever_${s}`).traverse((o) => {
-          if (!o.isMesh || /^handle_/.test(o.parent?.name ?? '')) return; // sapın krom başlıkları hariç
+          if (!o.isMesh || /^handle_/.test(o.parent?.name ?? '')) return; // excluding the handle's chrome caps
           const { r, g, b } = o.material.color;
           expect(b - Math.max(r, g), `${o.name || s} blue tint`).toBeLessThan(0.05);
           expect(Math.max(r, g, b), `${s} dark`).toBeLessThan(0.3);
@@ -108,7 +108,7 @@ for (const id of ['pec_deck_fly', 'reverse_pec_deck']) {
         placeProp(obj, jointsOf(F));
         for (const s of ['L', 'R']) for (const q of leverPoints(obj.getObjectByName(`lever_${s}`))) {
           for (const [a, b, r] of SEG) expect(segDist(q, F.pos[a], F.pos[b]), `f${f} lever_${s} vs ${a}-${b}`).toBeGreaterThan(r);
-          // Başın üstü: baş ekleminden ~20 cm yukarıya kadar.
+          // Top of the head: up to ~20 cm above the head joint.
           const top = F.pos.head.clone().add(new THREE.Vector3(0, 0.12, 0));
           expect(segDist(q, F.pos.head, top), `f${f} lever_${s} vs skull`).toBeGreaterThan(0.11);
         }
@@ -117,7 +117,7 @@ for (const id of ['pec_deck_fly', 'reverse_pec_deck']) {
   });
 }
 
-// Elle tutulan bütün makine kolları (equipment.js HANDLED) aynı sert kol mantığını kullanır: preslerde yan eksen etrafında.
+// All hand-held machine arms (equipment.js HANDLED) use the same rigid arm logic: in presses about the side axis.
 for (const id of ['machine_chest_press', 'machine_shoulder_press']) {
   describe(`${id}: rigid lever`, () => {
     const m = motionOf(id);

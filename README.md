@@ -84,8 +84,6 @@ tools/          model build, collision scan and their tests
 public/model/   the generated 3D model
 ```
 
-Code comments are mostly in Turkish.
-
 ### Rebuilding the model
 
 The generated model is included, so you only need this to change the geometry. Put `MuscularSystem100.fbx` and `SkeletalSystem100.fbx` from [Z-Anatomy](https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX) in `data/za/`, then run:
@@ -93,7 +91,7 @@ The generated model is included, so you only need this to change the geometry. P
 ```sh
 npm run build:model
 node tools/cover-table.mjs
-node tools/zarf-table.mjs
+node tools/envelope-table.mjs
 ```
 
 ## Known limitations

@@ -1,7 +1,7 @@
 import { el } from './dom.js';
 
 /**
- * Alt araç çubuğu.
+ * Bottom toolbar.
  * @param {HTMLElement} root
  * @param {{ onView: (v: 'front'|'back'|'reset') => void, onBones: (visible: boolean) => void, onShowAll: () => void, onExercises: () => void }} h
  */

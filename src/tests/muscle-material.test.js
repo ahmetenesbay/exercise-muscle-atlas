@@ -21,7 +21,7 @@ describe('createMuscleMaterial', () => {
     expect(shader.uniforms.uContract.value).toBe(0);
     mat.userData.contract = 0.7;
     expect(shader.uniforms.uContract.value).toBe(0.7);
-    // Model sıkıştırılmış: her kasın köşeleri kendi kutusunda -1..1; doku metre cinsinden kalsın diye ölçek uniform'u.
+    // The model is compressed: each muscle's vertices are -1..1 in its own box; a scale uniform keeps the texture in metres.
     expect(shader.uniforms.uScale.value).toBe(1);
     mat.userData.scale = 0.2;
     expect(shader.uniforms.uScale.value).toBe(0.2);

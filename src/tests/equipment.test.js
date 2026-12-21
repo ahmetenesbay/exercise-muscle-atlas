@@ -12,7 +12,7 @@ const jointsOf = (F) => ({ pos: (j, out) => out.copy(F.pos[j]), quat: (j, out) =
 const frames = (m, n = 8) => Array.from({ length: n }, (_, f) => fk(samplePose(m.keys, f / n)));
 
 describe('cable stations', () => {
-  // Lat pulldown'un makarası makinenin kendi kulesinde (pull-gear.test.js).
+  // The lat pulldown's pulley is on the machine's own tower (pull-gear.test.js).
   const anchored = Object.keys(catalog).filter((id) => MACHINE_OF[id] !== 'pulldown' && motionOf(id).props.some((p) => (p.type === 'cable' || p.type === 'band') && p.anchor));
   it('finds the anchored cable and band exercises', () => expect(anchored.length).toBeGreaterThan(20));
   for (const id of anchored) {
@@ -26,7 +26,7 @@ describe('cable stations', () => {
         expect(pulley.distanceTo(new THREE.Vector3(...p.anchor))).toBeLessThan(0.01);
         expect(column.base.y).toBe(0);
         expect(column.top.y).toBeGreaterThanOrEqual(p.anchor[1]);
-        // Bağlantı noktası vücudun hemen üstündeyse kule kamerayla vücut arasına girmez.
+        // If the attachment point is just above the body, the tower does not come between the camera and the body.
         const P = fk(m.keys[0]).pos.pelvis;
         if (Math.hypot(p.anchor[0] - P.x, p.anchor[2] - P.z) < 0.6) {
           const a = THREE.MathUtils.degToRad(m.camera.azimuth);

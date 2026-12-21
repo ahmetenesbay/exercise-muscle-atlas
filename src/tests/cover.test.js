@@ -1,7 +1,7 @@
-// Derin kası örten yüzeysel kas: hareket oynarken çalışan derin kasın üstündeki dinlenen kas yarı saydam olur.
-// Denetim (back_extension #1, conventional_deadlift, sumo_deadlift, kettlebell_swing): bel dikleştiriciler (%53–77) arkadan
-// boyalı görünmüyordu; iliocostalis/longissimus latissimusun altında kalıyor. Aynı durum supraspinatus (trapez altında),
-// soleus (gastroknemius altında), gluteus medius (maximus altında) için de var.
+// Superficial muscle covering a deep one: while a movement plays, the resting muscle on top of a working deep muscle turns semi-transparent.
+// Visual review (back_extension #1, conventional_deadlift, sumo_deadlift, kettlebell_swing): the erector spinae (53–77%) did not show
+// as coloured from behind; iliocostalis/longissimus lie under latissimus. The same holds for supraspinatus (under trapezius),
+// soleus (under gastrocnemius) and gluteus medius (under maximus).
 import { describe, it, expect, beforeAll } from 'vitest';
 import catalog from '../data/exercises.json';
 import shipped from '../data/cover.json';
@@ -21,7 +21,7 @@ beforeAll(async () => {
   const parts = body.meshes.filter((m) => m.kind !== 'bone');
   shares = coverShares(parts);
   table = coverTable(shares, { backing: coverBacking(parts) });
-  // Sahnenin yaptığı gibi: deri ağırlıkları düzeltilmiş, mesh başına uç noktalar (strain-profile); üst kol yardımcı kemikleri humerus sayılır.
+  // As the scene does: corrected skin weights, end points per mesh (strain-profile); upper arm helper bones count as humerus.
   anchors = new Map();
   for (const m of parts.filter((x) => x.kind === 'muscle')) {
     const si = m.skinIndex.slice(), sw = m.skinWeight.slice();
@@ -52,7 +52,7 @@ describe('cover table (built once from the model geometry, bind pose)', () => {
   it('is the same on both sides: every pair is found on the left and on the right', () => {
     const per = (side, deep, cov) => shares.get(`${deep}__${side}`)?.get(cov) ?? 0;
     for (const [deep, row] of Object.entries(table)) {
-      if (!shares.has(`${deep}__L`)) continue; // orta hat kası (ör. diyafram)
+      if (!shares.has(`${deep}__L`)) continue; // midline muscle (e.g. diaphragm)
       for (const cov of Object.keys(row)) {
         const l = per('L', deep, cov), r = per('R', deep, cov);
         expect(Math.min(l, r), `${cov} over ${deep}: L ${l.toFixed(2)} R ${r.toFixed(2)}`).toBeGreaterThanOrEqual(COVER.share / 2);
@@ -71,7 +71,7 @@ describe('cover table (built once from the model geometry, bind pose)', () => {
   });
 });
 
-describe('cover fades while an exercise plays ("Derin kasları göster" on; off by default: deep-toggle.test.js)', () => {
+describe('cover fades while an exercise plays ("Show deep muscles" on; off by default: deep-toggle.test.js)', () => {
   it('deadlift: the latissimus over the working erector spinae is see-through on both sides', () => {
     const fades = coverFades(shipped, ids, activationOf(catalog.conventional_deadlift), profileOf('conventional_deadlift'), { deep: true });
     expect(fades.has('latissimus_dorsi__L')).toBe(true);

@@ -1,7 +1,7 @@
-// Glute-ham raise: standart GHR (GHD makinesinde, ayaklar plakada ve bilek silindirinin altında sabit, dizler pedde). Hareket
-// dizden olur: gövde ile uyluk düz bir çizgide kalır, vücut diz eklemi çevresinde yere paralelden (alt) dik duruşa (üst) kalkar;
-// asıl iş hamstringin diz fleksiyonu (katalogda targets[0] hamstring). Eski model yalnız kalça menteşesiydi, dizler düzdü
-// (back extension gibi; denetim glute_ham_raise #1). Kaynak: StrengthLog, NSCA "glute-ham raise" tarifleri.
+// Glute-ham raise: standard GHR (on a GHD machine, feet fixed on the plate and under the ankle roller, knees on the pad). The movement
+// comes from the knee: torso and thigh stay in a straight line, the body rises about the knee joint from parallel to the floor (bottom) to upright (top);
+// the main work is knee flexion by the hamstring (targets[0] in the catalog is hamstring). The old model was only a hip hinge with straight knees
+// (like a back extension; visual review glute_ham_raise #1). Source: StrengthLog, NSCA "glute-ham raise" descriptions.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -15,11 +15,11 @@ const m = PATTERNS[catalog[id].pattern](catalog[id].params, id);
 const N = 24;
 const F = Array.from({ length: N }, (_, i) => fk(samplePose(m.keys, i / N)));
 const mid = (f, j) => f.pos[`${j}_L`].clone().add(f.pos[`${j}_R`]).multiplyScalar(0.5);
-/** Diz fleksiyonu: uyluk (kalça → diz) ile kaval (diz → ayak bileği) doğrultuları arası. */
+/** Knee flexion: between the directions of the thigh (hip → knee) and the shin (knee → ankle). */
 const kneeFlex = (f, s) => f.pos[`shin_${s}`].clone().sub(f.pos[`thigh_${s}`]).angleTo(f.pos[`foot_${s}`].clone().sub(f.pos[`shin_${s}`])) * R2D;
-/** Gövde–uyluk çizgisinden sapma: diz → kalça ile leğen → boyun doğrultuları arası. */
+/** Deviation from the torso–thigh line: between knee → hip and pelvis → neck. */
 const hipBend = (f) => mid(f, 'thigh').sub(mid(f, 'shin')).angleTo(f.pos.neck.clone().sub(f.pos.pelvis)) * R2D;
-/** Dizden boyna doğrunun yatayla açısı (+ yukarı). */
+/** Angle of the line from knee to neck with the horizontal (+ up). */
 const elevation = (f) => { const d = f.pos.neck.clone().sub(mid(f, 'shin')); return Math.atan2(d.y, Math.hypot(d.x, d.z)) * R2D; };
 
 describe('glute-ham raise: knee-flexion GHR on a glute-ham developer', () => {
@@ -65,7 +65,7 @@ describe('glute-ham raise: knee-flexion GHR on a glute-ham developer', () => {
     for (const f of F) {
       const k = mid(f, 'shin');
       expect(k.y - pad.y, 'knee above the pad').toBeGreaterThan(0.03);
-      // Ped merkezi uyluklara yaslı (equipment.js seatGhd, zarf): diz ekleminden ~17,5 cm (ped 10 cm kalın, uyluk yarıçapı ~7 cm).
+      // The pad centre rests against the thighs (equipment.js seatGhd, hull): ~17.5 cm from the knee joint (pad 10 cm thick, thigh radius ~7 cm).
       expect(k.distanceTo(pad), 'knee on the pad').toBeLessThan(0.185);
     }
     expect(m.props.some((p) => p.type === 'roller' && p.attach === 'ankles'), 'ankle roller').toBe(true);

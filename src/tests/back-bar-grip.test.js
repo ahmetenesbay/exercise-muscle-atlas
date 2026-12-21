@@ -1,6 +1,6 @@
-// Sırtta bar taşınan hareketler: avuç barın üstüne oturur (avuç içi aşağı-öne, bara dik), parmaklar barın üstünden öne uzanır,
-// tutma cebi barda, bilek nötre yakın. Eskiden el ayarlanmıyordu: avuç geriye bakıyor, düz parmaklar barın üstünde yukarı pençe
-// gibi açık, bilek geriye kırıktı (barbell_back_squat, kullanıcının ekran görüntüsü).
+// Movements with the bar carried on the back: the palm sits on the bar (palm down-forward, perpendicular to the bar), the fingers reach forward over the bar,
+// the grip pocket is on the bar and the wrist is near neutral. The hand used to be left unadjusted: the palm faced back, straight fingers were spread
+// like a claw above the bar and the wrist was bent backward (barbell_back_squat, user report: screenshot).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -37,7 +37,7 @@ describe('a bar carried on the back is held from above', () => {
           expect(g.addScaledVector(ax, -g.dot(ax)).length(), `${tag}: grip pocket off the bar`).toBeLessThanOrEqual(0.02);
           const n = palmNormal(F, s, new THREE.Vector3());
           expect(Math.abs(n.dot(ax)), `${tag}: palm normal across the bar`).toBeLessThan(0.25);
-          // Gövde çerçevesinde (good morning'de gövde yataya iner: "aşağı" gövdenin ayak yönü).
+          // Torso frame (in the good morning the torso comes down to horizontal: "down" is the torso's foot direction).
           const down = new THREE.Vector3(0, -1, 0).applyQuaternion(F.quat.chest);
           expect(n.dot(fwd) + n.dot(down), `${tag}: palm faces forward / down onto the bar`).toBeGreaterThan(0.5);
           const up = fingerDir(F, s, new THREE.Vector3()).angleTo(new THREE.Vector3(0, 1, 0)) * D;

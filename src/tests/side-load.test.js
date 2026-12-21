@@ -1,8 +1,8 @@
-// Yanda sarkan kolda taşınan tek elli yük (dambıl, kettlebell, plaka) uyluğun hemen yanında durur: yükün iç yüzü ile uyluk / kalça
-// yüzeyi arasında en yakın anında 0,5–3,5 cm boşluk (gerçekte kol dikey sarkar, yük uyluğa neredeyse değer; denetim dumbbell_shrug #1, suitcase_carry #1:
-// dambıl uyluktan ~9–13 cm dışta, kol omuzdan ~15° açık). Tek elle kıstırılan plaka yerçekimiyle dikey sarkar: yüzü uyluğa paralel
-// (normali yatay ve yana), merkezi avucun altında (denetim plate_pinch #1, #2: plaka 55° yatık, dışa taşıyordu).
-// Boşluk modelin gerçek kas yüzeyinden ölçülür (doğrusal deri; tests/helpers/body-model.js).
+// A one-hand load (dumbbell, kettlebell, plate) carried in an arm hanging at the side stays right beside the thigh: at the closest moment there is a 0.5–3.5 cm gap between the load's inner face
+// and the thigh / hip surface (in reality the arm hangs vertically, the load almost touches the thigh; visual review dumbbell_shrug #1, suitcase_carry #1:
+// dumbbell ~9–13 cm out from the thigh, arm ~15° open at the shoulder). A plate pinched in one hand hangs vertically by gravity: its face parallel to the thigh
+// (normal horizontal and sideways), its centre below the palm (visual review plate_pinch #1, #2: plate tilted 55°, sticking outwards).
+// The gap is measured from the model's real muscle surface (linear skin; tests/helpers/body-model.js).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -21,7 +21,7 @@ const motionOf = (id) => built.get(id) ?? built.set(id, PATTERNS[catalog[id].pat
 const J = (F) => ({ pos: (j, out) => out.copy(F.pos[j]), quat: (j, out) => out.copy(F.quat[j]) });
 const SIDE_LOADS = new Set(['dumbbell', 'kettlebell', 'plate']);
 
-/** Her anahtarda yanda sarkan kolun elindeki tek elli yükler: { id, s, spec }. */
+/** One-hand loads in the hand of an arm hanging at the side at every key: { id, s, spec }. */
 function sideLoads() {
   const out = [];
   for (const id of ids) {
@@ -36,7 +36,7 @@ function sideLoads() {
   return out;
 }
 
-/** Aletin dünya köşeleri. */
+/** World vertices of the implement. */
 function propVerts(obj) {
   obj.updateMatrixWorld(true);
   const out = [];
@@ -50,8 +50,8 @@ function propVerts(obj) {
 
 const BIN = 0.02;
 /**
- * Yük ile aynı taraftaki uyluk / kalça / kaval yüzeyi arasındaki yanal boşluk (m; eksi: yük bacağın içinde). Leğen çerçevesinde
- * (y, z) 2 cm'lik hücrelerde bacak yüzeyinin en dış noktası; yükün her köşesi kendi ve komşu hücrelerin en dışıyla karşılaştırılır.
+ * Lateral gap (m; negative: load inside the leg) between the load and the thigh / hip / shin surface of the same side. In the pelvis frame, the outermost
+ * point of the leg surface in 2 cm cells of (y, z); each load vertex is compared with the outermost of its own and neighbouring cells.
  */
 function sideGap(body, F, s, verts) {
   const mats = skinMatrices(F, body.jointOf);
@@ -121,8 +121,8 @@ describe('a load carried at the side hangs beside the thigh', () => {
     expect(bad).toEqual([]);
   });
 
-  // En yakın an: bacak hareket eden kalıplarda (lunge, step-up, yürüyüş) uyluk sabit sarkan yükten öne-arkaya uzaklaşır; yük her
-  // evrede değil, uyluğun yanından geçtiği anda ona yakındır. Ayakta tutuşlarda (shrug, plaka, suitcase) boşluk evreler boyunca ~sabit.
+  // Closest moment: in patterns where the leg moves (lunge, step-up, walking) the thigh moves fore and aft away from the still hanging load; the load is near it
+  // not at every phase but when it passes beside the thigh. In standing holds (shrug, plate, suitcase) the gap is ~constant over the phases.
   it('the load comes within 0.5–3.5 cm of the thigh and never into it (no gap of a dumbbell width)', async () => {
     const body = await loadBody();
     const bad = [];

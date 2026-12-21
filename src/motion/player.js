@@ -1,4 +1,4 @@
-// Hareket oynatıcı: kalıbı döngüde oynatır, geçişleri yumuşatır. three.js sahnesinden bağımsız.
+// Movement player: plays a pattern in a loop, smooths transitions. Independent of the three.js scene.
 import { BIND, ease, lerpPose, samplePose } from './pose.js';
 import { PATTERNS } from './patterns.js';
 import { unplant } from './fk.js';
@@ -26,15 +26,15 @@ export function createPlayer({ applyPose, setEffort, setProps, patterns = PATTER
   const player = {
     /** @type {string|null} */
     playing: null,
-    /** Oynayan hareketin kamera önerisi (yoksa null). */
+    /** Camera suggestion of the playing exercise (null if none). */
     camera: () => motion?.camera ?? null,
-    /** Oynayan hareket (anahtar pozlar, zorlanma eğrisi…) ya da null. */
+    /** Playing motion (key poses, effort curve…) or null. */
     motion: () => motion,
     /** @param {{ id: string, pattern: string, params?: object }} exercise */
     play(exercise) {
       const make = patterns[exercise.pattern];
       if (!make) {
-        console.warn(`Hareket kalıbı yok: ${exercise.pattern}`);
+        console.warn(`No movement pattern: ${exercise.pattern}`);
         return false;
       }
       motion = make(exercise.params ?? {}, exercise.id);
@@ -46,7 +46,7 @@ export function createPlayer({ applyPose, setEffort, setProps, patterns = PATTER
       setProps(motion.props);
       return true;
     },
-    /** Denetim için: ağırlık geçişi olmadan tekrarın verilen evresine atlar (0..1). */
+    /** For visual review: jumps to the given phase of the rep (0..1) without a blend. */
     seek(p) {
       if (!motion) return;
       mode = 'playing';
@@ -59,7 +59,7 @@ export function createPlayer({ applyPose, setEffort, setProps, patterns = PATTER
       applyPose(current);
       setEffort(effort, phase, fade);
     },
-    /** true iken zaman ilerlemez (denetim görüntüsü sabit kalsın). */
+    /** While true time does not advance (keeps the review capture still). */
     paused: false,
     stop() {
       if (mode !== 'playing') return;
@@ -69,15 +69,15 @@ export function createPlayer({ applyPose, setEffort, setProps, patterns = PATTER
       mode = 'stopping';
       player.playing = null;
     },
-    /** @param {number} dt saniye */
+    /** @param {number} dt seconds */
     update(dt) {
       if (mode === 'idle') return;
       if (player.paused) dt = 0;
       const blending = blend < 1;
       blend = Math.min(1, blend + dt / BLEND_SECONDS);
       if (mode === 'playing') {
-        // Geçiş bitene kadar tekrar başlamaz: hedef ilk anahtar pozda sabit kalır. Hedef her karede
-        // değişirse slerp'in kısa yolu yarı yolda öbür tarafa döner ve bir uzuv tek karede sıçrar.
+        // The rep does not start until the blend ends: the target stays fixed at the first key pose. If the target changed every
+        // frame, slerp's short path would flip to the other side halfway and a limb would jump in a single frame.
         if (!blending) time += dt;
         phase = (time % REP_SECONDS) / REP_SECONDS;
         fade = blend;

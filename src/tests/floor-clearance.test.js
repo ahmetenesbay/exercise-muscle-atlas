@@ -1,10 +1,10 @@
-// Zemin kuralı: hiçbir hareketin hiçbir evresinde ayak ya da el (avuç + parmaklar) zeminin (mat varsa mat üstünün) 1,5 cm'den
-// derinine girmez. Eskiden ayak sabitlemesi ayak bileğini bağlama yüksekliğinde tutuyordu: topuk kalkınca (sissy squat, yürüyen lunge
-// arka ayağı, taşımada arka ayak) parmak ucu 3–12 cm zemine giriyordu; plank / dört ayak / diz üstü duruşları ayak bileği ya da diz
-// yüksekliğinden çözülüyordu, ayak ucu 4–10 cm matın içindeydi; yere düz basan avucun parmakları (modelde gevşek bükük) 3 cm matın
-// içindeydi (2026-12-18 çarpışma taraması, raporlar/carpisma.md).
-// Ölçü: kit.js'teki dış kabuk noktaları (modelin ayak / el / parmak köşelerinin dışbükey kabuğu, eklem çerçevesinde); ilk blok kabuğun
-// modelle uyuştuğunu sınar.
+// Floor rule: in no phase of any movement does a foot or hand (palm + fingers) go more than 1.5 cm below
+// the floor (the mat top if there is a mat). Foot locking used to keep the ankle at bind height: when the heel rose (sissy squat, rear foot
+// of the walking lunge, rear foot in the carry) the toe tip went 3–12 cm into the floor; plank / all fours / kneeling poses were solved from ankle or knee
+// height, the toe was 4–10 cm inside the mat; the fingers of a palm flat on the floor (loosely bent in the model) were 3 cm inside
+// the mat (collision scan 2026-12-18).
+// Measure: the outer shell points in kit.js (convex hull of the model's foot / hand / finger vertices, in the joint frame); the first block checks that the shell
+// matches the model.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -15,19 +15,19 @@ import { FOOT_HULL, HAND_HULL, FINGER_HULL, hullLow } from '../motion/kit.js';
 import { hullPoints } from '../motion/hulls.js';
 import { CRATE_RUBBER } from '../motion/props.js';
 import { baseJoint } from '../twist-bones.js';
-import { zarfLowest } from '../motion/zarf.js';
+import { envelopeLowest } from '../motion/envelope.js';
 import { fixMuscleWeights } from '../skin-weights.js';
 import { loadBody } from './helpers/body-model.js';
 
 const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
-/** Makine / istasyon hareketleri başka bir işte (makine geometrisi); bu kural onlara uygulanmaz. */
+/** Machine / station movements belong to another task (machine geometry); this rule is not applied to them. */
 const MACHINES = new Set(['preacher_curl', 'hack_squat', 'seated_cable_row', 'wide_grip_seated_cable_row', 'leg_press', 'leg_press_calf_raise',
   'lying_leg_curl', 'seated_leg_curl', 'leg_extension', 'hip_abduction_machine', 'hip_adduction_machine', 'pec_deck_fly', 'reverse_pec_deck',
   'machine_chest_press', 'machine_torso_rotation', 'seated_calf_raise', 'lat_pulldown', 'reverse_grip_lat_pulldown', 'back_extension',
   'glute_ham_raise', 'parallel_bar_dip', 'chest_dip', 'seated_tibialis_raise']);
 const PHASES = 16;
 const SINK = 0.015;
-/** Gövde zarfının zemine gömülmesi (m): zarf deriden ~0,4 cm alçak, deri ~0,5 cm ezilir. */
+/** Penetration of the torso hull into the floor (m): the hull is ~0.4 cm below the skin, skin compresses ~0.5 cm. */
 const TRUNK_SINK = 0.008;
 
 describe('the hull points in kit.js enclose the model (foot, hand, fingers)', async () => {
@@ -80,9 +80,9 @@ describe('no foot or hand sinks into the floor', () => {
   }
 });
 
-// Yerde yatan / oturan gövde zemine en alçak noktasıyla (zarf.js) oturur: eskiden kalça ve göğüs eklemlerinin yüksekliğiyle konuyordu,
-// mekik ve russian twist'te kalça eti matın 1,5–1,9 cm içindeydi (çarpışma taraması 2026-12-18); mekikte gövde kalkarken kalça
-// 3,6 cm iniyordu (en alçak eklem göğüsten kalçaya geçince).
+// A torso lying / sitting on the floor rests on the floor with its lowest point (envelope.js): it used to be placed by the height of the hip and chest joints,
+// in the crunch and russian twist the hip flesh was 1.5–1.9 cm inside the mat (collision scan 2026-12-18); in the crunch the hip dropped 3.6 cm
+// as the torso rose (when the lowest joint switched from chest to hip).
 describe('a trunk lying or sitting on the floor rests on it, not in it', () => {
   const TRUNK = ['pelvis', 'spine', 'chest', 'head'];
   for (const id of Object.keys(catalog)) {
@@ -92,14 +92,14 @@ describe('a trunk lying or sitting on the floor rests on it, not in it', () => {
       const floor = m.props.some((p) => p.type === 'mat') ? 0.01 : 0;
       for (let i = 0; i < PHASES; i++) {
         const F = fk(samplePose(m.keys, i / PHASES));
-        expect(floor - zarfLowest(F, TRUNK), `${id} phase ${i}/${PHASES}: trunk below the floor (m)`).toBeLessThanOrEqual(TRUNK_SINK);
+        expect(floor - envelopeLowest(F, TRUNK), `${id} phase ${i}/${PHASES}: trunk below the floor (m)`).toBeLessThanOrEqual(TRUNK_SINK);
       }
     });
   }
 });
 
-// Kutuya / basamağa basan ayak kutunun kauçuk üst yüzünde durur, içine girmez. Eskiden step up'ta kutudaki ayak bileği yüksekliğiyle
-// konuyordu (taban eğik, kauçuk yüz hesaba katılmamış): ayak kutunun 4 cm içindeydi (çarpışma taraması 2026-12-18).
+// A foot on a box / step stays on the box's rubber top face and does not go into it. In the step up the foot on the box used to be placed by ankle
+// height (sole tilted, rubber face not counted): the foot was 4 cm inside the box (collision scan 2026-12-18).
 describe('a foot standing on a box rests on its top', () => {
   const ids = Object.keys(catalog).filter((id) => !MACHINES.has(id) && motionOf(id).props.some((p) => p.type === 'box' && p.attach === 'fixed' && !p.variant));
   it('finds box exercises', () => expect(ids.length).toBeGreaterThan(1));

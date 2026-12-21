@@ -1,14 +1,14 @@
 import { el } from './dom.js';
 import { formatPct } from '../effort-readout.js';
 
-/** Anahtardan okunur anatomik ad: "biceps_brachii_long" → "Biceps brachii long" */
+/** Readable anatomical name from a key: "biceps_brachii_long" → "Biceps brachii long" */
 export function fallbackName(key) {
   const s = key.replace(/_/g, ' ');
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 /**
- * Seçili kasın bilgi paneli.
+ * Information panel of the selected muscle.
  * @param {HTMLElement} root
  * @param {{ onHide: (key: string) => void, onClose: () => void, onShow: (exerciseId: string) => void }} handlers
  */
@@ -23,7 +23,7 @@ export function createPanel(root, { onHide, onClose, onShow }) {
     btn.textContent = on ? '■ Stop' : '▶ Show';
   }
 
-  /** Numaralı hareket listesi; sıralı hareket yoksa hiçbir şey (başlık da yok). */
+  /** Numbered exercise list; nothing (not even a heading) without ranked exercises. */
   function exercises(rows) {
     buttons.clear();
     if (!rows.length) return null;
@@ -49,15 +49,15 @@ export function createPanel(root, { onHide, onClose, onShow }) {
   }
 
   return {
-    /** Oynayan hareketin satırını işaretler (null: hiçbiri). */
+    /** Marks the row of the playing exercise (null: none). */
     setPlaying(id) {
       playing = id;
       for (const [rid, btn] of buttons) paint(btn, rid === id);
     },
     /**
      * @param {string} key
-     * @param {object|undefined} info muscles.json kaydı
-     * @param {Array<{n: number, id: string, en: string, tr: string|null, playable?: boolean}>} rows exerciseRows çıktısı; playable=false → Göster düğmesi yok
+     * @param {object|undefined} info muscles.json entry
+     * @param {Array<{n: number, id: string, en: string, tr: string|null, playable?: boolean}>} rows output of exerciseRows; playable=false → no Show button
      */
     show(key, info, rows = []) {
       root.replaceChildren(

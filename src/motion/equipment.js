@@ -1,17 +1,17 @@
-// Temsili spor salonu aletleri: kablolu hareketlere kule + makara + ağırlık yığını, makine hareketlerine
-// makinenin gövdesi. Sabit parçaların yeri hareketin ilk pozundan bir kez hesaplanır (spec'e yazılır);
-// hareketli parçalar (kollar, pedler) her karede machines.js'te eklemlere göre yerleşir.
+// Representative gym equipment: a tower + pulley + weight stack for cable movements, the machine body for machine
+// movements. The positions of the fixed parts are computed once from the movement's first pose (written into the spec);
+// the moving parts (arms, pads) are placed from the joints every frame in machines.js.
 import * as THREE from 'three';
 import { fk } from './fk.js';
 import { samplePose } from './pose.js';
 import { ANKLE_Y } from './kit.js';
 import { LEG_PRESS_RAIL, HACK, CALF_STEP, DIP_BAR_HALF } from './machine-geom.js';
 import { gripFrom } from './hands.js';
-import { boxSurface, padShift, padClear, zarfDeepest, PAD_BONES, PAD_SINK } from './zarf.js';
+import { boxSurface, padShift, padClear, envelopeDeepest, PAD_BONES, PAD_SINK } from './envelope.js';
 import { legPadCenter, legLeverEnd, hipPadLeverEnd, kneePadPose, LYING_PAD_DROP } from './machines.js';
 import { preacherBox, hyperBox } from './props.js';
 
-/** Hareket → makine türü. */
+/** Movement → machine kind. */
 export const MACHINE_OF = {
   leg_press: 'leg_press', leg_press_calf_raise: 'leg_press',
   hack_squat: 'hack_squat', standing_calf_raise: 'calf_frame',
@@ -23,14 +23,14 @@ export const MACHINE_OF = {
   lat_pulldown: 'pulldown', reverse_grip_lat_pulldown: 'pulldown',
   t_bar_row: 't_bar', machine_torso_rotation: 'torso_rot',
 };
-/** Kolları elle tutulan makineler (eller saplara sarılır). */
+/** Machines whose arms are hand-held (the hands wrap the handles). */
 const HANDLED = new Set(['chest_press', 'shoulder_press', 'pec_deck', 'rear_delt', 't_bar', 'torso_rot']);
-/** Elleri boşta kalan makineler: yan tutamaklar avuçların yerinde (rigid.js avuçları orada sabitler). */
+/** Machines with free hands: side handles where the palms are (rigid.js fixes the palms there). */
 export const IDLE_HANDS = new Set(['leg_ext', 'leg_curl_seated', 'calf_seated', 'tib', 'hip_ab', 'leg_curl_lying']);
 
 const arr = (v) => v.toArray().map((x) => Math.round(x * 1e4) / 1e4);
 
-/** Kule kablonun bağlantı noktasının arkasında durur; vücuda yakınsa geri çekilir, makara bir kolla öne uzanır. */
+/** The tower stands behind the cable's attachment point; if close to the body it is pushed back and the pulley reaches forward on an arm. */
 function stationSpec(p, keys, camera) {
   const P = new THREE.Vector3();
   for (const k of keys) P.add(fk(k).pos.pelvis);
@@ -39,27 +39,27 @@ function stationSpec(p, keys, camera) {
   let hx = ax - P.x, hz = az - P.z;
   const dist = Math.hypot(hx, hz);
   if (dist < 1e-3) { hx = 0; hz = 1; } else { hx /= dist; hz /= dist; }
-  // Kule, hareketin hiçbir anında (anahtarlar arası dahil) hiçbir ekleme 25 cm'den yakın olmamalı.
+  // The tower must not come within 25 cm of any joint at any moment of the movement (including between keys).
   const joints = Array.from({ length: 16 }, (_, f) => Object.values(fk(samplePose(keys, f / 16)).pos)).flat();
   const clear = (x, z) => joints.every((j) => Math.hypot(j.x - x, j.z - z) >= 0.25);
   let cx, cz;
   if (p.tower) {
-    // Kalıp kulenin yönünü verir (makaradan kuleye): makara kulenin ön yüzünde, kişi kuleye göre durur (ör. yana kaldırmada
-    // kule kişinin yanında, makara ona bakar).
+    // The movement pattern gives the tower direction (pulley to tower): the pulley is on the tower's front face and the person stands relative to it (e.g. in a lateral raise
+    // the tower is beside the person and the pulley faces them).
     const n = Math.hypot(p.tower[0], p.tower[1]);
     hx = p.tower[0] / n; hz = p.tower[1] / n;
     let off = 0.07;
     while (!clear(ax + hx * off, az + hz * off) && off < 2) off += 0.05;
     cx = ax + hx * off; cz = az + hz * off;
   } else if (dist < 0.6) {
-    // Bağlantı vücudun hemen üstünde: kule vücudun herhangi bir yanına konabilir, makaraya yatay bir kol uzanır.
-    // Kameraya bakan yan seçilmez (vücudu kapatır).
+    // Attachment right above the body: the tower can go on any side of the body, a horizontal arm reaches to the pulley.
+    // The side facing the camera is not chosen (it would hide the body).
     const az = ((camera?.azimuth ?? 0) * Math.PI) / 180, kx = Math.sin(az), kz = Math.cos(az);
-    // Bağlantı kişinin önündeyse (pushdown) kule önde durur, kişi kuleye bakar: gerçek istasyon böyle (eskiden kamera kuralı kuleyi
-    // kişinin 0,55 m yanına itiyordu, makara başın üstünden geçen çapraz kolun ucundaydı; denetim makine kıyası C).
+    // If the attachment is in front of the person (pushdown) the tower stands in front and the person faces it: that is how the real station is (the camera rule used to push the tower
+    // 0.55 m to the person's side, with the pulley at the end of a diagonal arm passing over the head; visual review, machine comparison C).
     const options = [[hx, hz], [-hz, hx], [hz, -hx], [-hx, -hz]];
     if (hz > 0.7) {
-      // Makara kulenin ön yüzünde (bağlantının hemen ötesinde), kablo kulenin önünden ellere iner.
+      // The pulley is on the tower's front face (just past the attachment); the cable comes down in front of the tower to the hands.
       let off = 0.07;
       while (!clear(ax + hx * off, az + hz * off) && off < 2) off += 0.05;
       cx = ax + hx * off; cz = az + hz * off;
@@ -80,7 +80,7 @@ function stationSpec(p, keys, camera) {
   };
 }
 
-/** Yatay düzlemdeki noktalardan geçen çemberin merkezi (x, z; Kasa yöntemi); noktalar neredeyse doğrusal ya da çakışıksa null. */
+/** Center (x, z) of the circle through points in the horizontal plane (Kasa method); null if the points are nearly collinear or coincide. */
 function arcCenterXZ(pts) {
   let sxx = 0, sxz = 0, szz = 0, sx = 0, sz = 0, sxr = 0, szr = 0, sr = 0;
   const n = pts.length;
@@ -88,7 +88,7 @@ function arcCenterXZ(pts) {
     const r = p.x * p.x + p.z * p.z;
     sxx += p.x * p.x; sxz += p.x * p.z; szz += p.z * p.z; sx += p.x; sz += p.z; sxr += p.x * r; szr += p.z * r; sr += r;
   }
-  // [sxx sxz sx; sxz szz sz; sx sz n] [a b c]' = [sxr szr sr]'  →  merkez (a/2, b/2)
+  // [sxx sxz sx; sxz szz sz; sx sz n] [a b c]' = [sxr szr sr]'  →  center (a/2, b/2)
   const M = [[sxx, sxz, sx], [sxz, szz, sz], [sx, sz, n]], v = [sxr, szr, sr];
   const det = (A) => A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]);
   const D = det(M);
@@ -100,7 +100,7 @@ function arcCenterXZ(pts) {
   return Number.isFinite(r) && r < 1.5 ? c : null;
 }
 
-/** Her anahtarda iki avuç da iki uyluktan (kalça–diz doğrusu) en az 14 cm uzakta mı. */
+/** Whether both palms are at least 14 cm from both thighs (hip–knee line) in every key. */
 function palmsClearOfThighs(keys) {
   const seg = (p, a, b) => {
     const ab = b.clone().sub(a), t = Math.min(1, Math.max(0, p.clone().sub(a).dot(ab) / (ab.lengthSq() || 1)));
@@ -116,15 +116,15 @@ function palmsClearOfThighs(keys) {
   });
 }
 
-/** Hip abduction / adduction diz pedi (machines.js kneepad: 7 × 22 × 16 cm) merkezinin diz ekleminden yana uzaklığı (m): ped hiçbir
- *  evrede uyluk / kaval zarfına PAD_SINK'ten derin girmez. */
+/** Lateral distance (m) from the knee joint to the center of the hip abduction / adduction knee pad (machines.js kneepad: 7 × 22 × 16 cm): the pad does not
+ *  go deeper than PAD_SINK into the thigh / shin hull in any phase. */
 export const KNEE_PAD = [0.07, 0.22, 0.16];
 function kneePadOut(keys, inside, pivots) {
   const phases = Array.from({ length: 16 }, (_, f) => fk(samplePose(keys, f / 16)));
   const c = new THREE.Vector3(), q = new THREE.Quaternion(), M = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1);
   const sink = (o) => phases.some((F) => ['L', 'R'].some((s) => {
     kneePadPose(F.pos[`shin_${s}`], new THREE.Vector3(...pivots[s]), inside, s === 'L' ? 1 : -1, o, c, q);
-    return zarfDeepest(F, boxSurface({ size: KNEE_PAD, center: [0, 0, 0] }, M.compose(c, q, one), 0.02), [`thigh_${s}`, `shin_${s}`]) > PAD_SINK;
+    return envelopeDeepest(F, boxSurface({ size: KNEE_PAD, center: [0, 0, 0] }, M.compose(c, q, one), 0.02), [`thigh_${s}`, `shin_${s}`]) > PAD_SINK;
   }));
   let o = 0.08;
   while (o < 0.2 && sink(o)) o += 0.005;
@@ -135,19 +135,19 @@ function machineSpec(kind, keys, id) {
   const F = fk(keys[0]);
   const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(F.quat.chest);
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(F.quat.chest);
-  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(F.quat.chest); // vücudun solu (+x)
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(F.quat.chest); // left side of the body (+x)
   if (kind === 'torso_rot') {
-    // Gövde döndürmede göğüs ilk pozda yana dönük: makinenin yönü leğenden alınır (oturak ve taban gövdeyle dönmez).
+    // In torso rotation the chest faces sideways in the first pose: the machine direction is taken from the pelvis (seat and base do not rotate with the torso).
     fwd.set(0, 0, 1).applyQuaternion(F.quat.pelvis);
     up.set(0, 1, 0).applyQuaternion(F.quat.pelvis);
     right.set(1, 0, 0).applyQuaternion(F.quat.pelvis);
   }
   const spec = { type: 'machine', kind, attach: HANDLED.has(kind) ? 'hands' : 'machine', fwd: arr(fwd), up: arr(up), side: arr(right) };
-  // Çerçeve (oturak, taban, direkler) bu referans noktalarından kurulur.
+  // The frame (seat, base, posts) is built from these reference points.
   spec.pelvis = arr(F.pos.pelvis);
   const mid = F.pos.pelvis.clone().lerp(F.pos.neck, 0.45);
-  // Sırt pedi: sırt derisi omurga eklemlerinin ~10 cm arkasında; ped 7 cm kalın. Göğüs pedi (ters pec deck) göğsün önünde. Son yerleri
-  // hareketin son anahtarlarıyla seatMachinePads'te (vücudun en dış yerine yaslanır).
+  // Back pad: the back skin is ~10 cm behind the spine joints; the pad is 7 cm thick. Chest pad (reverse pec deck) in front of the chest. Final positions
+  // in seatMachinePads using the movement's final keys (rests on the outermost part of the body).
   spec.backrest = arr(mid.clone().addScaledVector(fwd, -0.13));
   spec.chestPad = arr(mid.clone().addScaledVector(fwd, 0.16).addScaledVector(up, 0.08));
   const sh = (s) => F.pos[`upperarm_${s}`];
@@ -158,35 +158,35 @@ function machineSpec(kind, keys, id) {
   if (kind === 'pec_deck') spec.pivots = { L: pivot('L', 0, 0.7, -0.02), R: pivot('R', 0, 0.7, -0.02) };
   if (kind === 'rear_delt') spec.pivots = { L: pivot('L', 0, 0.7, 0.12), R: pivot('R', 0, 0.7, 0.12) };
   if (kind === 'torso_rot') {
-    // Dönme ekseni leğenden geçen dikey; yatağı başın üstünde. Boyunduruk omuzların arkasından ve üstünden saplara uzanır.
+    // Rotation axis is vertical through the pelvis; its bearing is above the head. The yoke reaches from behind and above the shoulders to the handles.
     spec.axisTop = arr(new THREE.Vector3(F.pos.pelvis.x, F.pos.head.y + 0.36, F.pos.pelvis.z));
     spec.shoulderY = Math.round(((sh('L').y + sh('R').y) / 2) * 1e4) / 1e4;
   }
   const knees = F.pos.shin_L.clone().add(F.pos.shin_R).multiplyScalar(0.5);
   const hips = F.pos.thigh_L.clone().add(F.pos.thigh_R).multiplyScalar(0.5);
   spec.knees = arr(knees);
-  // Oturağın ön kenarı için: dizin (iki diz, bütün evreler) makinenin ileri yönündeki en geri konumu (oturak dize kadar uzanır).
+  // For the seat's front edge: the rearmost position of the knee (both knees, all phases) along the machine's forward direction (the seat extends to the knee).
   const yaw = fwd.clone().setY(0).normalize();
   spec.kneeReach = Math.round(Math.min(...Array.from({ length: 17 }, (_, f) => fk(samplePose(keys, f / 16)))
     .flatMap((P) => ['L', 'R'].map((s) => P.pos[`shin_${s}`].dot(yaw)))) * 1e4) / 1e4;
   spec.feet = arr(F.pos.foot_L.clone().add(F.pos.foot_R).multiplyScalar(0.5));
   if (kind === 'hip_ab') {
     spec.pads = id === 'hip_adduction_machine' ? 'inside' : 'outside';
-    // Pivotlar oturağın altında (kollar uyluğun altından değil, oturağın altından geçer); iç pedde (addüksiyon) sağ kol 4 cm daha
-    // alçakta yürür: kollar altlı üstlü geçer, dizler birleşince pedler birbirine değer ama kollar çakışmaz.
+    // Pivots are under the seat (the arms pass under the seat, not under the thigh); on the inner pad (adduction) the right arm runs 4 cm
+    // lower: the arms cross over and under, so when the knees meet the pads touch but the arms do not collide.
     const inside = spec.pads === 'inside';
     const py = { L: F.pos.pelvis.y - 0.24, R: F.pos.pelvis.y - (inside ? 0.28 : 0.24) };
-    // Pivotun yatay konumu dizin (tekrar boyunca) çizdiği yayın merkezi (en küçük kareler çember uydurma): kol sert kalırken
-    // ucu her evrede dizin yanında.
+    // The pivot's horizontal position is the center of the arc the knee traces (over the rep; least-squares circle fit): the arm stays rigid and
+    // its end stays beside the knee in every phase.
     spec.pivots = {};
     for (const s of ['L', 'R']) {
       const c = arcCenterXZ(Array.from({ length: 16 }, (_, f) => fk(samplePose(keys, f / 16)).pos[`shin_${s}`])) ?? [F.pos[`thigh_${s}`].x, F.pos[`thigh_${s}`].z];
       spec.pivots[s] = [Math.round(c[0] * 1e4) / 1e4, Math.round(py[s] * 1e4) / 1e4, Math.round(c[1] * 1e4) / 1e4];
     }
-    // Sert kol: pivotun dikey ekseni etrafında döner; oturağın altından yatay uzanır, diz pedine yükselir (dış pedde dizin dış
-    // yanından, iç pedde pedin altından).
-    // Diz pedi dizin yanına değer, içine girmez: pedin merkezi diz ekleminden yana padOut (zarf.js; eskiden sabit 8 cm, ped uyluğun
-    // 5–7 cm içindeydi; çarpışma taraması 2026-12-18).
+    // Rigid arm: rotates about the pivot's vertical axis; runs horizontally under the seat and rises to the knee pad (on the outer pad beside the
+    // outer side of the knee, on the inner pad from under the pad).
+    // The knee pad touches the side of the knee without going into it: the pad center is padOut to the side of the knee joint (envelope.js; used to be a fixed 8 cm with the pad
+    // 5–7 cm inside the thigh; collision scan 2026-12-18).
     spec.padOut = kneePadOut(keys, inside, spec.pivots);
     const end = (s) => {
       const sg = s === 'L' ? 1 : -1, p = new THREE.Vector3(...spec.pivots[s]), c = new THREE.Vector3();
@@ -194,8 +194,8 @@ function machineSpec(kind, keys, id) {
       return arr(hipPadLeverEnd(c, inside, sg, side).sub(p));
     };
     spec.lever = { axis: [0, 1, 0], style: 'drop', handle: false, end: { L: end('L'), R: end('R') } };
-    // Ayak plakası: tabanlar tekrar boyunca üstünde kayar (eskiden yoktu, ayaklar ~9 cm havadaydı; denetim makine kıyası M1). Üst yüzü
-    // tabanın en alçak olduğu evrede tabanda; ayakların açılıp kapandığı bütün alanı (bilekten yana 17 cm, öne 22 cm, geriye 10 cm) kaplar.
+    // Foot plate: the soles slide on it over the rep (there was none before, the feet were ~9 cm in the air; visual review, machine comparison M1). Its top face
+    // is at the sole in the phase where the sole is lowest; it covers the whole area the feet open and close over (17 cm to the side of the ankle, 22 cm front, 10 cm back).
     const ft = Array.from({ length: 17 }, (_, f) => fk(samplePose(keys, f / 16))).flatMap((P) => [P.pos.foot_L, P.pos.foot_R]);
     const r4 = (v) => Math.round(v * 1e4) / 1e4;
     spec.footPlate = {
@@ -203,15 +203,15 @@ function machineSpec(kind, keys, id) {
       z0: r4(Math.min(...ft.map((p) => p.z)) - 0.1), z1: r4(Math.max(...ft.map((p) => p.z)) + 0.22),
     };
   }
-  // Bacak makinelerinin kolu sert ve kısa; pivot çalışan eklemin ekseninde, koltuğun / benchin yanında (x = ±0,24):
-  // leg extension / curl'de dizde, tibialiste ayak bileğinde. Oturarak calf'ta diz pedi kolu koltuğun önündeki pivottan uyluk
-  // boyunca uzanır (ped topuk kalkınca küçük bir yayla yükselir).
+  // The arm of the leg machines is rigid and short; the pivot is on the axis of the working joint, beside the seat / bench (x = ±0.24):
+  // at the knee for leg extension / curl, at the ankle for tibialis. In seated calf the knee pad arm runs from a pivot in front of the seat along the
+  // thigh (the pad rises on a small arc as the heel lifts).
   const J0 = { pos: (j, out) => out.copy(F.pos[j]), quat: (j, out) => out.copy(F.quat[j]) };
   if (['leg_ext', 'leg_curl_seated', 'leg_curl_lying'].includes(kind)) spec.leverPivot = arr(knees.clone().add(new THREE.Vector3(0.24, 0, 0)));
   if (kind === 'tib') spec.leverPivot = arr(F.pos.foot_L.clone().add(F.pos.foot_R).multiplyScalar(0.5).add(new THREE.Vector3(0.24, 0, 0)));
   if (kind === 'calf_seated') spec.leverPivot = arr(legPadCenter(kind, J0, new THREE.Vector3()).add(new THREE.Vector3(0.24, 0, -0.36)));
   if (kind === 'calf_seated') {
-    // Basamak (machine-geom.js CALF_STEP): üst yüzü sabit yükseklikte, arka kenarı ayağın ön tabanının hemen gerisinde; topuk boşta.
+    // Step (machine-geom.js CALF_STEP): top face at a fixed height, back edge just behind the ball of the foot; heel free.
     const edge = (s) => new THREE.Vector3(0, -ANKLE_Y, CALF_STEP.edge).applyQuaternion(F.quat[`foot_${s}`]).add(F.pos[`foot_${s}`]).z;
     spec.footStep = { top: CALF_STEP.top, z0: Math.round((Math.min(edge('L'), edge('R')) - 0.01) * 1e4) / 1e4 };
   }
@@ -222,55 +222,55 @@ function machineSpec(kind, keys, id) {
   }
   if (kind === 'leg_curl_lying') {
     spec.neck = arr(F.pos.neck); spec.chest = arr(F.pos.chest);
-    // Tutamaklar benchin ön ucunun önünde, iki yanda, ped yüzeyinin altında (x boyunca, üst tutuş): eller başın iki yanından öne uzanır.
+    // Handles in front of the bench's front end, on both sides, below the pad surface (along x, overhand grip): the hands reach forward beside the head.
     const top = F.pos.chest.y - LYING_PAD_DROP;
     const at = (sg) => arr(new THREE.Vector3(0.22 * sg, top - 0.1, F.pos.neck.z + 0.25));
     spec.handleAt = { L: at(1), R: at(-1) };
   }
-  // Elleri boşta olan makinelerde (oturarak bacak makineleri, yatarak leg curl) yan tutamaklar: avuçlar onları tutar.
-  // Avuç uyluğun üstünde / yanında duruyorsa (eller bacaklarda) tutamak kurulmaz: tutamak ve dikmesi bacağa girerdi.
+  // Side handles on machines where the hands are free (seated leg machines, lying leg curl): the palms hold them.
+  // If the palm rests on / beside the thigh (hands on legs), no handle is built: the handle and its post would go into the leg.
   if (IDLE_HANDS.has(kind) && (kind === 'leg_curl_lying' || palmsClearOfThighs(keys))) spec.sideHandles = true;
-  // Leg press: koltuğun iki yanında, kalçanın hizasında öne uzanan tutamaklar (eskiden çiziliyordu ama eller dizde / havadaydı).
+  // Leg press: handles reaching forward on both sides of the seat at hip level (they used to be drawn but the hands were on the knees / in the air).
   if (kind === 'leg_press') {
     const at = (sg) => arr(F.pos.pelvis.clone().add(new THREE.Vector3(0.32 * sg, 0.11, -0.11)));
     spec.handleAt = { L: at(1), R: at(-1) };
     spec.handleAxis = [0, 0, 1];
     spec.sideHandles = true;
   }
-  // Hack squat / ayakta calf: omuz pedlerinin dışında öne uzanan tutamaklar; pedlerle birlikte kayar (gövde çerçevesinde sabit).
+  // Hack squat / standing calf: handles reaching forward outside the shoulder pads; they slide with the pads (fixed in the chest frame).
   if (kind === 'hack_squat' || kind === 'calf_frame') { spec.sideHandles = true; spec.handleFrame = 'chest'; }
   if (kind === 'leg_curl_seated' || kind === 'pulldown' || kind === 'ghd') {
-    // Uyluğu tutan silindir: dizlerin hemen gerisinde, uyluğun üstünde (GHD'de altında).
+    // Roller holding the thigh: just behind the knees, on top of the thigh (under it on the GHD).
     const along = knees.clone().sub(hips).normalize();
     const n = new THREE.Vector3(0, 1, 0).addScaledVector(along, -along.y).normalize();
-    // Ped uyluğun üstüne değer, içine girmez: uyluk yarıçapı (~7 cm) + ped yarıçapı (5 cm).
+    // The pad touches the top of the thigh without going into it: thigh radius (~7 cm) + pad radius (5 cm).
     spec.thighPad = arr(knees.clone().addScaledVector(along, -0.1).addScaledVector(n, kind === 'ghd' ? -0.09 : 0.125));
   }
-  // GHD'de ayak bileği silindirinin ekseni (props.js rollerAt 'ankles' / 'back' ile aynı nokta: ayaklar sabit): çerçeve ona uzanır.
+  // Axis of the GHD ankle roller (same point as props.js rollerAt 'ankles' / 'back': the feet are fixed): the frame reaches to it.
   if (kind === 'ghd') spec.ankleRoller = arr(F.pos.foot_L.clone().add(F.pos.foot_R).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.08, -0.07).applyQuaternion(F.quat.shin_L)));
   if (kind === 'leg_press') {
     const feet = (P) => P.foot_L.clone().add(P.foot_R).multiplyScalar(0.5);
-    // Kızak sabit 45° (machine-geom.js; hareket pozu ayakları bu doğrultuda iter). Eskiden ayak yolundan türüyordu: aynı makine leg
-    // press'te 53°, calf raise'te 40° kuruluyordu (denetim makine kıyası B M1).
+    // The sled is fixed at 45° (machine-geom.js; the movement pose pushes the feet in this direction). It used to be derived from the foot path: the same machine was built at
+    // 53° in the leg press and 40° in the calf raise (visual review, machine comparison B M1).
     spec.rail = [...LEG_PRESS_RAIL];
     spec.railAt = arr(feet(F.pos).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(F.quat.foot_L), -0.11));
   }
   if (kind === 'hack_squat' || kind === 'calf_frame') {
-    // Omuz pedleri raylarda kayar: raylar omuzların arkasında, hareket yönünde.
-    // Hack squat'ta kızak sabit: kişinin arkasına doğru 45° yükselir (machine-geom.js HACK; eskiden kalça yolundan türüyor ve öne doğru
-    // yükseliyordu, denetim makine kıyası B M1). Ayakta calf'ta dikey (boyun yolundan).
+    // Shoulder pads slide on rails: the rails are behind the shoulders, along the movement direction.
+    // In the hack squat the sled is fixed: it rises at 45° toward the back of the person (machine-geom.js HACK; it used to be derived from the hip path and rose
+    // toward the front, visual review, machine comparison B M1). In the standing calf it is vertical (from the neck path).
     const tops = keys.map((k) => fk(k).pos[kind === 'hack_squat' ? 'pelvis' : 'neck']);
     const lo = tops.reduce((a, b) => (b.y < a.y ? b : a)), hi = tops.reduce((a, b) => (b.y > a.y ? b : a));
     const t = hi.clone().sub(lo);
     spec.rail = kind === 'hack_squat' ? [...HACK.rail] : arr(t.lengthSq() > 1e-4 ? t.normalize() : new THREE.Vector3(0, 1, 0));
-    // Raylar omuzların gerisinde: hack squat'ta sırt pedinin arkasında (pedin ön yüzü sırtta, arka yüzü leğen–boyun çizgisinin ~18 cm
-    // gerisinde), kızağa dik doğrultuda 24 cm; ayakta calf'ta omuzların 20 cm gerisinde.
+    // Rails are behind the shoulders: in the hack squat behind the back pad (pad front face on the back, rear face ~18 cm behind the pelvis–neck line),
+    // 24 cm perpendicular to the sled; in the standing calf 20 cm behind the shoulders.
     const back = kind === 'hack_squat' ? new THREE.Vector3(0, -HACK.rail[2], HACK.rail[1]).negate() : fwd.clone().negate();
     const off = kind === 'hack_squat' ? 0.24 : 0.2;
     spec.railAt = { L: arr(sh('L').clone().addScaledVector(back, off)), R: arr(sh('R').clone().addScaledVector(back, off)) };
 
     if (kind === 'hack_squat') {
-      // Eğimli ayak platformu: tabanların altında (ayak bileğinin ANKLE_Y altı, tabanın normali boyunca), parmak ucu tarafı yukarıda.
+      // Angled foot platform: under the soles (ANKLE_Y below the ankle, along the sole normal), toe side up.
       const n = new THREE.Vector3(0, 1, 0).applyQuaternion(F.quat.foot_L);
       const c = F.pos.foot_L.clone().add(F.pos.foot_R).multiplyScalar(0.5).addScaledVector(n, -ANKLE_Y);
       spec.footPlate = { point: arr(c), normal: arr(n) };
@@ -280,10 +280,10 @@ function machineSpec(kind, keys, id) {
 }
 
 /**
- * Makinenin sırt / göğüs pedi tekrar boyunca vücudun en dış yerine yaslanır (zarf.js padShift; hattın son adımı: kollar yan
- * tutamaklara, ayaklar plakaya oturduktan sonra). Eklemden sabit uzaklıkta kürek kemikleri sırt pedinin 2 cm, ters pec deck'te göğüs
- * pedin 2,3, kollar 4,8 cm içindeydi (çarpışma taraması 2026-12-18). Oturuşta leğen zarfı sayılmaz (kalça eti uylukla döner, leğenle
- * dönen zarf oturağa sarkar).
+ * The machine's back / chest pad rests on the outermost part of the body over the rep (envelope.js padShift; last step of the pipeline: after the arms
+ * sit on the side handles and the feet on the plate). At a fixed distance from the joint the shoulder blades were 2 cm inside the back pad, and in the reverse
+ * pec deck the chest was 2.3 and the arms 4.8 cm inside the pad (collision scan 2026-12-18). The pelvis hull is ignored when seated (the buttock flesh turns with the thigh, a
+ * hull turning with the pelvis hangs down into the seat).
  * @param {import('./patterns.js').Motion} motion
  */
 export function seatMachinePads(motion) {
@@ -297,19 +297,19 @@ export function seatMachinePads(motion) {
   const fwd = new THREE.Vector3(...spec.fwd), up = new THREE.Vector3(...spec.up);
   const phases = Array.from({ length: 16 }, (_, f) => fk(samplePose(motion.keys, f / 16)));
   const bones = PAD_BONES.filter((b) => b !== 'pelvis');
-  // face: pedin temas yüzü; n: vücuttan dışarı (pedin içine); ped kutusu temas yüzünden n yönünde t kalın, merkezi o kadar yukarıda.
+  // face: the pad's contact face; n: outward from the body (into the pad); the pad box is t thick from the contact face along n, its center that much up.
   const box = (face, n, [w, h, t, o]) => {
     const c = face.clone().addScaledVector(n, t / 2).addScaledVector(up, o), yAx = up.clone().addScaledVector(n, -up.dot(n)).normalize();
     const M = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(yAx, n), yAx, n).setPosition(c);
     return boxSurface({ size: [w, h, t], center: [0, 0, 0] }, M);
   };
   const seat = (face, n, dims, b = bones) => face.addScaledVector(n, padShift(phases, box(face, n, dims), n, b));
-  const padDepth = (Fs, face, dims, b) => Math.max(...Fs.map((F) => zarfDeepest(F, box(face, fwd, dims), b)));
+  const padDepth = (Fs, face, dims, b) => Math.max(...Fs.map((F) => envelopeDeepest(F, box(face, fwd, dims), b)));
   const out = { ...spec };
-  // Ped yüzü: sırt pedinde spec.backrest + 3 cm öne, göğüs pedinde spec.chestPad − 3 cm (machines.js çizimi).
+  // Pad face: for the back pad spec.backrest + 3 cm forward, for the chest pad spec.chestPad − 3 cm (machines.js drawing).
   if (spec.kind === 'hack_squat' && spec.footPlate) {
-    // Eğimli ayak platformunun kauçuk yüzü tabanlara yaslanır (zarf.js padClear): bileğin sabit ANKLE_Y altında tabanın dış kenarı
-    // kauçuğun 3,9 cm içindeydi (2026-12-19).
+    // The rubber face of the angled foot platform rests against the soles (envelope.js padClear): at a fixed ANKLE_Y below the ankle the outer edge of the sole
+    // was 3.9 cm inside the rubber (2026-12-19).
     const n = new THREE.Vector3(...spec.footPlate.normal), c0 = new THREE.Vector3(...spec.footPlate.point);
     const al = new THREE.Vector3(0, n.z, -n.y).multiplyScalar(n.y > 0 ? -1 : 1), x = new THREE.Vector3().crossVectors(al, n).normalize();
     const pts = [];
@@ -318,17 +318,17 @@ export function seatMachinePads(motion) {
     out.footPlate = { ...spec.footPlate, point: arr(c0.addScaledVector(down, padClear(phases, pts, down, ['foot_L', 'foot_R']))) };
   }
   if (spec.kind === 'leg_press') {
-    // Oturak (yatay, 0,4 × 0,44 m, 9 cm kalın; üst yüzü leğenin 9 cm altında) kalçaya yaslanır: 45° yatık calf raise duruşunda leğen
-    // zarfı oturağın 3,4 cm içindeydi (2026-12-19).
+    // Seat (horizontal, 0.4 × 0.44 m, 9 cm thick; top face 9 cm below the pelvis) rests against the hips: in the 45° leaning calf raise pose the pelvis
+    // hull was 3.4 cm inside the seat (2026-12-19).
     const P = new THREE.Vector3(...spec.pelvis), top = P.clone().add(new THREE.Vector3(0, -0.09, -0.08));
     const slab = boxSurface({ size: [0.4, 0.09, 0.44], center: [0, 0, 0] }, new THREE.Matrix4().makeTranslation(top.x, top.y - 0.045, top.z), 0.02);
     out.seatY = Math.round((top.y - padShift(phases, slab, new THREE.Vector3(0, -1, 0), ['pelvis', 'thigh_L', 'thigh_R'], { out: true })) * 1e4) / 1e4;
   }
   if (back) out.backrest = arr(seat(new THREE.Vector3(...spec.backrest).addScaledVector(fwd, 0.03), fwd.clone().negate(), back).addScaledVector(fwd, -0.03));
   if (chest) {
-    // Göğüs pedi göğse yaslanır; kollar pedin üstünden geçer: üst kenarı kollara değmeyecek kadar alçak (eskiden boyun hizasındaydı,
-    // öne uzanan kollar pedin 4,8 cm içindeydi).
-    // Alt kenarı uyluklara değmez (oturuşta uyluklar pedin altından öne uzanır). Boyu 46 cm'den en çok 26 cm'ye kısalır.
+    // The chest pad rests against the chest; the arms pass over it: its top edge is low enough not to touch the arms (it used to be at neck height,
+    // and the forward-reaching arms were 4.8 cm inside the pad).
+    // Its bottom edge does not touch the thighs (seated, the thighs extend forward under the pad). Its height is shortened from 46 cm to as little as 26 cm.
     const face = seat(new THREE.Vector3(...spec.chestPad).addScaledVector(fwd, -0.03), fwd.clone(), [0.34, 0.46, 0.07, 0], TRUNK);
     const arms = ['upperarm_L', 'upperarm_R', 'forearm_L', 'forearm_R'], legs = ['thigh_L', 'thigh_R'];
     let top = 0.23, bot = -0.23;
@@ -344,20 +344,20 @@ export function seatMachinePads(motion) {
   return { ...motion, props };
 }
 /**
- * Sabit aletin minderi (preacher, hiperekstansiyon sehpası) tekrar boyunca vücuda yaslanır, içine girmez (zarf.js; hattın son adımı).
- * Kalıp minderi eklemlerden sabit uzaklıkla koyuyordu: preacher minderinin koltuk altı ucu göğsün 16 cm, back extension'ın alt
- * evresinde karın ve kasık hiper minderinin 11 cm içindeydi (çarpışma taraması 2026-12-19).
- * - Preacher: üst kollar minderin yüzüne yaslanır (iki yönlü); koltuk altı ucu göğse değene kadar kısalır (göğüs minderin üst
- *   kenarına dayanır).
- * - Hiper: minder uyluk boyunca kalçadan uzaklaşır (gövde kenarından öne katlanır, karın ve kasık minderin üstünden geçer), sonra
- *   uyluklar yüzüne yaslanır.
+ * The pad of fixed equipment (preacher, hyperextension bench) rests on the body over the rep without going into it (envelope.js; last step of the pipeline).
+ * The pattern placed the pad at a fixed distance from the joints: the armpit end of the preacher pad was 16 cm inside the chest, and in the bottom phase of the
+ * back extension the belly and groin were 11 cm inside the hyper pad (collision scan 2026-12-19).
+ * - Preacher: the upper arms rest on the pad face (both directions); the armpit end is shortened until it touches the chest (the chest rests on the
+ *   pad's top edge).
+ * - Hyper: the pad moves away from the hip along the thigh (the torso folds forward off its edge, belly and groin pass over the pad), then
+ *   the thighs rest on its face.
  * @param {import('./patterns.js').Motion} motion
  */
 export function seatFixedPads(motion) {
   if (!(motion.props ?? []).some((p) => p.type === 'preacher' || p.type === 'hyper' || p.type === 'foot_plate')) return motion;
   const Fs = Array.from({ length: 16 }, (_, f) => fk(samplePose(motion.keys, f / 16)));
   const surf = (bx) => boxSurface({ size: bx.size, center: [0, 0, 0] }, bx.M, 0.02);
-  const deepest = (pts, bones) => Math.max(...Fs.map((F) => zarfDeepest(F, pts, bones)));
+  const deepest = (pts, bones) => Math.max(...Fs.map((F) => envelopeDeepest(F, pts, bones)));
   const props = motion.props.map((p) => {
     if (p.type === 'preacher') {
       const ARMS = ['upperarm_L', 'upperarm_R'];
@@ -365,7 +365,7 @@ export function seatFixedPads(motion) {
       const a0 = new THREE.Vector3(...p.a), b = new THREE.Vector3(...p.b), a = a0.clone();
       const box = () => preacherBox({ a: a.toArray(), b: b.toArray() });
       const { dir } = box(), span = a0.distanceTo(b) - 0.05;
-      // Koltuk altı ucu dirseğe doğru kısalır (ikiye bölme; yalnız kısalır): göğüs minderin ucuna değer.
+      // The armpit end is shortened toward the elbow (bisection; only shortens): the chest touches the end of the pad.
       const shorten = () => {
         const from = a0.distanceTo(a);
         if (deepest(surf(box()), trunk) <= PAD_SINK) return;
@@ -383,8 +383,8 @@ export function seatFixedPads(motion) {
         a0.addScaledVector(n, -k); a.addScaledVector(n, -k); b.addScaledVector(n, -k);
       }
       shorten();
-      // Yerdeki taban borusu (x ±0,3, yarıçap 2,4 cm) ayakların önünde: eskiden dirseğin altındaydı, gövde öne eğilince ayaklar üstüne
-      // basıyordu.
+      // The base tube on the floor (x ±0.3, radius 2.4 cm) is in front of the feet: it used to be under the elbow, and the feet stepped on it when the torso
+      // leaned forward.
       const LEGS = ['foot_L', 'foot_R', 'shin_L', 'shin_R'];
       const tube = (z) => Array.from({ length: 31 }, (_, i) => new THREE.Vector3(-0.3 + i * 0.02, 0.025, z));
       let baseZ = b.z - 0.05;
@@ -392,13 +392,13 @@ export function seatFixedPads(motion) {
       return { ...p, a: arr(a), b: arr(b), baseZ: Math.round(baseZ * 1e4) / 1e4 };
     }
     if (p.type === 'foot_plate') {
-      // Kablo row ayak plakası: kauçuk yüzü (spec.pos, normal spec.normal) tabanlara yaslanır. Tabanın sabit SOLE noktasıyla konunca
-      // dışa dönük tabanın kenarı kauçuğun 2,8 cm içindeydi (2026-12-19).
+      // Cable row foot plate: its rubber face (spec.pos, normal spec.normal) rests against the soles. Placed using the fixed SOLE point of the sole, the edge of the
+      // turned-out sole was 2.8 cm inside the rubber (2026-12-19).
       const n = new THREE.Vector3(...p.normal).normalize(), along = new THREE.Vector3(1, 0, 0).cross(n).normalize(), c = new THREE.Vector3(...p.pos);
       const [w, h] = p.size ?? [0.6, 0.4], pts = [];
       for (let i = 0; i <= 28; i++) for (let k = 0; k <= 18; k++) pts.push(c.clone().addScaledVector(new THREE.Vector3(1, 0, 0), (w - 0.04) * (i / 28 - 0.5)).addScaledVector(along, (h - 0.04) * (k / 18 - 0.5)));
       const down = n.clone().negate();
-      // Gömülme payı 1,3 cm (kauçuk + taban): 0,5 cm'de dışa dönük tabanın topuğu plakadan 2,2 cm uzak kalıyordu (back-pull.test.js).
+      // Sink allowance 1.3 cm (rubber + sole): at 0.5 cm the heel of the turned-out sole stayed 2.2 cm off the plate (back-pull.test.js).
       return { ...p, pos: arr(c.addScaledVector(down, padClear(Fs, pts, down, ['foot_L', 'foot_R'], 0.013))) };
     }
     if (p.type === 'hyper') {
@@ -407,7 +407,7 @@ export function seatFixedPads(motion) {
       const moved = (v) => ({ ...q, pos: [q.pos[0], q.pos[1], q.pos[2] + v.z], padY: (q.padY ?? 0.82) + v.y });
       for (let it = 0; it < 3; it++) {
         const { up, fw } = hyperBox(q);
-        // Gövde minderin üst kenarından geçsin: minder uyluk boyunca aşağı (ikiye bölme, en çok 25 cm).
+        // Make the torso pass the pad's top edge: move the pad down along the thigh (bisection, at most 25 cm).
         if (deepest(surf(hyperBox(q)), trunk) > PAD_SINK) {
           let lo = 0, hi = 0.25;
           for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (deepest(surf(hyperBox(moved(fw.clone().multiplyScalar(-m)))), trunk) <= PAD_SINK) hi = m; else lo = m; }
@@ -425,16 +425,16 @@ export function seatFixedPads(motion) {
 }
 
 /**
- * Yatarak leg curl: gövde pedi ve uyluk pedi (yatay) vücudun altında, ona yaslı. Eskiden gövde pedinin üstü göğüs ekleminin sabit
- * 11 cm altındaydı: göğsün ön yüzü (eklemden ~15 cm) pedin 6,8, karın ve leğen 3,5 cm içindeydi (çarpışma taraması 2026-12-19).
- * Yükseklikler tekrarın bütün evrelerinde en derin gömülme PAD_SINK olacak biçimde (zarf.js padShift, aşağı).
+ * Lying leg curl: torso pad and thigh pad (horizontal) under the body, resting against it. The top of the torso pad used to be a fixed
+ * 11 cm below the chest joint: the front of the chest (~15 cm from the joint) was 6.8 cm inside the pad, belly and pelvis 3.5 cm (collision scan 2026-12-19).
+ * Heights are set so the deepest sink over all phases of the rep is PAD_SINK (envelope.js padShift, downward).
  */
 function seatLyingPads(motion, i) {
   const spec = motion.props[i];
   const Fs = Array.from({ length: 16 }, (_, f) => fk(samplePose(motion.keys, f / 16)));
   const F0 = Fs[0], down = new THREE.Vector3(0, -1, 0);
   const knee = (F0.pos.shin_L.z + F0.pos.shin_R.z) / 2, pel = F0.pos.pelvis.z, neck = F0.pos.neck.z;
-  // Yatay ped: z0..z1 arası, en w, üst yüzü y'de, 7 cm kalın.
+  // Horizontal pad: from z0 to z1, width w, top face at y, 7 cm thick.
   const slab = (z0, z1, y, w) => boxSurface({ size: [w, 0.07, Math.abs(z1 - z0)], center: [0, 0, 0] }, new THREE.Matrix4().makeTranslation(0, y - 0.035, (z0 + z1) / 2), 0.02);
   const fit = (z0, z1, y0, w, bones) => y0 - padShift(Fs, slab(z0, z1, y0, w), down, bones);
   const out = { ...spec };
@@ -443,15 +443,15 @@ function seatLyingPads(motion, i) {
   const r4 = (v) => Math.round(v * 1e4) / 1e4;
   out.padTop = r4(padTop);
   out.thighTop = r4(thighTop);
-  // Tutamaklar yerinde kalır (eller onlara oturmuş: hands.js).
+  // Handles stay in place (the hands are seated on them: hands.js).
   const props = motion.props.slice();
   props[i] = out;
   return { ...motion, props };
 }
 /**
- * GHD: diz pedi uylukların altına, ayak plakası tabanlara yaslanır (zarf.js padShift; bütün evreler). Eskiden ped diz ekleminin sabit
- * 9 cm altında, plaka bileğin 6 cm altındaydı: altta uyluklar pedin 4,7, tabanlar kauçuğun 4 cm içindeydi (çarpışma taraması
- * 2026-12-19). spec.thighPad yeni merkez, spec.plateShift plakanın diz→ayak yönündeki kayması (m; machines.js).
+ * GHD: the knee pad rests under the thighs, the foot plate against the soles (envelope.js padShift; all phases). The pad used to be a fixed 9 cm
+ * below the knee joint and the plate 6 cm below the ankle: at the bottom the thighs were 4.7 cm inside the pad and the soles 4 cm inside the rubber (collision scan
+ * 2026-12-19). spec.thighPad is the new center, spec.plateShift is the plate's shift along the knee→foot direction (m; machines.js).
  */
 function seatGhd(motion, i) {
   const spec = motion.props[i];
@@ -465,7 +465,7 @@ function seatGhd(motion, i) {
   const Y = new THREE.Vector3(0, 1, 0);
   const k = padShift(Fs, boxAt(t, [0.44, 0.1, 0.26], Y, along), Y.clone().negate(), ['thigh_L', 'thigh_R', 'shin_L', 'shin_R']);
   const pad = t.clone().addScaledVector(Y, -k);
-  // Kauçuk yüz (machines.js): plaka noktası (ayak, 6 cm aşağı) + along × 0,06, 1,2 cm kalın.
+  // Rubber face (machines.js): plate point (foot, 6 cm down) + along × 0.06, 1.2 cm thick.
   const rubber = new THREE.Vector3(f.x, f.y - 0.06, f.z).addScaledVector(along, 0.06);
   const face = boxAt(rubber, [0.42, 0.32, 0.012], Y, along, 0.01), FEET = ['foot_L', 'foot_R'];
   const shift = padClear(Fs, face, along, FEET);
@@ -474,7 +474,7 @@ function seatGhd(motion, i) {
   return { ...motion, props };
 }
 
-/** Sırt pedi olan makineler: pedin eni, boyu, kalınlığı, merkezinin spec.backrest'ten yukarı kayması (m; machines.js çizimi). */
+/** Machines with a back pad: pad width, length, thickness, upward offset of its center from spec.backrest (m; machines.js drawing). */
 const TRUNK = ['spine', 'chest', 'neck', 'head', 'clavicle_L', 'clavicle_R'];
 const BACK_PAD = Object.fromEntries([
   ...['chest_press', 'shoulder_press', 'pec_deck', 'hip_ab', 'leg_ext', 'leg_curl_seated', 'calf_seated'].map((k) => [k, [0.36, 0.62, 0.07, 0]]),
@@ -482,7 +482,7 @@ const BACK_PAD = Object.fromEntries([
 ]);
 
 /**
- * Harekete kule / makine aletlerini ekler.
+ * Adds tower / machine equipment to the movement.
  * @param {import('./patterns.js').Motion} motion
  * @param {string} exerciseId
  */
@@ -490,21 +490,21 @@ export function addEquipment(motion, exerciseId) {
   const extra = [];
   let props = motion.props;
   const kind = MACHINE_OF[exerciseId];
-  // Makinenin kendi oturağı / sırt pedi var: tek ayaklı genel oturak çizilmez.
+  // The machine has its own seat / back pad: the generic one-legged seat is not drawn.
   if (kind && !['leg_press', 'hack_squat', 'calf_frame', 'leg_curl_lying', 'ghd'].includes(kind)) props = props.filter((p) => !(p.type === 'bench' && p.attach === 'seat'));
-  // Yatarak leg curl: bench makinenin parçası (gövde ve uyluk pedi, çerçeve); genel minder çizilmez.
-  // Leg press: koltuk ve 45° sırt pedi makinenin (machines.js); genel sırt minderi + kalça oturağı üstüne biniyordu (denetim makine kıyası B M2).
+  // Lying leg curl: the bench is part of the machine (torso and thigh pad, frame); the generic pad is not drawn.
+  // Leg press: the seat and 45° back pad belong to the machine (machines.js); the generic back pad + hip seat overlapped them (visual review, machine comparison B M2).
   if (kind === 'leg_curl_lying' || kind === 'leg_press') props = props.filter((p) => !(p.type === 'pad' && p.attach === 'under'));
-  // Kablo barlı (lat pulldown) barı barfiks barından ayır: duvar flanşı yerine kablo gözü.
+  // Distinguish the cable bar (lat pulldown) from the pull-up bar: a cable eye instead of a wall flange.
   if (props.some((p) => p.type === 'cable' && p.attach === 'hands' && p.anchor)) props = props.map((p) => (p.type === 'pullup_bar' ? { ...p, variant: 'lat' } : p));
   for (const p of props) {
-    // Lat pulldown'un makarası makinenin kendi kulesinde (machines.js): ayrı kablo kulesi kurulmaz.
+    // The lat pulldown pulley is on the machine's own tower (machines.js): no separate cable tower is built.
     if ((p.type === 'cable' || p.type === 'band') && p.anchor && kind !== 'pulldown') extra.push(stationSpec(p, motion.keys, motion.camera));
     if (p.type === 'landmine') extra.push({ type: 'station', attach: 'fixed', anchor: p.anchor, landmine: true, column: [p.anchor[0], p.anchor[2]], dir: [0, 1], height: 0.12 });
     if ((p.type === 'pullup_bar' && p.variant !== 'lat') || p.type === 'dip_bars') extra.push(rigSpec(p, motion.keys));
   }
-  // Back extension sehpası: ayak plakası tabanların altında, taban düzleminde (yüzü ayaklara bakar); bilek silindiri üstten tutar.
-  // Eskiden plaka yoktu, ayaklar yalnız silindire asılıydı (denetim makine kıyası C M1).
+  // Back extension bench: foot plate under the soles, in the sole plane (its face toward the feet); the ankle roller holds from above.
+  // There was no plate before and the feet only hung on the roller (visual review, machine comparison C M1).
   props = props.map((p) => {
     if (p.type !== 'hyper' || p.footPlate) return p;
     const F = fk(motion.keys[0]), c = new THREE.Vector3(), n = new THREE.Vector3();
@@ -515,8 +515,8 @@ export function addEquipment(motion, exerciseId) {
     const r = (v) => Math.round(v * 1e4) / 1e4;
     return { ...p, footPlate: { point: c.multiplyScalar(0.5).toArray().map(r), normal: n.setX(0).normalize().toArray().map(r) } };
   });
-  // Kablo row: oturak, ayak plakası ve kule tek makine. Kulenin tabanından oturağın arkasına yerde boyuna kiriş (machines.js
-  // createStation spec.base); eskiden üçü yerde birbirine bağlı olmayan ayrı parçalardı (denetim makine kıyası C M1).
+  // Cable row: seat, foot plate and tower are one machine. A lengthwise floor beam from the tower base to behind the seat (machines.js
+  // createStation spec.base); the three used to be separate pieces on the floor not connected to each other (visual review, machine comparison C M1).
   if (props.some((p) => p.type === 'foot_plate') && props.some((p) => p.type === 'bench' && p.attach === 'seat')) {
     const st = extra.find((e) => e.type === 'station' && e.stack);
     if (st) {
@@ -524,25 +524,25 @@ export function addEquipment(motion, exerciseId) {
       st.base = [P.x - d.x * 0.35, P.z - d.z * 0.35].map((v) => Math.round(v * 1e4) / 1e4);
     }
   }
-  // İskeleti olan barfiks barı dünyada sabittir (rigid.js tutuşları her evrede aynı yere çeker): kalıpta `fixed` unutulunca bar
-  // ellerle birlikte kayıp kirişten ayrılıyordu (hanging leg raise).
+  // A pull-up bar with a frame is fixed in the world (rigid.js pulls the grips to the same place in every phase): if `fixed` was forgotten in the pattern,
+  // the bar slid with the hands and separated from the beam (hanging leg raise).
   if (props.some((p) => p.type === 'pullup_bar' && p.variant !== 'lat' && !p.fixed)) props = props.map((p) => (p.type === 'pullup_bar' && p.variant !== 'lat' ? { ...p, fixed: true } : p));
   if (kind) {
     const spec = machineSpec(kind, motion.keys, exerciseId);
-    // Sert kol: rigid.js pivotları, avuç yayına uyacak biçimde seçer (pivottan sapa uzaklık sabit).
+    // Rigid arm: rigid.js chooses the pivots to fit the palm arc (fixed pivot-to-handle distance).
     if (motion.leverPivots && spec.pivots) spec.pivots = motion.leverPivots;
     extra.push(spec);
   }
   return extra.length || props !== motion.props ? { ...motion, props: [...props, ...extra] } : motion;
 }
 
-/** Barfiks / dip iskeleti: bar elin tuttuğu yükseklikte ve genişlikte, ilk pozdan. */
+/** Pull-up / dip frame: the bar at the height and width the hand holds it, from the first pose. */
 function rigSpec(p, keys) {
   const F = fk(keys[0]);
   const J = { pos: (j, out) => out.copy(F.pos[j]), quat: (j, out) => out.copy(F.quat[j]) };
   const L = gripFrom(J, 'L', new THREE.Vector3()), R = gripFrom(J, 'R', new THREE.Vector3());
   if (p.type === 'dip_bars') {
-    // Barlar sabit aralıklı (machine-geom.js DIP_BAR_HALF), tutuşların ortasına göre; poz elleri bu eksenlere koyar (push.js dip).
+    // Bars at fixed spacing (machine-geom.js DIP_BAR_HALF), relative to the middle of the grips; the pose puts the hands on these axes (push.js dip).
     const r = (v) => Math.round(v * 1e4) / 1e4, c = L.clone().add(R).multiplyScalar(0.5), y = r(c.y - 0.03);
     return { type: 'rig', kind: 'dip', attach: 'fixed', bars: [[r(c.x + DIP_BAR_HALF), y, r(L.z)], [r(c.x - DIP_BAR_HALF), y, r(R.z)]], len: 0.6 };
   }

@@ -1,6 +1,6 @@
-// Kas lifi yönü ve tendonluk: her köşe için, kasın kendi şeklinden.
-// Lifler kasın dar ucuna (çoğunlukla yapışma yeri) doğru uzanır: iğ biçimli kasta eksene paralel,
-// yelpaze kasta (göğüs, omuz) dar uca yakınsar. Kasın ince, kordon gibi uçları tendon sayılır.
+// Muscle fiber direction and tendon-ness: per vertex, from the muscle's own shape.
+// Fibers run towards the muscle's narrow end (usually the attachment): parallel to the axis in a spindle-shaped muscle,
+// converging on the narrow end in a fan-shaped one (chest, shoulder). Thin cord-like ends count as tendon.
 
 const BINS = 24;
 
@@ -9,11 +9,11 @@ const smoothstep = (x, a, b) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Şekilden yönü kestirilemeyen kaslar: sol taraf için yön (model sol tarafı +x'te); sağda x aynalanır. */
+/** Muscles whose direction can't be estimated from shape: direction for the left side (model's left is +x); x is mirrored on the right. */
 const OVERRIDES = {
-  external_oblique: [-0.5, -0.7, 0.5], // aşağı-içe-öne ("eller cepte")
-  internal_oblique: [-0.5, 0.7, 0.5], // yukarı-içe
-  transversus_abdominis: [-1, 0, 0.35], // yatay, karnı saran kuşak
+  external_oblique: [-0.5, -0.7, 0.5], // down-in-forward ("hands in pockets")
+  internal_oblique: [-0.5, 0.7, 0.5], // up-in
+  transversus_abdominis: [-1, 0, 0.35], // horizontal, the belt around the belly
 };
 
 /** @returns {[number, number, number] | null} */
@@ -23,7 +23,7 @@ export function fiberOverride(key, side) {
   return side === 'R' ? [-o[0], o[1], o[2]] : [o[0], o[1], o[2]];
 }
 
-/** Kovaryansın en büyük özvektörü (güç yinelemesi). */
+/** Largest eigenvector of the covariance (power iteration). */
 function principalAxis(pos, n, c) {
   let xx = 0, xy = 0, xz = 0, yy = 0, yz = 0, zz = 0;
   for (let i = 0; i < n; i++) {
@@ -40,9 +40,9 @@ function principalAxis(pos, n, c) {
 }
 
 /**
- * @param {ArrayLike<number>} pos köşe konumları (x,y,z,...) bağlama duruşunda
+ * @param {ArrayLike<number>} pos vertex positions (x,y,z,...) in the bind pose
  * @param {{override?: number[] | null}} [opts]
- * @returns {{fiber: Float32Array, tendon: Float32Array}} fiber: birim yön (3/köşe), tendon: 0..1 (1/köşe)
+ * @returns {{fiber: Float32Array, tendon: Float32Array}} fiber: unit direction (3/vertex), tendon: 0..1 (1/vertex)
  */
 export function fiberAttributes(pos, { override = null } = {}) {
   const n = Math.floor(pos.length / 3);
@@ -65,7 +65,7 @@ export function fiberAttributes(pos, { override = null } = {}) {
   const length = tmax - tmin || 1;
   const bin = (ti) => Math.min(BINS - 1, Math.max(0, Math.floor(((ti - tmin) / length) * BINS)));
   const rmaxBin = new Float32Array(BINS);
-  const ends = [[0, 0, 0, 0], [0, 0, 0, 0]]; // x, y, z, sayı
+  const ends = [[0, 0, 0, 0], [0, 0, 0, 0]]; // x, y, z, count
   for (let i = 0; i < n; i++) {
     const b = bin(t[i]);
     if (r[i] > rmaxBin[b]) rmaxBin[b] = r[i];
@@ -74,7 +74,7 @@ export function fiberAttributes(pos, { override = null } = {}) {
   }
   const rmax = Math.max(...rmaxBin) || 1;
 
-  // Dar uç: lifler oraya yakınsar. Yakınsama noktası kasın içinde kalmasın diye eksen boyunca dışarı taşınır.
+  // Narrow end: fibers converge there. The convergence point is pushed out along the axis so it doesn't stay inside the muscle.
   const narrowIs1 = (rmaxBin[BINS - 1] + rmaxBin[BINS - 2]) < (rmaxBin[0] + rmaxBin[1]);
   const e = ends[narrowIs1 ? 1 : 0], cnt = Math.max(1, e[3]), sign = narrowIs1 ? 1 : -1;
   const target = [0, 1, 2].map((k) => e[k] / cnt + a[k] * sign * length * 0.25);

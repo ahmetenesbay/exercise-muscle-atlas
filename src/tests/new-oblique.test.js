@@ -1,6 +1,6 @@
-// Yeni yan karın hareketleri (araştırma: src/tests/fixtures/new-oblique.json). Veri JSON'dan aynen taşınır; animasyon
-// makaledeki tarife uyar: yan yatarak yana bükülme (kalça ve bacaklar yerde), yan köprüde kalça indirip kaldırma (dirsek ve
-// ayaklar yerinde), makinede / lastikle gövde döndürme (kalça sabit, gövde soldan sağa ≥ 60°).
+// New side abdominal movements (from research). The data is carried over from the JSON as is; the animation
+// follows the description in the paper: side bend lying on the side (hips and legs on the floor), hip dip and lift in the side plank (elbow and
+// feet stay put), torso rotation on a machine / with a band (hips fixed, torso left to right ≥ 60°).
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -54,7 +54,7 @@ describe('side-lying lateral crunch', () => {
     const Fs = framesOf(id), lat = posesOf(id).map((p) => measure(p).trunk_lat);
     expect(span(lat)).toBeGreaterThan(24);
     expect(span(lat)).toBeLessThan(40);
-    // Üst gövdenin (leğen → boyun) yerle açısı: başta yere yakın, tepede ~15°+ kalkmış; alttaki dirsek başta matta.
+    // Angle of the upper body (pelvis → neck) with the floor: near the floor at the start, raised ~15°+ at the top; bottom elbow on the mat at the start.
     const ang = Fs.map((F) => { const d = F.pos.neck.clone().sub(F.pos.pelvis); return Math.asin(d.y / d.length()) * 180 / Math.PI; });
     expect(ang[0], 'starts with the upper body near the floor').toBeLessThan(18);
     expect(Math.max(...ang) - ang[0], 'the upper body rises').toBeGreaterThan(15);
@@ -78,14 +78,14 @@ describe('lateral hip lift (dynamic side bridge)', () => {
   it('the hip goes from low (near the mat, trunk bent ~30° to the legs) to a straight line', () => {
     const Fs = framesOf(id);
     const off = Fs.map((F) => {
-      // Vücudun orta çizgisi: boyun → iki ayak bileğinin ortası (alttaki omuz eklemi orta çizginin ~15 cm altında).
+      // Body midline: neck → midpoint of the two ankles (the bottom shoulder joint is ~15 cm below the midline).
       const a = F.pos.neck, b = F.pos.foot_L.clone().add(F.pos.foot_R).multiplyScalar(0.5), p = F.pos.pelvis;
       const ab = b.clone().sub(a);
-      return a.clone().addScaledVector(ab, p.clone().sub(a).dot(ab) / ab.lengthSq()).y - p.y; // + = kalça çizginin altında
+      return a.clone().addScaledVector(ab, p.clone().sub(a).dot(ab) / ab.lengthSq()).y - p.y; // + = hip below the line
     });
     expect(Math.min(...off), 'top: straight line (hip within 6 cm)').toBeLessThan(0.06);
     expect(Math.max(...off), 'bottom: the hip sags well below the line').toBeGreaterThan(0.12);
-    // Yan yatışta leğen eklemi yerden ~19 cm (SIDE_Y): altta kalça matın birkaç cm üstünde.
+    // Lying on the side the pelvis joint is ~19 cm above the floor (SIDE_Y): at the bottom the hip is a few cm above the mat.
     expect(Math.min(...Fs.map((F) => F.pos.pelvis.y)), 'bottom: hip near the mat').toBeLessThan(0.25);
     const lat = posesOf(id).map((p) => Math.abs(measure(p).trunk_lat));
     expect(Math.max(...lat)).toBeGreaterThan(25);
@@ -101,7 +101,7 @@ describe('torso rotation (machine and band)', () => {
       for (const s of ['L', 'R']) expect(drift(Fs, `foot_${s}`), `foot_${s}`).toBeLessThan(0.02);
       expect(span(rot)).toBeGreaterThan(60);
       expect(span(rot)).toBeLessThan(100);
-      // Başlangıç (evre 0) sola dönük, evre 0.5 sağa: göğsün önü sola (+x) bakar, sonra sağa (-x).
+      // Turned left at the start (phase 0), right at phase 0.5: the chest faces left (+x), then right (-x).
       const fwd = (F) => new THREE.Vector3(0, 0, 1).applyQuaternion(F.quat.chest);
       expect(fwd(Fs[0]).x).toBeGreaterThan(0.4);
       expect(fwd(Fs[N / 2]).x).toBeLessThan(-0.4);

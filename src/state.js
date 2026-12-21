@@ -1,7 +1,7 @@
-// Seçim ve gizleme durumu (three.js'ten bağımsız, test edilebilir).
+// Selection and hiding state (independent of three.js, testable).
 
 /**
- * @param {string[]} keys modeldeki kas anahtarları
+ * @param {string[]} keys muscle keys in the model
  */
 export function createState(keys) {
   const known = new Set(keys);
@@ -9,9 +9,9 @@ export function createState(keys) {
   const state = {
     selected: /** @type {string|null} */ (null),
     hidden: new Set(),
-    /** Oynatılan hareketin kimliği (yoksa null). Gizleme/gösterme ve seçim oynatmayı durdurmaz. */
+    /** Id of the playing exercise (null if none). Hiding/showing and selection don't stop playback. */
     playing: /** @type {string|null} */ (null),
-    /** Hareketi oynatır; aynı hareket zaten oynuyorsa durdurur. */
+    /** Plays the exercise; stops it if the same one is already playing. */
     play(id) {
       state.playing = state.playing === id ? null : id;
       emit();
@@ -21,7 +21,7 @@ export function createState(keys) {
       state.playing = null;
       emit();
     },
-    /** Escape: önce oynatmayı durdurur, oynatma yoksa seçimi kaldırır. */
+    /** Escape: stops playback first; if nothing plays, clears the selection. */
     escape() {
       if (state.playing !== null) state.stop();
       else state.select(null);
@@ -44,7 +44,7 @@ export function createState(keys) {
       state.hidden.clear();
       emit();
     },
-    /** Gizliyse görünür yapar ve seçer (listeden seçim için); tek değişiklik bildirir. */
+    /** If hidden, makes it visible and selects it (for selecting from the list); reports a single change. */
     reveal(key) {
       if (!known.has(key)) return;
       if (state.hidden.has(key)) {
@@ -69,7 +69,7 @@ export function createState(keys) {
 }
 
 /**
- * @param {string} name GLB node adı
+ * @param {string} name GLB node name
  * @returns {{kind:'muscle', key:string, side:'L'|'R'|'C'} | {kind:'bone', id:string} | null}
  */
 export function parseMeshName(name) {

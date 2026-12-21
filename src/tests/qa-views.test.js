@@ -3,21 +3,21 @@ import * as THREE from 'three';
 import { QA_VIEWS, qaCamera } from '../qa-views.js';
 
 const box = new THREE.Box3(new THREE.Vector3(-0.3, 0, -0.5), new THREE.Vector3(0.3, 1.8, 0.5));
-describe('QA views (tester için 6 açı)', () => {
+describe('QA views (6 angles for visual review)', () => {
   it('has six named views: front, back, left, right, top, three-quarter', () => {
-    expect(QA_VIEWS.map((v) => v.name)).toEqual(['on', 'arka', 'sol', 'sag', 'ust', 'capraz']);
+    expect(QA_VIEWS.map((v) => v.name)).toEqual(['front', 'back', 'left', 'right', 'top', 'diagonal']);
   });
   it('places each camera on its own side of the body, looking at the box centre', () => {
     const c = box.getCenter(new THREE.Vector3());
     const at = (n) => qaCamera(box, QA_VIEWS.find((v) => v.name === n), 35);
-    expect(at('on').position.z).toBeGreaterThan(box.max.z);
-    expect(at('arka').position.z).toBeLessThan(box.min.z);
-    expect(at('sol').position.x).toBeGreaterThan(box.max.x); // modelin sol tarafı +x
-    expect(at('sag').position.x).toBeLessThan(box.min.x);
-    expect(at('ust').position.y).toBeGreaterThan(box.max.y);
+    expect(at('front').position.z).toBeGreaterThan(box.max.z);
+    expect(at('back').position.z).toBeLessThan(box.min.z);
+    expect(at('left').position.x).toBeGreaterThan(box.max.x); // the model's left side is +x
+    expect(at('right').position.x).toBeLessThan(box.min.x);
+    expect(at('top').position.y).toBeGreaterThan(box.max.y);
     for (const v of QA_VIEWS) expect(qaCamera(box, v, 35).target.distanceTo(c)).toBeLessThan(1e-9);
   });
-  // Yatan vücut: 0.6 geniş, 0.4 yüksek, 2 m uzun (ab wheel, plank gibi).
+  // Lying body: 0.6 wide, 0.4 high, 2 m long (like ab wheel, plank).
   const lying = new THREE.Box3(new THREE.Vector3(-0.3, 0, -1), new THREE.Vector3(0.3, 0.4, 1));
   const project = (b, view) => {
     const { position, target } = qaCamera(b, view, 35);

@@ -2,7 +2,7 @@ import { el } from './dom.js';
 import { formatPct } from '../effort-readout.js';
 
 /**
- * Oynayan hareketin şeridi: adı, Durdur düğmesi, "Çalışan kaslar" ve "Derin kasları göster" anahtarları, renk açıklaması.
+ * Bar of the playing exercise: name, Stop button, "Working muscles" and "Show deep muscles" switches, colour legend.
  * @param {HTMLElement} root
  * @param {{ onStop: () => void, onWorking: (on: boolean) => void, working: boolean, onDeep?: (on: boolean) => void, deep?: boolean }} handlers
  */
@@ -21,7 +21,7 @@ export function createPlaybar(root, { onStop, onWorking, working, onDeep = () =>
     return b;
   };
   return {
-    /** @param {string} name hareketin İngilizce adı */
+    /** @param {string} name English name of the exercise */
     show(name) {
       root.replaceChildren(
         el('div', { class: 'playbar-row' },
@@ -39,7 +39,7 @@ export function createPlaybar(root, { onStop, onWorking, working, onDeep = () =>
       root.hidden = false;
     },
     /**
-     * Çalışan kasların yayımlanmış EMG değerleri (show'dan sonra). Ölçüm yoksa bunu söyleyen bir not.
+     * Published EMG values of the working muscles (after show). Without measurements, a note saying so.
      * @param {{ name: string, tr?: string, selected: boolean, pct: number, sd: number|null, approx: boolean, what: string, source: string }[]} rows
      * @param {{ short: string, cite: string, url: string }[]} sources
      */

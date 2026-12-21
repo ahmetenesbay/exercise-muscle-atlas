@@ -51,8 +51,8 @@ import { dropTriangles } from '../lib/mesh-rules.mjs';
 describe('dropTriangles', () => {
   it('removes triangles whose centroid matches the predicate', () => {
     const a = new Float32Array([
-      0, 0, 0, 1, 0, 0, 0, 1, 0, // merkez x≈0.33 → silinir
-      9, 0, 0, 10, 0, 0, 9, 1, 0, // merkez x≈9.33 → kalır
+      0, 0, 0, 1, 0, 0, 0, 1, 0, // centre x≈0.33 → removed
+      9, 0, 0, 10, 0, 0, 9, 1, 0, // centre x≈9.33 → kept
     ]);
     const out = dropTriangles(a, (x) => Math.abs(x) < 2);
     expect([...out]).toEqual([9, 0, 0, 10, 0, 0, 9, 1, 0]);
@@ -60,13 +60,13 @@ describe('dropTriangles', () => {
 });
 
 describe('splitAdductorMagnus', () => {
-  // Üçgeni verilen merkez etrafında küçük tut: bölme üçgen merkezine göre.
+  // Keep the triangle small around the given centre: splitting is by triangle centre.
   const tri = (x, y, z) => [x, y, z, x + 0.1, y, z, x, y + 0.1, z];
   it('the narrow tendon above the knee and the posterior band from the sit bone, including the medial border, are the hamstring part', () => {
     const pos = new Float32Array([...tri(4.6, 48, -2), ...tri(5.3, 72, -2), ...tri(9.5, 72, -1), ...tri(2.0, 76, 0.8), ...tri(-5.3, 72, -2), ...tri(1.8, 65, -1.5)]);
     const { adductor, hamstring } = splitAdductorMagnus(pos);
-    expect(hamstring.length / 9).toBe(4); // diz üstü tendon, sol arka şerit, sağ (aynalı) arka şerit, arkadaki iç kenar
-    expect(adductor.length / 9).toBe(2); // uyluk kemiğine yapışan dış kısım, kasık kemiğinden gelen ön-iç lifler
+    expect(hamstring.length / 9).toBe(4); // tendon above the knee, left back strip, right (mirrored) back strip, inner edge at the back
+    expect(adductor.length / 9).toBe(2); // outer part attaching to the thigh bone, front-inner fibres from the pubic bone
     expect(Array.from(adductor.slice(0, 3))).toEqual([9.5, 72, -1].map(Math.fround));
   });
 });

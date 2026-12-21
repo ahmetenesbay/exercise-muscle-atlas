@@ -1,7 +1,7 @@
-// Modeli eklemlerinden bükebilmek için iskelet: eklemler, kemik → vücut parçası eşlemesi,
-// eklem merkezleri ve kas köşelerine kemiklerden ağırlık aktarımı.
+// Skeleton so the model can be bent at its joints: joints, bone → body part mapping,
+// joint centres and weight transfer from bones to muscle vertices.
 
-/** Eklemler; bir eklem kendi parçasını (ör. thigh_L = uyluk) döndürür. L = vücudun solu = +x. */
+/** Joints; a joint rotates its own part (e.g. thigh_L = thigh). L = the body's left = +x. */
 export const JOINTS = [
   { name: 'pelvis', parent: null },
   { name: 'spine', parent: 'pelvis' },
@@ -13,7 +13,7 @@ export const JOINTS = [
     { name: `upperarm_${s}`, parent: `clavicle_${s}` },
     { name: `forearm_${s}`, parent: `upperarm_${s}` },
     { name: `hand_${s}`, parent: `forearm_${s}` },
-    // Dört parmak birlikte bükülür (bar, dambıl, sap kavrama); başparmak elle gider.
+    // Four fingers bend together (gripping a bar, dumbbell, handle); the thumb goes with the hand.
     { name: `fingers_${s}`, parent: `hand_${s}` },
   ]),
   ...['L', 'R'].flatMap((s) => [
@@ -26,9 +26,9 @@ export const JOINTS = [
 const sideOf = (name) => (/l$/.test(name) ? 'L' : /r$/.test(name) ? 'R' : null);
 
 /**
- * Z-Anatomy kemik mesh'inin bağlı olduğu eklem.
- * @param {string} name mesh adı (ör. "Femurl")
- * @param {string} parent üst grup adı (ör. "Bones_of_free_part_of_lower_limbg")
+ * The joint a Z-Anatomy bone mesh is attached to.
+ * @param {string} name mesh name (e.g. "Femurl")
+ * @param {string} parent parent group name (e.g. "Bones_of_free_part_of_lower_limbg")
  * @returns {string|null}
  */
 export function boneSegment(name, parent) {
@@ -63,7 +63,7 @@ export function boneSegment(name, parent) {
   }
 }
 
-/** Y eksenine göre üst (top=true) ya da alt uçtaki noktaların ağırlık merkezi. medial: |x|'i küçük olan yarı. */
+/** Centroid of the points at the top (top=true) or bottom end along y. medial: the half with smaller |x|. */
 function endCentroid(pos, frac, top, medial = false) {
   const n = pos.length / 3;
   const ys = [];
@@ -92,7 +92,7 @@ function centroid(pos) {
   return c.map((v) => v / n);
 }
 
-/** x ekseninde orta hatta en yakın uçtaki noktaların merkezi (köprücük kemiğinin iç ucu). */
+/** Centre of the points at the end nearest the midline along x (inner end of the clavicle). */
 function medialEnd(pos, frac) {
   const n = pos.length / 3;
   const idx = [...Array(n).keys()].sort((a, b) => Math.abs(pos[a * 3]) - Math.abs(pos[b * 3])).slice(0, Math.max(1, Math.floor(n * frac)));
@@ -104,9 +104,9 @@ function medialEnd(pos, frac) {
 const mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
 
 /**
- * Eklem merkezleri (metre, modelin son koordinatlarında).
- * @param {Map<string, Float32Array>} bones kemik mesh adı → köşe konumları
- * @returns {Map<string, number[]>} eklem adı → [x, y, z]; kemiği olmayan eklem yazılmaz
+ * Joint centres (metres, in the model's final coordinates).
+ * @param {Map<string, Float32Array>} bones bone mesh name → vertex positions
+ * @returns {Map<string, number[]>} joint name → [x, y, z]; joints without a bone are omitted
  */
 export function jointCenters(bones) {
   const out = new Map();
@@ -119,7 +119,7 @@ export function jointCenters(bones) {
     if (b(`Humerus${s}`) && b(`Ulna${s}`)) out.set(`forearm_${S}`, mid(endCentroid(b(`Humerus${s}`), 0.04, false), endCentroid(b(`Ulna${s}`), 0.04, true)));
     if (b(`Radius${s}`) && b(`Ulna${s}`)) out.set(`hand_${S}`, mid(endCentroid(b(`Radius${s}`), 0.04, false), endCentroid(b(`Ulna${s}`), 0.04, false)));
     if (b(`Clavicle${s}`)) out.set(`clavicle_${S}`, medialEnd(b(`Clavicle${s}`), 0.1));
-    // Parmak eklemi: dört proksimal falanksın üst (bilek tarafı) uçlarının ortası = parmak kökü eklemleri.
+    // Finger joint: middle of the upper (wrist side) ends of the four proximal phalanges = finger root joints.
     const knuckles = ['second', 'third', 'fourth', 'fifth'].map((f) => b(`Proximal_phalanx_of_${f}_finger_of_hand${s}`)).filter(Boolean);
     if (knuckles.length) {
       const ends = knuckles.map((p) => endCentroid(p, 0.1, true));
@@ -134,7 +134,7 @@ export function jointCenters(bones) {
   return out;
 }
 
-/** Kemik noktalarını eklem başına `cell` ızgarasında ortalayarak seyreltir. */
+/** Thins bone points by averaging them on a `cell` grid per joint. */
 function decimate(pos, jointOf, cell) {
   const acc = new Map();
   for (let i = 0; i < jointOf.length; i++) {
@@ -153,11 +153,11 @@ function decimate(pos, jointOf, cell) {
 }
 
 /**
- * Kas köşelerine, yakınındaki kemik noktalarının eklemlerinden ağırlık aktarır.
- * @param {Float32Array} positions kas köşeleri
- * @param {Float32Array} bonePositions kemik köşeleri
- * @param {Uint8Array} boneJoint her kemik köşesinin eklem indeksi
- * @returns {{joints: Uint8Array, weights: Float32Array}} köşe başına 4'er
+ * Transfers weights to muscle vertices from the joints of nearby bone points.
+ * @param {Float32Array} positions muscle vertices
+ * @param {Float32Array} bonePositions bone vertices
+ * @param {Uint8Array} boneJoint joint index of each bone vertex
+ * @returns {{joints: Uint8Array, weights: Float32Array}} 4 each per vertex
  */
 export function transferWeights(positions, bonePositions, boneJoint, { radius = 0.06, power = 2, maxInfluences = 4, cell = 0.01 } = {}) {
   const { p, j } = decimate(bonePositions, boneJoint, cell);

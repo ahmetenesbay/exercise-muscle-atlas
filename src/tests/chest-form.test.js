@@ -1,8 +1,8 @@
-// Göğüs denetimi (2026-12-18): sehpada itişlerde bar köprücük hizasına iniyor, dirsekler "T"; fly'da dirsek 90° (press'e dönüyor);
-// sırtüstü sehpada ayaklar omuzun 1,4 katı açık; kablo sapında kablo elin sırtından / parmaklardan geçiyor; pullover'da dambıl
-// sehpanın ucuna giriyor. Kök neden (itiş, fly): reach() avuç hedefini modelin eğik kol kemiğinde 10–15 cm ıskalıyordu (bkz. kit.js reach, reach-palm.test.js).
-// Ölçüler göğüs ekleminin çerçevesinde (x sol, y başa, z göğsün baktığı yön). Model ölçüleri: omuz eklemi y 0,275; meme ucu hizası
-// (büyük göğüs kasının en önde olduğu bant) y ≈ 0,14; büyük göğüs kasının alt kenarı y ≈ 0,05.
+// Chest visual review (2026-12-18): in bench presses the bar came down at clavicle level with elbows in a "T"; in the fly the elbow was at 90° (turned into a press);
+// lying on the bench the feet were 1.4 shoulder widths apart; with a cable handle the cable passed through the back of the hand / the fingers; in the pullover the dumbbell
+// went into the end of the bench. Root cause (press, fly): reach() missed the palm target by 10–15 cm with the model's slanted arm bone (see kit.js reach, reach-palm.test.js).
+// Measurements are in the chest joint's frame (x left, y towards the head, z where the chest faces). Model dimensions: shoulder joint y 0.275; nipple line
+// (the band where pectoralis major is furthest forward) y ≈ 0.14; lower border of pectoralis major y ≈ 0.05.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -16,14 +16,14 @@ import { reach } from '../motion/kit.js';
 import { buildPose } from '../motion/pose.js';
 
 const cache = new Map();
-/** Hareket bir kez kurulur (dosya bütün kataloğu birkaç kez tarar). */
+/** A movement is built once (the file scans the whole catalog several times). */
 const motionOf = (id) => cache.get(id) ?? cache.set(id, PATTERNS[catalog[id].pattern](catalog[id].params, id)).get(id);
 const V = () => new THREE.Vector3();
 const D = 180 / Math.PI;
 const J = (F) => ({ pos: (j, out) => out.copy(F.pos[j]), quat: (j, out) => out.copy(F.quat[j]) });
-/** Dünya noktası → göğüs çerçevesi. */
+/** World point → chest frame. */
 const local = (F, p) => p.clone().sub(F.pos.chest).applyQuaternion(F.quat.chest.clone().invert());
-/** Tekrarın en alt evresi: tutma noktalarının göğse en yakın olduğu evre (24 örnek). */
+/** Bottom phase of the rep: the phase where the grip points are closest to the chest (24 samples). */
 function bottomFrame(m) {
   let best = null;
   for (let i = 0; i < 24; i++) {
@@ -33,7 +33,7 @@ function bottomFrame(m) {
   }
   return best;
 }
-/** Dirseğin gövdeden açılması (üstten bakış): üst kolun göğüs düzlemine izdüşümünün ayak yönüyle açısı; 90° = "T". */
+/** Elbow flare from the torso (top view): angle between the upper arm projected on the chest plane and the foot direction; 90° = "T". */
 const flare = (F, s) => {
   const ua = local(F, F.pos[`forearm_${s}`]).sub(local(F, F.pos[`upperarm_${s}`]));
   return Math.atan2(Math.abs(ua.x), -ua.y) * D;
@@ -53,8 +53,8 @@ describe('reach: the palm lands where it is asked (the old closed form missed by
 });
 
 describe('bench presses: the bar / dumbbells come down to the chest, elbows 45–75° from the trunk, forearms vertical', () => {
-  // [kimlik, iniş bandı (göğüs çerçevesi y, m)]. Düz: meme ucu hizası ile göğüs kasının alt kenarı arası. Decline: alt göğüs.
-  // Incline: üst göğüs (köprücüğün 8–14 cm altı).
+  // [id, descent band (chest frame y, m)]. Flat: between the nipple line and the lower border of the chest muscle. Decline: lower chest.
+  // Incline: upper chest (8–14 cm below the clavicle).
   const BAND = {
     barbell_bench_press: [0.05, 0.16], close_grip_bench_press: [0.03, 0.15], dumbbell_bench_press: [0.05, 0.17],
     decline_bench_press: [0.02, 0.11], incline_bench_press: [0.13, 0.23], incline_dumbbell_press: [0.13, 0.23],
@@ -81,7 +81,7 @@ describe('bench presses: the bar / dumbbells come down to the chest, elbows 45�
     });
   }
   it('barbell bench press: the bar touches the chest (bar axis 1–5 cm in front of the chest surface)', () => {
-    // Göğüs yüzü meme ucu hizasında göğüs ekleminden ~0,17 m önde (büyük göğüs kasının en ön köşeleri, bağlama duruşu).
+    // At nipple level the chest surface is ~0.17 m in front of the chest joint (most anterior vertices of pectoralis major, bind pose).
     const { F } = bottomFrame(motionOf('barbell_bench_press'));
     const bar = local(F, gripPoint(F, 'L', V()).add(gripPoint(F, 'R', V())).multiplyScalar(0.5));
     expect(bar.z - 0.17, 'bar above the chest surface (m)').toBeGreaterThan(0.01);
@@ -131,8 +131,8 @@ describe('cable crossover: a fly between two high pulleys', () => {
   });
 });
 
-// Her fly (dambıl, kablo; pec deck makinesi hariç): dirsek sabit hafif bükük, kol omuzdan geniş yay çizer. Eskiden aşağıdan yukarı
-// kablo fly'da dirsek 26°'den 85°'e bükülüyordu, el omuzun yalnız 41 cm önündeydi (denetim low_to_high_cable_fly #1).
+// Every fly (dumbbell, cable; pec deck machine excluded): elbow fixed with a slight bend, the arm draws a wide arc from the shoulder. In the low-to-high
+// cable fly the elbow used to bend from 26° to 85° and the hand was only 41 cm in front of the shoulder (visual review low_to_high_cable_fly #1).
 describe('every fly keeps the elbows softly bent and fixed', () => {
   const ids = Object.keys(catalog).filter((id) => catalog[id].pattern === 'fly' && !motionOf(id).props.some((p) => p.type === 'machine'));
   it('finds the fly exercises', () => expect(ids).toContain('low_to_high_cable_fly'));
@@ -163,9 +163,9 @@ describe('every fly keeps the elbows softly bent and fixed', () => {
   });
 });
 
-// Denetim low_to_high_cable_fly #2: tepede eller omuz hizasında / yüz önünde mi birleşmeli, kaynaklar ayrışıyordu. Seçim: göğüs üstü ile
-// çene arası (köprücüğün göğüs ucu ile çenenin alt ucu arasında), yüzün önünde değil. Eskiden tutuşlar çenenin 4,5 cm üstündeydi (ağız
-// hizası).
+// Visual review low_to_high_cable_fly #2: should the hands meet at shoulder height / in front of the face at the top; sources disagreed. Choice: between the upper chest and
+// the chin (between the chest end of the clavicle and the lower tip of the chin), not in front of the face. The grips used to be 4.5 cm above the chin (mouth
+// height).
 describe('low to high cable fly: the hands meet between the upper chest and the chin', () => {
   it('top: grip midpoint above the sternal end of the collarbones and below the chin', async () => {
     const { eachVertex } = await import('./helpers/body-verts.js');
@@ -223,8 +223,8 @@ describe('single cable handles: the cable leaves from the D-handle ring, never t
         const line = obj.getObjectByName('line');
         const h = V().set(0, line.scale.y / 2, 0).applyQuaternion(line.quaternion);
         const a = line.position.clone().sub(h), b = line.position.clone().add(h);
-        // Elin kemik çizgisi (bilek → parmak kökü) ve sapa sarılı parmaklar (parmak kemiğinin kendi yönünde 5 cm): kablo bunlara
-        // 3 cm'den yakın geçmez.
+        // The hand's bone line (wrist → finger base) and the fingers wrapped on the handle (5 cm along the finger bone's own direction): the cable does not come
+        // closer than 3 cm to these.
         const wrist = F.pos[`hand_${s}`], knuckle = F.pos[`fingers_${s}`];
         const tip = knuckle.clone().add(V().set(0, -0.05, 0).applyQuaternion(F.quat[`fingers_${s}`]));
         let d = Infinity;
@@ -261,8 +261,8 @@ describe('dumbbell pullover: the dumbbell and hands clear the end of the bench',
   });
 
   it('the elbows do not bow out ("O"): each elbow stays between its shoulder and the hands, side to side, at every phase', () => {
-    // Denetim (dumbbell_pullover #3, yeniden): tepede dirsekler dışa açık, kollar "O" gibi. Dar dambıl sapında dirseği yana iten
-    // kutup ([1, 0, 0]) dirseği omuzun 3 cm dışına taşıyordu; dirsek bükülme düzlemi gövdenin boy düzlemine yakın olmalı.
+    // Visual review (dumbbell_pullover #3, again): at the top the elbows flared out, arms like an "O". The pole that pushed the elbow sideways on the narrow dumbbell
+    // handle ([1, 0, 0]) took the elbow 3 cm outside the shoulder; the elbow's flexion plane should be close to the torso's sagittal plane.
     const m = motionOf('dumbbell_pullover');
     for (let i = 0; i < 24; i++) {
       const F = fk(samplePose(m.keys, i / 24));
@@ -281,7 +281,7 @@ describe('dumbbell pullover: the dumbbell and hands clear the end of the bench',
     const pad = createProp(padSpec), db = createProp(dbSpec);
     const top = pad.getObjectByName('pad');
     const { size, center } = top.userData.box;
-    /** Noktanın minder kutusuna uzaklığı (içerideyse negatif). */
+    /** Distance from a point to the pad box (negative if inside). */
     const boxDist = (p) => {
       const l = top.worldToLocal(p.clone());
       const q = [0, 1, 2].map((i) => Math.abs(l.getComponent(i) - center[i]) - size[i] / 2);
@@ -295,7 +295,7 @@ describe('dumbbell pullover: the dumbbell and hands clear the end of the bench',
       pad.updateMatrixWorld(true);
       db.updateMatrixWorld(true);
       const ax = V().set(1, 0, 0).applyQuaternion(db.quaternion);
-      // Dambıl: başlar ±(0,08–0,162) m, yarıçap ~0,06; sap yarıçapı ~0,016 (+ eller 0,03).
+      // Dumbbell: heads ±(0.08–0.162) m, radius ~0.06; handle radius ~0.016 (+ hands 0.03).
       for (let k = -20; k <= 20; k++) {
         const t = (k / 20) * 0.162;
         const r = Math.abs(t) >= 0.08 ? 0.06 : 0.045;

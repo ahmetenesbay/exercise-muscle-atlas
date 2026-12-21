@@ -11,7 +11,7 @@ describe('createAoGovernor', () => {
   it('turns it off after two slow windows in a row and never turns it back on', () => {
     const g = createAoGovernor({ budgetMs: 28, windowFrames: 30 });
     for (let i = 0; i < 30; i++) g.sample(40);
-    expect(g.sample(40)).toBe(true); // tek yavaş pencere yetmez
+    expect(g.sample(40)).toBe(true); // one slow window is not enough
     for (let i = 0; i < 30; i++) g.sample(40);
     expect(g.enabled).toBe(false);
     for (let i = 0; i < 300; i++) expect(g.sample(5)).toBe(false);

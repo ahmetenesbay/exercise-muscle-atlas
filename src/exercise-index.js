@@ -1,10 +1,10 @@
-// Sağdaki "Hareketler" listesi: bütün hareketler, en çok çalıştırdıkları kasın bölgesine göre baştan ayağa gruplu.
+// The "Exercises" list on the right: all exercises, grouped head to toe by the region of the muscle they work most.
 import { REGION_ORDER } from './ui/regions.js';
 import { normalizeTr } from './search.js';
 
 /**
- * Hareketin ana kası: hedef listesinin ilki (hareketin asıl çalıştırmak için yapıldığı kas). EMG'de en yüksek kas
- * bazen yardımcı kastır (curl'de ön kol kası), bu yüzden yalnız hedef listesi yoksa kullanılır.
+ * The exercise's primary muscle: first in the target list (the muscle the exercise is actually done for). The highest EMG
+ * muscle is sometimes a helper (a forearm muscle in a curl), so it is used only when there is no target list.
  */
 export function mainMuscle(ex) {
   if (ex.targets?.length) return ex.targets[0];
@@ -15,7 +15,7 @@ export function mainMuscle(ex) {
 /**
  * @param {Record<string, {en: string, tr: string, targets?: string[], emg?: object}>} catalog
  * @param {Record<string, {region: string}>} content muscles.json
- * @param {string} [query] İngilizce ya da Türkçe adda geçen metin
+ * @param {string} [query] text contained in the English or Turkish name
  * @returns {{region: string, items: {id: string, en: string, tr: string}[]}[]}
  */
 export function exerciseGroups(catalog, content, query = '') {

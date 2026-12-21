@@ -1,12 +1,12 @@
-// Düz karın kası (rectus abdominis) modelde tek parça. Üst ve alt karın ayrı gösterilir: kas göbek hizasından
-// (kasık kemiğinden göğüs kemiği ucuna doğru yolun %40'ı) üçgenleriyle ikiye ayrılır; iki yarı aynı köşeleri paylaşır.
+// The rectus abdominis is a single piece in the model. Upper and lower abs are shown separately: the muscle is split in two by its triangles
+// at navel level (40% of the way from the pubic bone to the tip of the sternum); the two halves share the same vertices.
 
 export const UMBILICUS_FRACTION = 0.4;
 
 /**
- * Kesim yüksekliği: kasın sol ve sağ yarısının en alt ve en üst noktası arasında göbek hizası.
+ * Cut height: navel level between the lowest and highest point of the muscle's left and right halves.
  * @param {ArrayLike<number>[]} positionsList
- * @param {(p: ArrayLike<number>, i: number) => number} heightOf p dizisinde i'nci köşenin dünya yüksekliği
+ * @param {(p: ArrayLike<number>, i: number) => number} heightOf world height of the i'th vertex in array p
  */
 export function abdominalCut(positionsList, heightOf) {
   let lo = Infinity, hi = -Infinity;
@@ -15,11 +15,11 @@ export function abdominalCut(positionsList, heightOf) {
 }
 
 /**
- * Üçgenleri ağırlık merkezinin yüksekliğine göre üst ve alt diye ayırır.
+ * Separates triangles into upper and lower by the height of their centroid.
  * @param {ArrayLike<number>} index
  * @param {ArrayLike<number>} positions
  * @param {number} cut
- * @param {(x: number, y: number, z: number) => number} height yerel köşe → dünya yüksekliği
+ * @param {(x: number, y: number, z: number) => number} height local vertex → world height
  */
 export function splitIndexByHeight(index, positions, cut, height) {
   const up = [], low = [];
@@ -32,10 +32,10 @@ export function splitIndexByHeight(index, positions, cut, height) {
   return { upper: T.from(up), lower: T.from(low) };
 }
 
-/** Sahnede ikiye ayrılan kaslar: model anahtarı → sitede kullanılan anahtarlar. */
+/** Muscles split in two in the scene: model key → keys used on the site. */
 export const SPLIT_KEYS = { rectus_abdominis: ['rectus_abdominis_upper', 'rectus_abdominis_lower'] };
 
-/** Model bildirimindeki kaslar (manifest.muscles) → sitede görünen kas anahtarları, bölünenler açılmış olarak. */
+/** Muscles in the model manifest (manifest.muscles) → muscle keys shown on the site, with split ones expanded. */
 export function siteMuscles(manifestMuscles) {
   return manifestMuscles.flatMap((m) => (SPLIT_KEYS[m.key] ?? [m.key]).map((key) => ({ ...m, key })));
 }

@@ -1,14 +1,14 @@
-// Kavrama: tutulan sap (bar, kablo sapı, tekerlek sapı) avuç ile bükülü parmakların arasındaki cebe oturur, parmaklar onu sarar.
-// Parmaklar tek parça büküldüğü için cebin yeri bükme açısına bağlıdır: fazla bükülen parmaklar avuca yapışır, sap parmakların
-// içinden geçer ("parmaklar sapı sarmıyor": ab wheel, cable crunch, woodchopper, hanging leg raise denetimleri).
-// Ölçü modelin kendi el köşelerinden: el bağlama duruşunda, orta parmak dilimi (işaret..yüzük), parmaklar GRIP_CURL kadar bükülü.
+// Grip: the held handle (bar, cable handle, wheel handle) sits in the pocket between the palm and the curled fingers, and the fingers wrap it.
+// Since the fingers bend as one piece, the pocket's position depends on the curl angle: fingers bent too far stick to the palm and the handle goes through
+// the fingers (user report: fingers do not wrap the handle; ab wheel, cable crunch, woodchopper, hanging leg raise visual reviews).
+// Measured from the model's own hand vertices: hand in the bind pose, middle finger slice (index..ring), fingers curled by GRIP_CURL.
 import { describe, it, expect, beforeAll } from 'vitest';
 import * as THREE from 'three';
 import { loadBody } from './helpers/body-model.js';
 import { BIND_POS } from '../motion/fk.js';
 import { GRIP_LOCAL, GRIP_CURL } from '../motion/hands.js';
 
-/** Sap yarıçapları (props.js): barfiks 1,6 · kablo sapı 1,65 · tekerlek sapı 2,15 cm. */
+/** Handle radii (props.js): pull-up bar 1.6 · cable handle 1.65 · wheel handle 2.15 cm. */
 const RADII = [0.016, 0.0165, 0.0215];
 
 describe('a held handle sits in the pocket between palm and curled fingers', () => {
@@ -30,7 +30,7 @@ describe('a held handle sits in the pocket between palm and curled fingers', () 
       v.fromArray(m.positions, i * 3);
       if (Math.abs(v.x - H.x) > 0.03) continue;
       if (wf > 0.5) v.sub(K).applyQuaternion(q).add(K);
-      // El ekleminin yerel düzlemi: aşağı (parmak yönü) ve öne (avuç içi).
+      // Local plane of the hand joint: down (finger direction) and forward (palm side).
       const p = [v.y - H.y, v.z - H.z];
       seen.set(`${Math.round(p[0] * 400)},${Math.round(p[1] * 400)}`, p);
     }
@@ -41,9 +41,9 @@ describe('a held handle sits in the pocket between palm and curled fingers', () 
     it(`handle r=${(r * 100).toFixed(2)} cm: does not cut into the hand, fingers wrap more than half of it`, () => {
       const c = [GRIP_LOCAL.L[1], GRIP_LOCAL.L[2]];
       const clear = Math.min(...pts.map(([y, z]) => Math.hypot(y - c[0], z - c[1])));
-      // Sapın yüzeyi deriye en çok 4 mm gömülebilir (deri yumuşak, köşeler seyrek).
+      // The handle surface can sink at most 4 mm into the skin (skin is soft, vertices are sparse).
       expect(clear, 'hand surface → handle axis (m)').toBeGreaterThan(r - 0.004);
-      // Saptan dışa her yönde (5° adım) 2 cm içinde el var mı: avuç + parmaklar sapı en az 220° sarar.
+      // Is there hand within 2 cm outward from the handle in every direction (5° steps): palm + fingers wrap the handle by at least 220°.
       let cover = 0;
       for (let k = 0; k < 72; k++) {
         const t = (k / 72) * 2 * Math.PI, u = [Math.cos(t), Math.sin(t)];
@@ -57,10 +57,10 @@ describe('a held handle sits in the pocket between palm and curled fingers', () 
   }
 });
 
-// Tek elde dambıl: sapın ortası avucun ortasında (başparmak–serçe ekseni boyunca). Dambıl tutma noktasına elin dönüşüyle yerleşir
-// (props.js), bu yüzden kayma her harekette aynıdır: elin kendi çerçevesinde bir kez ölçülür. Ölçü (2026-12-19, 26 tek elli dambıl
-// hareketi, pozlanmış deri): bükülü parmakların sap boyunca kapladığı aralığın ortası sapın ortasından 0,8 cm, eklem çizgisinin
-// (parmak kökleri) ortası 0,2 cm; kayık değil (parmak uçları modelde başparmak yanına eğik).
+// Dumbbell in one hand: the middle of the handle is in the middle of the palm (along the thumb–little finger axis). A dumbbell is placed on the grip point with the hand's rotation
+// (props.js), so the offset is the same in every movement: measured once in the hand's own frame. Measurement (2026-12-19, 26 one-hand dumbbell
+// movements, posed skin): the middle of the span the curled fingers cover along the handle is 0.8 cm from the handle's middle, the middle of the knuckle line
+// (finger roots) 0.2 cm; not off-centre (in the model the fingertips lean to the thumb side).
 describe('a one-hand dumbbell sits in the middle of the fist', () => {
   it('handle centre within 1 cm of the middle of the curled fingers; the dumbbell is placed at the grip point', async () => {
     const { jointOf, meshes } = await loadBody();

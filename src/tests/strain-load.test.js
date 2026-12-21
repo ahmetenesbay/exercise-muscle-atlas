@@ -1,6 +1,6 @@
-// Yük tabanlı boyama (2026-12-18): oynarken kasın parlaklığı = EMG tepe değeri × o anki yük profili (0..1). Eskiden parlaklık kas
-// boyunun değişim hızından geliyordu: durarak tutmada (farmers_walk, plank) kas hiç parlamıyor, squat/row'un dönüş noktasında
-// (en zor an) bir an sönüyordu. Ölçü gerçek modelin kas uçlarıyla (sahnenin yaptığı gibi) yapılır.
+// Load based colouring (2026-12-18): while playing, muscle brightness = EMG peak × the load profile at that moment (0..1). Brightness used to come from the rate of
+// change of muscle length: in static holds (farmers_walk, plank) the muscle never lit up, and at the turning point of squat/row
+// (the hardest moment) it went out for an instant. Measured with the real model's muscle ends (as the scene does).
 import { describe, it, expect, beforeAll } from 'vitest';
 import catalog from '../data/exercises.json';
 import { PATTERNS } from '../motion/patterns.js';
@@ -13,9 +13,9 @@ import { baseJoint } from '../twist-bones.js';
 import { SPLIT_KEYS } from '../split-abs.js';
 import { loadBody } from './helpers/body-model.js';
 
-/** Çalışan kasın hiçbir anda düşmeyeceği en düşük pay (tepe değerin kesri). */
+/** Lowest share (fraction of peak) the working muscle never drops below. */
 const FLOOR = 0.35;
-/** Durarak tutmada en düşük pay. */
+/** Lowest share in static holds. */
 const HOLD = 0.8;
 
 const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
@@ -28,13 +28,13 @@ beforeAll(async () => {
     const si = m.skinIndex.slice(), sw = m.skinWeight.slice();
     fixMuscleWeights(m.name, m.positions, si, sw, body.jointOf);
     const a = muscleAnchors(m.positions, si, sw, body.jointOf.map(baseJoint));
-    // Sahne düz karın kasını üst ve alt diye iki mesh'e böler (split-abs.js); katalog da iki anahtarla ölçer.
+    // The scene splits rectus abdominis into two meshes, upper and lower (split-abs.js); the catalog measures it with two keys too.
     for (const key of SPLIT_KEYS[m.key] ?? [m.key]) anchors.set(`${key}__${m.side}`, { key, anchors: a });
   }
 }, 120000);
 
 const profileOf = (id) => { const m = motionOf(id); return strainProfile(activationOf(catalog[id]), anchors, m.keys, m.effort, m.work); };
-/** Hareketin EMG'li kaslarının çalışan (dinlenen taraf olmayan) mesh'leri: [mesh kimliği, profil, aktivasyon]. */
+/** Working (not the resting side) meshes of the movement's muscles with EMG: [mesh id, profile, activation]. */
 function working(id) {
   const act = activationOf(catalog[id]);
   return [...profileOf(id)].filter(([, p]) => p.kind !== 'rest').map(([mid, p]) => [mid, p, act[mid.replace(/__[LRC]$/, '')]]);
@@ -74,8 +74,8 @@ describe('load-based glow: brightness = EMG peak × the load the muscle carries 
     }
   });
 
-  // Denetim dumbbell_lateral_raise Ö#1 (2026-12-18, hız tabanlı boyamada): yan deltoid kalkışta parlıyor, tepede (0.5) sönüyordu. Tepe
-  // kaldırışın en zor anı (kolun moment kolu en uzun): ana kas orada en parlak olmalı.
+  // Visual review dumbbell_lateral_raise #1 (2026-12-18, in velocity based colouring): the lateral deltoid lit up on the way up and went out at the top (0.5). The top is
+  // the hardest moment of the lift (longest moment arm): the prime mover must be brightest there.
   it('raises (lateral, front, Y, full can): the muscles are brightest at the top of the raise (0.5), not dimmed there', () => {
     for (const id of ['dumbbell_lateral_raise', 'cable_lateral_raise', 'full_can_raise', 'dumbbell_front_raise', 'incline_prone_y_raise']) {
       const rows = working(id);
@@ -88,7 +88,7 @@ describe('load-based glow: brightness = EMG peak × the load the muscle carries 
   });
 
   it('mid-rep is not dimmed to the floor: halfway through the lift (squat up, row pull, bench press) the prime movers carry ≥ 55% of their peak', () => {
-    // Yarı yolda dış yükün eklem momenti tepe değerinin aşağı yukarı yarısından çoğu; zorlanma eğrisinin dar çanı bu anları 0,36'ya indiriyordu.
+    // Halfway up, the external load's joint moment is more than about half of peak; the narrow bell of the strain curve pulled these moments down to 0.36.
     for (const [id, key, ph] of [['barbell_back_squat', 'vastus_lateralis', 0.75], ['barbell_bent_over_row', 'latissimus_dorsi', 0.25],
       ['seated_cable_row', 'latissimus_dorsi', 0.25], ['close_grip_bench_press', 'triceps_brachii_long', 0.25]]) {
       for (const [mid, p, a] of working(id).filter(([m]) => m.startsWith(`${key}__`))) {
@@ -122,19 +122,19 @@ describe('load-based glow: brightness = EMG peak × the load the muscle carries 
       if (!ex.emg) continue;
       const m = motionOf(id), act = activationOf(ex);
       const prof = strainProfile(act, anchors, m.keys, m.effort, m.work);
-      // Sırayla iki yan çalışan harekette (bird dog, motion.work.phases) yan yalnız kendi evre aralığında çalışır: taban orada aranır.
+      // In movements working the two sides in turn (bird dog, motion.work.phases) a side works only in its own phase range: the floor is looked for there.
       const phases = m.work?.phases;
       for (const key of Object.keys(ex.emg)) {
         const ids = [...prof.keys()].filter((mid) => mid.replace(/__[LRC]$/, '') === key);
-        if (!ids.length) continue; // modelde mesh'i yok
+        if (!ids.length) continue; // no mesh in the model
         const on = ids.filter((mid) => prof.get(mid).kind !== 'rest');
-        if (!on.length) { bad.push(`${id} ${key}: hiçbir yanı çalışmıyor`); continue; }
+        if (!on.length) { bad.push(`${id} ${key}: neither side works`); continue; }
         for (const mid of on) {
           const L = prof.get(mid).load;
           const resting = (i) => phases?.some((p) => i / L.length >= p.from && i / L.length < p.to && [p.arms, p.legs].some((sd) => sd && sd !== mid.slice(-1)));
           const own = [...L].filter((x, i) => !(resting(i) && x === 0));
           const low = Math.min(...own);
-          if (low < FLOOR * act[key] - 1e-6) bad.push(`${id} ${mid}: en düşük ${(low / act[key]).toFixed(2)} × tepe`);
+          if (low < FLOOR * act[key] - 1e-6) bad.push(`${id} ${mid}: lowest ${(low / act[key]).toFixed(2)} × peak`);
         }
       }
     }

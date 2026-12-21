@@ -1,23 +1,23 @@
 #!/usr/bin/env node
-// Çarpışma tarayıcısı: katalogdaki her hareketin her evresinde vücudun kendi içinden (uzuv uzva), aletin / makinenin içinden ve
-// zeminin altından geçtiği yerleri sayıyla bulur. Yalnız tespit: hiçbir dosyayı düzeltmez.
+// Collision scanner: in every phase of every catalog exercise it finds, with numbers, where the body passes through itself (limb into limb),
+// through equipment / machine or below the floor. Detection only: it fixes no file.
 //
-//   node tools/carpisma.mjs                 → raporlar/carpisma.md (+ carpisma.json)
-//   node tools/carpisma.mjs push_up plank   → yalnız bu hareketler, rapor yazılmaz, konsola özet
+//   node tools/collision-scan.mjs                 → reports/collision-scan.md (+ collision-scan.json)
+//   node tools/collision-scan.mjs push_up plank   → only these exercises, no report written, summary to the console
 //
-// Yöntem
-// - Vücut hacmi: her kemik (21 ana eklem) için bağlama duruşundaki deri ağırlıklı model köşelerinden (kas + tendon + kemik; sahnedeki
-//   ağırlık düzeltmeleri uygulanmış) "eksen çevresi zarf": kemiğe baskın bağlı köşeler kemik ekseni boyunca 1 cm'lik dilimlere ve
-//   10°'lik açılara bölünür, her bölmede en dıştaki köşenin eksene uzaklığı zarfın yarıçapıdır. Bir nokta kemiğin o evredeki çerçevesine
-//   taşınır; gömülme = zarf yarıçapı − noktanın eksene uzaklığı (artı: içeride). Ön kol çerçevesi pronasyonun yarısını taşıyan
-//   yardımcı kemikten (twist-bones.js) alınır.
-// - Vücut noktaları: aynı köşeler 1 cm'lik ızgarada seyreltilip (kemik başına) sahnedeki gibi doğrusal deriyle pozlanır.
-// - Alet: her evrede aletler oynatıcıdaki gibi kurulur ve yerleştirilir (createProp / placeProp); görünür her üçgenin yüzeyi dünyada
-//   1 cm aralıkla örneklenir. Örnek noktası bir kemik zarfının içindeyse gömülmedir. Minder kutuları (userData.box) için ters yön de
-//   sınanır: vücut noktası kutunun içindeyse (uzuv minderin içinde kalmış olabilir).
-// - Zemin: vücut noktasının y'si zeminin (mat varsa mat üstü, 1 cm) altındaysa.
-// - Vücut–vücut: A kemiğinin vücut noktaları B kemiğinin zarfında; komşu eklemler (ve omuz / kalça kökleri) hariç.
-// Eşikler ve yanlış alarm ayıklaması: raporlar/carpisma.md.
+// Method
+// - Body volume: for each bone (21 main joints) an "around-axis hull" from the skin-weighted model vertices in the bind pose (muscle + tendon + bone;
+//   with the scene's weight fixes applied): vertices mostly bound to the bone are split into 1 cm slices along the bone axis and
+//   10° angles; in each bin the outermost vertex's distance from the axis is the hull radius. A point is moved into the bone's frame in that
+//   phase; penetration = hull radius − point's distance from the axis (positive: inside). The forearm frame is taken from the helper bone
+//   carrying half the pronation (twist-bones.js).
+// - Body points: the same vertices thinned on a 1 cm grid (per bone) and posed with linear skinning as in the scene.
+// - Equipment: in every phase equipment is built and placed as in the player (createProp / placeProp); the surface of every visible triangle is
+//   sampled in world space every 1 cm. A sample inside a bone hull is penetration. For pad boxes (userData.box) the reverse direction is also
+//   tested: a body point inside the box (a limb may be left inside the pad).
+// - Floor: a body point's y is below the floor (top of the mat if there is one, 1 cm).
+// - Body–body: body points of bone A inside the hull of bone B; neighbouring joints (and shoulder / hip roots) excluded.
+// Thresholds and false alarm filtering: reports/collision-scan.md.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
@@ -34,26 +34,26 @@ import * as MAT from '../src/motion/gear/mat.js';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const catalog = JSON.parse(readFileSync(new URL('../src/data/exercises.json', import.meta.url), 'utf8'));
 
-/** Evre sayısı (0, 1/16 … 15/16). */
+/** Number of phases (0, 1/16 … 15/16). */
 export const PHASES = 16;
 /**
- * Hata eşikleri (m). gear: sert alet (minder, bar, makine) — oturulan / yaslanılan yüzeyde yumuşak doku bu kadar ezilebilir.
- * line: ince çizgi (kablo, lastik, halat): bundan derin giren çizgi uzvun içinden geçiyordur. body: uzuv uzva. floor: zemin altı.
+ * Error thresholds (m). gear: hard equipment (pad, bar, machine) — soft tissue can compress this much on a surface sat or leaned on.
+ * line: thin line (cable, band, rope): a line going deeper than this is passing through the limb. body: limb into limb. floor: below the floor.
  */
 export const LIMITS = { gear: 0.015, line: 0.01, body: 0.02, floor: 0.015 };
-/** El / parmak zarfında, o elin avuç tutma noktasına bu kadar yakın alet noktası tutulan sap sayılır (avuç–tutamak teması hata değil). */
+/** In a hand / finger hull, equipment points this close to that hand's palm grip point count as the held handle (palm–grip contact is not an error). */
 export const GRIP_FREE = 0.08;
 /**
- * Kök bölgeleri: üst kolun omuzdan, uyluğun kalçadan bu uzaklık içindeki kısmı gövdeyle (ve uyluk karşı uylukla) sınanmaz
- * (koltuk altı, kasık: zarflar burada doğal olarak örtüşür).
+ * Root regions: the part of the upper arm within this distance of the shoulder, and of the thigh from the hip, is not tested against the trunk (and the thigh not against the other thigh)
+ * (armpit, groin: the hulls naturally overlap there).
  */
 export const ROOT_FREE = { upperarm: 0.12, thigh: 0.15 };
-/** Yakın zamanda başka bir modelcinin dokunduğu hareketler (rapor işaretler). */
+/** Exercises recently touched by another change (marked in the report). */
 export const IN_PROGRESS = Object.fromEntries([
-  ['mountain_climber', 'zemin desteği a63bb02\'de düzeltildi; kalan olay yeni'],
-  ['barbell_upright_row', 'upright row tepesi a63bb02\'de düzeltildi'],
-  ...['wrist_curl', 'reverse_wrist_curl', 'band_finger_extension', 'dumbbell_pronation', 'dumbbell_supination'].map((id) => [id, 'dayalı ön kol a63bb02\'de düzeltildi']),
-  ...['plank', 'push_up', 'close_grip_push_up', 'scapular_push_up', 'bird_dog', 'stomach_vacuum', 'side_plank', 'ab_wheel_rollout'].map((id) => [id, 'zemin desteği a63bb02\'de ayarlandı (değme); gömülme sınanmamıştı']),
+  ['mountain_climber', 'floor support fixed in a63bb02; the remaining event is new'],
+  ['barbell_upright_row', 'top of the upright row fixed in a63bb02'],
+  ...['wrist_curl', 'reverse_wrist_curl', 'band_finger_extension', 'dumbbell_pronation', 'dumbbell_supination'].map((id) => [id, 'supported forearm fixed in a63bb02']),
+  ...['plank', 'push_up', 'close_grip_push_up', 'scapular_push_up', 'bird_dog', 'stomach_vacuum', 'side_plank', 'ab_wheel_rollout'].map((id) => [id, 'floor support adjusted in a63bb02 (contact); penetration had not been tested']),
 ]);
 
 const SIDES = ['L', 'R'];
@@ -62,16 +62,16 @@ export const BONES = ['pelvis', 'spine', 'chest', 'neck', 'head',
 const BI = Object.fromEntries(BONES.map((b, i) => [b, i]));
 const kindOf = (b) => b.replace(/_[LR]$/, '');
 const sideOf = (b) => (/_([LR])$/.exec(b) ?? [])[1] ?? null;
-const TR = { pelvis: 'leğen/kalça', spine: 'bel/karın', chest: 'göğüs/sırt', neck: 'boyun', head: 'baş', clavicle: 'omuz kuşağı', upperarm: 'üst kol', forearm: 'ön kol', hand: 'el', fingers: 'parmaklar', thigh: 'uyluk', shin: 'baldır/kaval', foot: 'ayak' };
-/** Kemiğin okunur adı: "sağ ön kol". */
-export const boneName = (b) => (sideOf(b) ? `${sideOf(b) === 'L' ? 'sol' : 'sağ'} ` : '') + TR[kindOf(b)];
+const TR = { pelvis: 'pelvis/hip', spine: 'lower back/abdomen', chest: 'chest/upper back', neck: 'neck', head: 'head', clavicle: 'shoulder girdle', upperarm: 'upper arm', forearm: 'forearm', hand: 'hand', fingers: 'fingers', thigh: 'thigh', shin: 'calf/shin', foot: 'foot' };
+/** Readable bone name: "right forearm". */
+export const boneName = (b) => (sideOf(b) ? `${sideOf(b) === 'L' ? 'left' : 'right'} ` : '') + TR[kindOf(b)];
 
 const DT = 0.01, NTH = 36, VOX = 0.01, SAMPLE = 0.01, CELL = 0.08;
 const TORSO = new Set(['pelvis', 'spine', 'chest', 'neck', 'head']);
 
-// ---------- Vücut ----------
+// ---------- Body ----------
 
-/** Zarf ekseni yönü (bağlama uzayı). */
+/** Hull axis direction (bind space). */
 function axisOf(b, verts) {
   const k = kindOf(b), s = sideOf(b);
   const v = (j) => new THREE.Vector3(...BIND_POS[j]);
@@ -79,7 +79,7 @@ function axisOf(b, verts) {
   if (child) return v(s ? `${child}_${s}` : child).sub(v(b)).normalize();
   if (k === 'head') return new THREE.Vector3(0, 1, 0);
   if (k === 'fingers') return v(`fingers_${s}`).sub(v(`hand_${s}`)).normalize();
-  // Ayak: köşelerin ana ekseni (topuktan parmak ucuna), öne bakan yönde.
+  // Foot: principal axis of the vertices (heel to toes), pointing forward.
   const c = verts.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / verts.length);
   const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   for (const p of verts) { const d = [p.x - c.x, p.y - c.y, p.z - c.z]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i][j] += d[i] * d[j]; }
@@ -88,9 +88,9 @@ function axisOf(b, verts) {
   return a.z < 0 ? a.negate() : a;
 }
 
-/** Boş açı bölmesi en çok bu kadar bölmelik boşlukta komşularından doldurulur; daha geniş boşlukta o yönde doku yok (0). */
+/** An empty angle bin is filled from its neighbours in gaps of at most this many bins; in wider gaps there is no tissue in that direction (0). */
 const MAX_GAP = 3;
-/** Bölmeleri boş kalan açıları komşulardan doldurur (dairesel doğrusal ara değer, dar boşlukta); boş iç dilimi komşu dilimden. */
+/** Fills empty angle bins from neighbours (circular linear interpolation, narrow gaps); an empty inner slice from neighbouring slices. */
 function fillProfile(r, nT) {
   const empty = [];
   for (let i = 0; i < nT; i++) {
@@ -110,7 +110,7 @@ function fillProfile(r, nT) {
     }
     row.set(out);
   }
-  // Boş iç dilim (iki dolu dilim arasında): komşu dilimlerin bölme bölme küçüğü.
+  // Empty inner slice (between two filled slices): bin-by-bin minimum of the neighbouring slices.
   for (const i of empty) {
     let lo = i - 1, hi = i + 1;
     while (lo >= 0 && empty.includes(lo)) lo--;
@@ -121,7 +121,7 @@ function fillProfile(r, nT) {
 }
 
 let BODY = null;
-/** Model bir kez okunur: kemik zarfları ve seyreltilmiş vücut noktaları. */
+/** The model is read once: bone hulls and thinned body points. */
 export async function prepareBody() {
   if (BODY) return BODY;
   const body = await loadBody();
@@ -175,7 +175,7 @@ export async function prepareBody() {
     fillProfile(r, nT);
     let rmax = 0;
     for (const x of r) rmax = Math.max(rmax, x);
-    // Kemiğin kendi ekleminin eksen üstündeki yeri (kök bölgesi kuralı için).
+    // Position of the bone's own joint on the axis (for the root region rule).
     const tJoint = new THREE.Vector3(...BIND_POS[b]).sub(c).dot(a);
     const frame = kindOf(b) === 'forearm' ? `forearm_${sideOf(b)}_tw5` : b;
     return { bone: b, a, u, v, c, t0, nT, r, rmax, tJoint, frame };
@@ -184,13 +184,13 @@ export async function prepareBody() {
   BODY = {
     jointOf, vols,
     probe: { n, bind: Float32Array.from(probe.bind), si: Uint16Array.from(probe.si), sw: Float32Array.from(probe.sw), bone: Uint8Array.from(probe.bone),
-      // Noktanın kendi kemiğinin eklemine uzaklığı (bağlama duruşu): kök bölgesi kuralı.
+      // Distance of the point from its own bone's joint (bind pose): root region rule.
       dRoot: Float32Array.from({ length: n }, (_, i) => { const j = BIND_POS[BONES[probe.bone[i]]]; return Math.hypot(probe.bind[i * 3] - j[0], probe.bind[i * 3 + 1] - j[1], probe.bind[i * 3 + 2] - j[2]); }) },
   };
   return BODY;
 }
 
-/** Bir evrede kemik çerçeveleri: dünya noktası → (t, x, y) satırları ve kaba kapsül (ızgara için). */
+/** Bone frames in one phase: rows world point → (t, x, y) and a rough capsule (for the grid). */
 function framesOf(F, T) {
   return BODY.vols.map((V) => {
     const R = T.quat[V.frame], P = T.pos[V.frame], O = new THREE.Vector3(...BIND_POS[V.bone]);
@@ -203,7 +203,7 @@ function framesOf(F, T) {
   });
 }
 
-/** Noktanın kemik zarfına gömülmesi (m; artı içeride) ve eksen boyu konumu; zarfın boyu dışında null. */
+/** Penetration of a point into a bone hull (m; positive inside) and position along the axis; null outside the hull's length. */
 function depthIn(fr, x, y, z) {
   const R = fr.rows, V = fr.V;
   const t = R[0] * x + R[1] * y + R[2] * z + R[3];
@@ -220,7 +220,7 @@ function depthIn(fr, x, y, z) {
   return { d: a * (1 - fi) + b * fi - rho, t };
 }
 
-/** Kemik kapsüllerinin kaba ızgarası: hücre → aday kemikler. */
+/** Coarse grid of bone capsules: cell → candidate bones. */
 function gridOf(frames) {
   const g = new Map();
   const ab = new THREE.Vector3(), cp = new THREE.Vector3();
@@ -244,7 +244,7 @@ function gridOf(frames) {
 const key = (ix, iy, iz) => ((ix + 512) * 1024 + (iy + 512)) * 1024 + (iz + 512);
 const cellOf = (g, x, y, z) => g.get(key(Math.floor(x / CELL), Math.floor(y / CELL), Math.floor(z / CELL)));
 
-/** Pozlanmış vücut noktaları (sahnedeki doğrusal deri). */
+/** Posed body points (linear skinning as in the scene). */
 function skinProbe(F) {
   const { probe, jointOf } = BODY;
   const e = skinMatrices(F, jointOf).map((m) => m.elements);
@@ -265,30 +265,30 @@ function skinProbe(F) {
   return out;
 }
 
-// ---------- Vücut–vücut kuralları ----------
+// ---------- Body–body rules ----------
 
-/** Hiç sınanmayan kemik çiftleri: eklem komşuları ve doğal olarak örtüşen bölgeler. */
+/** Bone pairs never tested: joint neighbours and naturally overlapping regions. */
 const SKIP = new Set();
 const skip = (a, b) => { SKIP.add(`${a}|${b}`); SKIP.add(`${b}|${a}`); };
 for (const b of BONES) if (PARENT[b]) skip(b, PARENT[b]);
 for (const [a, b] of [['pelvis', 'chest'], ['spine', 'neck'], ['clavicle_L', 'clavicle_R'], ['neck', 'head']]) skip(a, b);
 for (const s of SIDES) {
   for (const t of ['spine', 'neck', 'head', `upperarm_${s}`, `clavicle_${s === 'L' ? 'R' : 'L'}`]) skip(`clavicle_${s}`, t);
-  skip(`upperarm_${s}`, 'chest'); // omuz: koltuk altı ve göğüs kası humerusa yapışır
-  skip(`thigh_${s}`, 'pelvis'); // kalça
+  skip(`upperarm_${s}`, 'chest'); // shoulder: armpit and chest muscle attach to the humerus
+  skip(`thigh_${s}`, 'pelvis'); // hip
 }
-/** Kök bölgesi: bu kemiğin eklemine yakın kısmı bu kemiklerle sınanmaz (her iki yönde). */
+/** Root region: the part of this bone near its joint is not tested against these bones (both directions). */
 const ROOT_NEAR = {
   upperarm: (o) => ['spine', 'pelvis', 'neck'].includes(o) || kindOf(o) === 'clavicle',
   thigh: (o) => ['pelvis', 'spine'].includes(o) || kindOf(o) === 'thigh',
 };
 
-// ---------- Alet ----------
+// ---------- Equipment ----------
 
-const MAT_NAME = new Map([[MAT.CHROME, 'krom'], [MAT.STEEL, 'çelik'], [MAT.KNURL, 'tırtıl'], [MAT.FRAME, 'çerçeve'], [MAT.ARM, 'kol'], [MAT.UPHOLSTERY, 'minder'],
-  [MAT.RUBBER, 'kauçuk'], [MAT.IRON, 'plaka'], [MAT.KETTLE, 'çan'], [MAT.SLAB, 'ağırlık yığını'], [MAT.PIN, 'pin'], [MAT.CABLE_MAT, 'halat'], [MAT.WOOD, 'kutu'],
-  [MAT.LOOP_BAND, 'mini bant'], [MAT.BAND, 'lastik']]);
-/** İnce çizgi (kablo, lastik, halat): malzemesinden ya da parça adından. Sap, kıskaç, çerçeve sert alettir. */
+const MAT_NAME = new Map([[MAT.CHROME, 'chrome'], [MAT.STEEL, 'steel'], [MAT.KNURL, 'knurl'], [MAT.FRAME, 'frame'], [MAT.ARM, 'arm'], [MAT.UPHOLSTERY, 'pad'],
+  [MAT.RUBBER, 'rubber'], [MAT.IRON, 'plate'], [MAT.KETTLE, 'bell'], [MAT.SLAB, 'weight stack'], [MAT.PIN, 'pin'], [MAT.CABLE_MAT, 'rope'], [MAT.WOOD, 'box'],
+  [MAT.LOOP_BAND, 'mini band'], [MAT.BAND, 'band']]);
+/** Thin line (cable, band, rope): by material or part name. Handle, clip, frame are hard equipment. */
 const LINE_MATS = new Set([MAT.CABLE_MAT, MAT.BAND, MAT.LOOP_BAND]);
 const LINE_NAMES = new Set(['line', 'rope_L', 'rope_R', 'loop', 'rope']);
 
@@ -297,16 +297,16 @@ function partName(o, root) {
   for (let x = o; x && x !== root; x = x.parent) if (x.name) return x.name;
   return null;
 }
-/** Aletin okunur parça adı: "cable:line", "machine[hack_squat]:minder". */
+/** Readable part name of the equipment: "cable:line", "machine[hack_squat]:pad". */
 function gearLabel(o, root) {
   const s = root.userData.spec;
   const head = s.kind ? `${s.type}[${s.kind}]` : s.type;
-  return `${head}:${partName(o, root) ?? MAT_NAME.get(o.material) ?? 'gövde'}`;
+  return `${head}:${partName(o, root) ?? MAT_NAME.get(o.material) ?? 'body'}`;
 }
 
 const _t = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 /**
- * Görünür üçgenlerin dünya yüzeyinde ~SAMPLE aralıklı noktalar (köşeler dahil); yalnız kutunun (vücudun çevresi) içindekiler.
+ * Points ~SAMPLE apart on the world surface of the visible triangles (vertices included); only those inside the box (around the body).
  * @param {(x: number, y: number, z: number) => void} visit
  */
 function sampleMesh(mesh, box, visit) {
@@ -335,16 +335,16 @@ function sampleMesh(mesh, box, visit) {
   }
 }
 
-// ---------- Doğrulama: nokta vücudun içinde mi ----------
+// ---------- Verification: is the point inside the body ----------
 
-/** Zarf bir eksen çevresinde yıldız biçimli: iç bükey boşlukları (kasık, koltuk altı, parmak arası) doldurur. Zarfın içinde bulunan
- *  nokta, pozlanmış vücut noktalarıyla her yönde çevriliyse içeride sayılır: 26 yönde (küpün yüz, kenar, köşe yönleri) ince ışın
- *  (yarıçap max(0,8 cm, uzaklık × tan 8°)) ENCLOSE_R içinde bir vücut noktasına çarpmalı; en çok MISS yön boş kalabilir. */
+/** The hull is star-shaped around one axis: it fills concave hollows (groin, armpit, between fingers). A point inside the hull
+ *  counts as inside if posed body points surround it in every direction: thin rays in 26 directions (face, edge, corner directions of a cube)
+ *  (radius max(0.8 cm, distance × tan 8°)) must hit a body point within ENCLOSE_R; at most MISS directions may be empty. */
 export const ENCLOSE_R = 0.2, MISS = 2;
 const TOPK = 4, SEP = 0.02, PC = 0.05;
 const DIRS = [];
 for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) if (i || j || k) { const n = Math.hypot(i, j, k); DIRS.push([i / n, j / n, k / n]); }
-/** Vücut–vücut doğrulamasında çevreleyen sayılmayan kemikler: A'nın kendisi ve A ile sınanmayan (komşu) kemikler. */
+/** Bones that don't count as surrounding in body–body verification: A itself and bones not tested against A (neighbours). */
 const EXCLUDE = BONES.map((A) => Uint8Array.from(BONES, (B) => (B === A || SKIP.has(`${A}|${B}`) ? 1 : 0)));
 
 function pointGrid(pts) {
@@ -357,7 +357,7 @@ function pointGrid(pts) {
   return g;
 }
 
-/** Noktanın çevresinde vücut noktasına çarpan ışın sayısı (0..26). */
+/** Number of rays around the point that hit a body point (0..26). */
 function enclosed(pts, g, x, y, z, excl) {
   const bone = BODY.probe.bone, hit = new Uint8Array(DIRS.length), R2 = ENCLOSE_R * ENCLOSE_R, n = Math.ceil(ENCLOSE_R / PC);
   const cx = Math.floor(x / PC), cy = Math.floor(y / PC), cz = Math.floor(z / PC);
@@ -382,26 +382,26 @@ function enclosed(pts, g, x, y, z, excl) {
   return count;
 }
 
-// ---------- Tarama ----------
+// ---------- Scan ----------
 
-/** Hareketin döngüsü (oynatıcıdaki hat). */
+/** The exercise cycle (as in the player). */
 export const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params ?? {}, id);
 
 /**
- * Bir hareketi tarar.
+ * Scans one exercise.
  * @returns {{ id: string, error?: string, events: { kind: 'gear'|'line'|'body'|'floor', a: string, b: string, depth: number, phase: number, phases: number, at: number[] }[] }}
  */
 export async function scanMotion(id, { phases = PHASES, motion, limits = LIMITS } = {}) {
   await prepareBody();
   let m = motion;
-  if (!m) try { m = motionOf(id); } catch (e) { return { id, error: `kalıp üretilemedi: ${e.message}`, events: [] }; }
+  if (!m) try { m = motionOf(id); } catch (e) { return { id, error: `pattern could not be generated: ${e.message}`, events: [] }; }
   const props = (m.props ?? []).map((spec) => { try { return createProp(spec); } catch { return null; } }).filter(Boolean);
   const hasMat = props.some((p) => p.userData.spec.type === 'mat');
   const floorY = hasMat ? 0.01 : 0;
-  // İki el aynı aleti kavrıyorsa (dambıl, kettlebell, plaka, tek sap) iki elin parmakları üst üste biner: el–el çifti sınanmaz.
+  // If both hands grip the same equipment (dumbbell, kettlebell, plate, single handle) the fingers of the two hands overlap: the hand–hand pair is not tested.
   const clasped = props.some((p) => p.userData.spec.attach === 'hands');
   const HANDS = new Set(['hand', 'fingers']);
-  const pairs = new Map(); // anahtar → { kind, a, b, worst, phase, at, hits: Set }
+  const pairs = new Map(); // key → { kind, a, b, worst, phase, at, hits: Set }
   const note = (kind, a, b, depth, ph, x, y, z) => {
     const k = `${kind}|${a}|${b}`;
     let e = pairs.get(k);
@@ -418,12 +418,12 @@ export async function scanMotion(id, { phases = PHASES, motion, limits = LIMITS 
     const frames = framesOf(F, T);
     const grid = gridOf(frames);
     const pts = skinProbe(F);
-    // Vücudun çevresi (alet örneklemesini daraltır).
+    // Around the body (narrows equipment sampling).
     const box = new THREE.Box3();
     for (let i = 0; i < probe.n; i++) box.expandByPoint(_t[0].set(pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2]));
     box.expandByScalar(0.02);
-    // Zemin ve vücut–vücut.
-    // Bu evrede çift başına adaylar: kesin ölçü (zemin, minder kutusu) en derini; zarf ölçüsü birbirinden 2 cm ayrık en derin TOPK nokta.
+    // Floor and body–body.
+    // Candidates per pair in this phase: for exact measures (floor, pad box) the deepest; for hull measures the deepest TOPK points at least 2 cm apart.
     const local = new Map();
     const keep = (kind, a, b, d, x, y, z, exact = false) => {
       if (d <= limits[kind]) return;
@@ -442,7 +442,7 @@ export async function scanMotion(id, { phases = PHASES, motion, limits = LIMITS 
     for (let i = 0; i < probe.n; i++) {
       const x = pts[i * 3], y = pts[i * 3 + 1], z = pts[i * 3 + 2];
       const A = BONES[probe.bone[i]];
-      if (floorY - y > 0) keep('floor', A, 'zemin', floorY - y, x, y, z, true);
+      if (floorY - y > 0) keep('floor', A, 'floor', floorY - y, x, y, z, true);
       const cands = cellOf(grid, x, y, z);
       if (!cands) continue;
       for (const bi of cands) {
@@ -457,14 +457,14 @@ export async function scanMotion(id, { phases = PHASES, motion, limits = LIMITS 
         keep('body', A, B, r.d, x, y, z);
       }
     }
-    // Alet.
+    // Equipment.
     const J = { pos: (j, out) => out.copy(F.pos[j]), quat: (j, out) => out.copy(F.quat[j]) };
     const grips = Object.fromEntries(SIDES.map((s) => [s, gripFrom(J, s, new THREE.Vector3())]));
     for (const obj of props) {
       try { placeProp(obj, J); } catch { continue; }
       obj.updateMatrixWorld(true);
       const spec = obj.userData.spec;
-      if (spec.type === 'mat') continue; // zemin olarak sınanır
+      if (spec.type === 'mat') continue; // tested as the floor
       obj.traverse((o) => {
         if (!o.isMesh || !visibleChain(o)) return;
         const label = gearLabel(o, obj);
@@ -481,12 +481,12 @@ export async function scanMotion(id, { phases = PHASES, motion, limits = LIMITS 
           }
         });
       });
-      // Minder kutuları: vücut noktası kutunun içinde mi (uzuv minderin içinde kalmış olabilir).
+      // Pad boxes: is a body point inside the box (a limb may be left inside the pad).
       obj.traverse((o) => {
         if (!o.userData.box || !visibleChain(o)) return;
         const { size, center } = o.userData.box;
         const inv = o.matrixWorld.clone().invert();
-        const label = `${spec.type}:${o.name || 'kutu'}`;
+        const label = `${spec.type}:${o.name || 'box'}`;
         for (let i = 0; i < probe.n; i++) {
           const l = _t[2].set(pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2]).applyMatrix4(inv);
           let d = Infinity;
@@ -498,7 +498,7 @@ export async function scanMotion(id, { phases = PHASES, motion, limits = LIMITS 
         }
       });
     }
-    // Zarf adayları gerçek vücut noktalarıyla doğrulanır: nokta vücudun içinde kalıyor mu (çevresi her yönde kapalı mı).
+    // Hull candidates are verified with the real body points: is the point really inside the body (surrounded in every direction).
     const pgrid = pointGrid(pts);
     for (const l of local.values()) {
       const excl = l.kind === 'body' ? EXCLUDE[BI[l.a]] : null;
@@ -517,20 +517,20 @@ export async function scanMotion(id, { phases = PHASES, motion, limits = LIMITS 
   return { id, events, checked: stats };
 }
 
-/** Yakın plan bölgesi (qa fit) kemikten. */
+/** Close-up region (qa fit) from the bone. */
 export function fitOf(a, b) {
   const k = kindOf(a);
-  if (b === 'zemin') return { hand: 'eller', fingers: 'eller', foot: 'ayaklar', shin: 'ayaklar', head: 'bas', neck: 'bas' }[k] ?? 'body';
-  return { hand: 'eller', fingers: 'eller', forearm: 'kollar', upperarm: 'kollar', clavicle: 'kollar', foot: 'ayaklar', shin: 'ayaklar', head: 'bas', neck: 'bas', pelvis: 'govde', spine: 'govde', chest: 'govde', thigh: 'body' }[k] ?? 'body';
+  if (b === 'floor') return { hand: 'hands', fingers: 'hands', foot: 'feet', shin: 'feet', head: 'head', neck: 'head' }[k] ?? 'body';
+  return { hand: 'hands', fingers: 'hands', forearm: 'arms', upperarm: 'arms', clavicle: 'arms', foot: 'feet', shin: 'feet', head: 'head', neck: 'head', pelvis: 'torso', spine: 'torso', chest: 'torso', thigh: 'body' }[k] ?? 'body';
 }
 export const qaUrl = (id, e) => `http://localhost:5173/?qa=${id}&t=${+e.phase.toFixed(4)}&fit=${fitOf(e.a, e.b)}`;
-const KIND_TR = { gear: 'vücut–alet', line: 'vücut–kablo/lastik', body: 'vücut–vücut', floor: 'zemin altı' };
+const KIND_LABEL = { gear: 'body–equipment', line: 'body–cable/band', body: 'body–body', floor: 'below floor' };
 const pairText = (e) => (e.kind === 'body' ? `${boneName(e.a)} → ${boneName(e.b)}` : `${boneName(e.a)} ↔ ${e.b}`);
 const cm = (d) => (d * 100).toFixed(1);
-/** Önem: derin (≥ 4 cm, görünür biçimde içinden geçer), orta (2,5–4 cm), sığ (< 2,5 cm; zarf payı ve doku ezilmesi olabilir). */
-export const severity = (d) => (d >= 0.04 ? 'derin' : d >= 0.025 ? 'orta' : 'sığ');
+/** Severity: deep (≥ 4 cm, visibly passes through), medium (2.5–4 cm), shallow (< 2.5 cm; may be hull margin and tissue compression). */
+export const severity = (d) => (d >= 0.04 ? 'deep' : d >= 0.025 ? 'medium' : 'shallow');
 
-/** Bütün katalog. */
+/** The whole catalog. */
 export async function scanAll({ ids = Object.keys(catalog), phases = PHASES, log = () => {} } = {}) {
   await prepareBody();
   const out = [];
@@ -542,47 +542,47 @@ export async function scanAll({ ids = Object.keys(catalog), phases = PHASES, log
   return out;
 }
 
-/** Markdown rapor. */
+/** Markdown report. */
 export function report(results, { phases = PHASES, seconds } = {}) {
   const bad = results.filter((r) => r.events.length);
   const ranked = bad.map((r) => ({ ...r, worst: r.events[0] })).sort((p, q) => q.worst.depth - p.worst.depth);
   const L = [];
-  L.push('# Çarpışma taraması (vücut–alet, vücut–vücut, zemin)', '');
-  L.push(`Üreten: \`node tools/carpisma.mjs\` (deterministik; ${phases} evre: 0, 1/${phases} … ${phases - 1}/${phases}${seconds ? `; süre ${seconds} sn` : ''}). Elle düzenleme: yeniden üretilince silinir.`, '');
-  L.push(`Taranan hareket: **${results.length}** · hata çıkan: **${bad.length}** · kalıbı üretilemeyen: ${results.filter((r) => r.error).length}`, '');
-  L.push('## Ölçü ve eşikler', '');
-  L.push('- **Vücut hacmi**: her kemik için modelin deri ağırlıklı köşelerinden eksen çevresi zarf (1 cm dilim × 10° açı, en dıştaki köşe). Gömülme = zarf yarıçapı − noktanın eksene uzaklığı. Zarf iç bükey yerleri (ör. koltuk altı, avuç içi) biraz doldurur: küçük değerler yumuşak doku teması olabilir.');
-  L.push(`- **Vücut–alet**: aletin görünür yüzeyi 1 cm aralıkla örneklenir; nokta bir zarfın içindeyse gömülme. Minder kutularında ters yön de sınanır. Hata eşiği sert alette **> ${cm(LIMITS.gear)} cm** (oturma / yaslanmada doku ezilmesi), kablo / lastik / halatta **> ${cm(LIMITS.line)} cm**.`);
-  L.push(`- **Avuç–tutamak**: el ve parmak zarfında, o elin avuç tutma noktasına ${cm(GRIP_FREE)} cm'den yakın alet noktası sayılmaz (tutulan sap).`);
-  L.push(`- **Zemin**: vücut noktası zeminin (mat varsa mat üstü, y = 1 cm) **> ${cm(LIMITS.floor)} cm** altında.`);
-  L.push(`- **Vücut–vücut**: A kemiğinin pozlanmış köşesi B'nin zarfında **> ${cm(LIMITS.body)} cm**. Sınanmayan çiftler: eklem komşuları (ör. ön kol–üst kol, uyluk–kaval), gövde içi (leğen–bel–göğüs–boyun–baş, baş–göğüs hariç), omuz kuşağı–gövde/üst kol, üst kol–göğüs, uyluk–leğen. Kök bölgesi: üst kolun omuzdan ${cm(ROOT_FREE.upperarm)} cm'lik, uyluğun kalçadan ${cm(ROOT_FREE.thigh)} cm'lik kısmı bel/leğen/boyun (uylukta karşı uyluk) ile sınanmaz.`);
-  L.push('- **Çift sayımı**: bir çiftin "evre" sütunu eşiği aştığı evre sayısı / toplam evre; derinlik en kötü evredeki.', '');
+  L.push('# Collision scan (body–equipment, body–body, floor)', '');
+  L.push(`Generated by: \`node tools/collision-scan.mjs\` (deterministic; ${phases} phases: 0, 1/${phases} … ${phases - 1}/${phases}${seconds ? `; duration ${seconds} s` : ''}). Manual edits are lost on regeneration.`, '');
+  L.push(`Exercises scanned: **${results.length}** · with errors: **${bad.length}** · pattern not generated: ${results.filter((r) => r.error).length}`, '');
+  L.push('## Measure and thresholds', '');
+  L.push('- **Body volume**: for each bone an around-axis hull from the skin-weighted model vertices (1 cm slice × 10° angle, outermost vertex). Penetration = hull radius − point distance from the axis. The hull slightly fills concave places (e.g. armpit, palm): small values may be soft tissue contact.');
+  L.push(`- **Body–equipment**: the visible equipment surface is sampled every 1 cm; a point inside a hull is penetration. Pad boxes are also tested in reverse. Error threshold **> ${cm(LIMITS.gear)} cm** for hard equipment (tissue compression when sitting / leaning), **> ${cm(LIMITS.line)} cm** for cable / band / rope.`);
+  L.push(`- **Palm–grip**: in the hand and finger hulls, equipment points closer than ${cm(GRIP_FREE)} cm to that hand's palm grip point don't count (the held handle).`);
+  L.push(`- **Floor**: body point **> ${cm(LIMITS.floor)} cm** below the floor (top of the mat if there is one, y = 1 cm).`);
+  L.push(`- **Body–body**: a posed vertex of bone A **> ${cm(LIMITS.body)} cm** inside the hull of B. Untested pairs: joint neighbours (e.g. forearm–upper arm, thigh–shin), within the trunk (pelvis–lower back–chest–neck–head, except head–chest), shoulder girdle–trunk/upper arm, upper arm–chest, thigh–pelvis. Root region: the ${cm(ROOT_FREE.upperarm)} cm of the upper arm from the shoulder and ${cm(ROOT_FREE.thigh)} cm of the thigh from the hip are not tested against lower back/pelvis/neck (for the thigh, the other thigh).`);
+  L.push('- **Pair counting**: a pair\'s "phases" column is the number of phases over the threshold / total phases; depth is from the worst phase.', '');
   const tried = results.reduce((n, r) => n + (r.checked?.tried ?? 0), 0), kept = results.reduce((n, r) => n + (r.checked?.kept ?? 0), 0);
-  L.push('## Yanlış alarm ayıklaması', '');
-  L.push(`- **İçeride mi doğrulaması**: zarf iç bükey boşlukları (kasık, koltuk altı, parmak arası) doldurduğu için zarftaki her aday nokta pozlanmış vücut noktalarıyla sınanır: 26 yönde ince ışın (yarıçap max(0,8 cm, uzaklık × tan 8°)) ${cm(ENCLOSE_R)} cm içinde vücuda çarpmalı, en çok ${MISS} yön boş kalabilir (vücut–vücutta A'nın kendisi ve komşuları sayılmaz). Bu taramada ${tried} aday sınandı, ${kept} doğrulandı; doğrulanmayan çift evresi sayılmadı. Zemin ve minder kutusu kesin geometri: doğrulamasız.`);
-  L.push('- **Öz denetim**: bağlama duruşunda (kollar yanda) hiç olay yok (yalnız taban 0,2 cm); iki elle tutulan dambıl bağlama duruşunda kasığın içinden geçer ve yakalanır (tools/tests/carpisma.test.mjs).');
-  L.push('- **Bakılan örnekler** (sayıyla): dumbbell_sumo_squat evre 0,5 — dambıl başı leğen ekleminin 5 cm yakınında, 26 yönün 25\'inde 3–10 cm içinde vücut (gerçek); hack_squat sırt minderi ve preacher minderi göğüs ekleminin 2–3 cm yakınından geçiyor (gerçek); sissy_squat topuk 45° kalkıyor ama ayak bileği bağlama yüksekliğinde kalıyor: parmak ucu 10 cm zeminin altında (gerçek); walking_lunge arka ayak ucu 12 cm altında (gerçek). Elenen kurallar: iki elin aynı aleti kavraması (parmaklar üst üste: el–el çifti sınanmaz), kablo D sapının çerçevesi (sert alet, eşik 1,5 cm; ilk sürümde kablo sayılıp yanlış alarm veriyordu), avuç–tutamak.');
-  L.push('- **Sığ (< 2,5 cm) olaylar**: çoğu sırt minderi / oturak / ayak plakası teması (omuz kuşağı ↔ minder 2,0 cm, leğen ↔ oturak 2,0 cm, taban ↔ kauçuk 2,0 cm). Zarf bölmenin en dış köşesini aldığı için ~0,5 cm fazla ölçer; bunlar düzeltme önceliği değil.');
-  L.push('- **Makineler**: src/motion/machines.js ayrı bir değişiklikte; `machine[...]` satırları sonraki taramada değişebilir.', '');
-  L.push('Adres: `?qa=<id>&t=<evre>&fit=<bölge>` 6 açılı denetim görüntüsü (yönetici bakar).', '');
-  L.push('## Sıralı liste (hareket başına en kötü olay, en derinden)', '');
+  L.push('## False alarm filtering', '');
+  L.push(`- **Inside check**: since the hull fills concave hollows (groin, armpit, between fingers), every candidate point in a hull is checked against the posed body points: thin rays in 26 directions (radius max(0.8 cm, distance × tan 8°)) must hit the body within ${cm(ENCLOSE_R)} cm, at most ${MISS} directions may be empty (in body–body, A itself and its neighbours don't count). This scan checked ${tried} candidates and confirmed ${kept}; unconfirmed pair phases were not counted. Floor and pad box are exact geometry: no check.`);
+  L.push('- **Self check**: the bind pose (arms at the sides) has no events (only sole 0.2 cm); a dumbbell held in both hands in the bind pose passes through the groin and is caught (tools/tests/collision-scan.test.mjs).');
+  L.push('- **Examples checked** (with numbers): dumbbell_sumo_squat phase 0.5 — the dumbbell head is within 5 cm of the pelvis joint, body within 3–10 cm in 25 of 26 directions (real); hack_squat back pad and preacher pad pass 2–3 cm from the chest joint (real); sissy_squat heel rises 45° but the ankle stays at bind height: toes 10 cm below the floor (real); walking_lunge rear toes 12 cm below (real). Filter rules: both hands gripping the same equipment (fingers overlap: hand–hand pair not tested), the frame of the cable D handle (hard equipment, threshold 1.5 cm; the first version counted it as cable and gave false alarms), palm–grip.');
+  L.push('- **Shallow (< 2.5 cm) events**: mostly back pad / seat / foot plate contact (shoulder girdle ↔ pad 2.0 cm, pelvis ↔ seat 2.0 cm, sole ↔ rubber 2.0 cm). The hull takes the outermost vertex of a bin, so it measures ~0.5 cm too much; these are not a fix priority.');
+  L.push('- **Machines**: src/motion/machines.js is being changed separately; `machine[...]` rows may differ in the next scan.', '');
+  L.push('URL: `?qa=<id>&t=<phase>&fit=<region>` 6-angle visual review image.', '');
+  L.push('## Ranked list (worst event per exercise, deepest first)', '');
   const sev = (k) => ranked.filter((r) => severity(r.worst.depth) === k).length;
-  L.push(`Önem (hareketin en kötü olayına göre): derin ≥ 4 cm: **${sev('derin')}** · orta 2,5–4 cm: **${sev('orta')}** · sığ < 2,5 cm: **${sev('sığ')}** (sığlar çoğunlukla oturma / yaslanma teması ya da zarf payı; önce derinlere bakın).`, '');
-  L.push('| # | hareket | önem | tür | çift | cm | evre | sürdüğü evre | diğer çift | not | adres |', '|---|---|---|---|---|---|---|---|---|---|---|');
+  L.push(`Severity (by the exercise's worst event): deep ≥ 4 cm: **${sev('deep')}** · medium 2.5–4 cm: **${sev('medium')}** · shallow < 2.5 cm: **${sev('shallow')}** (shallow ones are mostly sitting / leaning contact or hull margin; look at the deep ones first).`, '');
+  L.push('| # | exercise | severity | type | pair | cm | phase | phases held | other pairs | note | URL |', '|---|---|---|---|---|---|---|---|---|---|---|');
   ranked.forEach((r, i) => {
     const w = r.worst;
-    L.push(`| ${i + 1} | \`${r.id}\` | ${severity(w.depth)} | ${KIND_TR[w.kind]} | ${pairText(w)} | ${cm(w.depth)} | ${+w.phase.toFixed(4)} | ${w.phases}/${phases} | ${r.events.length - 1} | ${IN_PROGRESS[r.id] ?? ''} | ${qaUrl(r.id, w)} |`);
+    L.push(`| ${i + 1} | \`${r.id}\` | ${severity(w.depth)} | ${KIND_LABEL[w.kind]} | ${pairText(w)} | ${cm(w.depth)} | ${+w.phase.toFixed(4)} | ${w.phases}/${phases} | ${r.events.length - 1} | ${IN_PROGRESS[r.id] ?? ''} | ${qaUrl(r.id, w)} |`);
   });
-  L.push('', '## Hareket başına bütün çiftler', '');
+  L.push('', '## All pairs per exercise', '');
   for (const r of ranked) {
     L.push(`### ${r.id}${IN_PROGRESS[r.id] ? ` — ${IN_PROGRESS[r.id]}` : ''}`, '');
-    for (const e of r.events.slice(0, 12)) L.push(`- ${KIND_TR[e.kind]}: ${pairText(e)} — **${cm(e.depth)} cm**, evre ${+e.phase.toFixed(4)}, ${e.phases}/${phases} evrede · ${qaUrl(r.id, e)}`);
-    if (r.events.length > 12) L.push(`- … ${r.events.length - 12} çift daha (carpisma.json)`);
+    for (const e of r.events.slice(0, 12)) L.push(`- ${KIND_LABEL[e.kind]}: ${pairText(e)} — **${cm(e.depth)} cm**, phase ${+e.phase.toFixed(4)}, in ${e.phases}/${phases} phases · ${qaUrl(r.id, e)}`);
+    if (r.events.length > 12) L.push(`- … ${r.events.length - 12} more pairs (collision-scan.json)`);
     L.push('');
   }
   const errs = results.filter((r) => r.error);
-  if (errs.length) { L.push('## Kalıbı üretilemeyenler', ''); for (const r of errs) L.push(`- \`${r.id}\`: ${r.error}`); L.push(''); }
-  L.push('## Temiz çıkanlar', '', results.filter((r) => !r.events.length && !r.error).map((r) => `\`${r.id}\``).join(', '), '');
+  if (errs.length) { L.push('## Patterns not generated', ''); for (const r of errs) L.push(`- \`${r.id}\`: ${r.error}`); L.push(''); }
+  L.push('## Clean', '', results.filter((r) => !r.events.length && !r.error).map((r) => `\`${r.id}\``).join(', '), '');
   return L.join('\n');
 }
 
@@ -595,14 +595,14 @@ if (isMain) {
   const seconds = Math.round((Date.now() - t0) / 1000);
   if (only.length) {
     for (const r of results) {
-      console.log(`\n${r.id}${r.error ? ` HATA ${r.error}` : ''}`);
-      for (const e of r.events) console.log(`  ${KIND_TR[e.kind].padEnd(19)} ${pairText(e).padEnd(48)} ${cm(e.depth).padStart(5)} cm  evre ${e.phase.toFixed(3)}  ${e.phases}/${PHASES}  @${e.at.join(',')}`);
+      console.log(`\n${r.id}${r.error ? ` ERROR ${r.error}` : ''}`);
+      for (const e of r.events) console.log(`  ${KIND_LABEL[e.kind].padEnd(19)} ${pairText(e).padEnd(48)} ${cm(e.depth).padStart(5)} cm  phase ${e.phase.toFixed(3)}  ${e.phases}/${PHASES}  @${e.at.join(',')}`);
     }
   } else {
-    mkdirSync('raporlar', { recursive: true });
-    writeFileSync('raporlar/carpisma.md', report(results, { seconds }));
-    writeFileSync('raporlar/carpisma.json', JSON.stringify(results.map((r) => ({ id: r.id, error: r.error, events: r.events.map((e) => ({ ...e, depth: Math.round(e.depth * 1000) / 1000 })) })), null, 1));
+    mkdirSync('reports', { recursive: true });
+    writeFileSync('reports/collision-scan.md', report(results, { seconds }));
+    writeFileSync('reports/collision-scan.json', JSON.stringify(results.map((r) => ({ id: r.id, error: r.error, events: r.events.map((e) => ({ ...e, depth: Math.round(e.depth * 1000) / 1000 })) })), null, 1));
     const bad = results.filter((r) => r.events.length).length;
-    console.log(`${results.length} hareket tarandı, ${bad} harekette çarpışma; ${seconds} sn → raporlar/carpisma.md`);
+    console.log(`${results.length} exercises scanned, collisions in ${bad}; ${seconds} s → reports/collision-scan.md`);
   }
 }

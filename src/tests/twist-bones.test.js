@@ -1,5 +1,5 @@
-// Üst kol yardımcı kemikleri (twist-bones.js): dönmeyi omuzdan dirseğe dağıtır, dönmesiz pozda hiçbir şeyi değiştirmez; sahnedeki
-// three.js iskeleti testlerin deri hesabıyla (helpers/body-model.js skinMatrices → withTwist) aynı sonucu verir.
+// Upper arm helper bones (twist-bones.js): spread the rotation from shoulder to elbow, change nothing in an untwisted pose; the scene's
+// three.js skeleton gives the same result as the tests' skin computation (helpers/body-model.js skinMatrices → withTwist).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { BIND_POS, fk } from '../motion/fk.js';
@@ -16,8 +16,8 @@ describe('twist levels', () => {
   it('without axial rotation every helper bone follows the upper arm exactly (untwisted poses are unchanged)', () => {
     for (const e of [[0, 0, 70], [-90, 0, 0], [-40, 0, 60], [30, 0, -20]]) {
       const q = quat(e);
-      // Kol yönü değişse de eksen dönmesi olmayan pozlar: XZY sırasında y = 0 eksen dönmesi değil, ama ayrışım kemik eksenine göre;
-      // önce dönmeyi ayıklayıp yalnız yönü (swing) kullan.
+      // Poses where the arm direction changes but there is no axial rotation: y = 0 in XZY order is not axial rotation, and the decomposition is about the bone axis;
+      // first strip the rotation and use only the direction (swing).
       const d = q.x * axis.x + q.y * axis.y + q.z * axis.z;
       const swing = q.clone().multiply(new THREE.Quaternion(axis.x * d, axis.y * d, axis.z * d, q.w).normalize().invert());
       for (const l of twistLocals('upperarm_L', swing, levels())) expect(l.angleTo(swing), `${e}`).toBeLessThan(1e-6);
@@ -54,7 +54,7 @@ describe('twist weights', () => {
     expect(one(1)).toEqual({ upperarm_L: 1 });
   });
   it('a vertex between two levels is split between them; the other shares and the sum stay', () => {
-    const t = TWIST_SPAN[0] + (TWIST_SPAN[1] - TWIST_SPAN[0]) * 0.5; // pay 0.5: 1/3 ile 2/3 arası, yarı yarıya
+    const t = TWIST_SPAN[0] + (TWIST_SPAN[1] - TWIST_SPAN[0]) * 0.5; // share 0.5: between 1/3 and 2/3, half and half
     const s = one(t, [0, 1, 0, 0], [0.4, 0.6, 0, 0]);
     expect(s.clavicle_L).toBeCloseTo(0.4, 6);
     expect(s[twistJoint('upperarm_L', 1)]).toBeCloseTo(0.3, 6);
@@ -79,7 +79,7 @@ describe('twist weights', () => {
 
 describe('scene skeleton (three.js) skins like the tests', () => {
   it('a three.js skinned mesh with the helper bones matches withTwist + skinMatrices', () => {
-    // Modelin iskeleti gibi: eklemler hiyerarşide, bağlama duruşunda yalnız öteleme, adları j__<eklem>.
+    // Like the model's skeleton: joints in a hierarchy, only translation in the bind pose, names j__<joint>.
     const root = new THREE.Group(), bones = new Map();
     for (const j of JOINT_NAMES) {
       const b = new THREE.Bone();
@@ -93,8 +93,8 @@ describe('scene skeleton (three.js) skins like the tests', () => {
     root.updateMatrixWorld(true);
     const list = JOINT_NAMES.map((j) => bones.get(j));
     const skeleton = new THREE.Skeleton(list, list.map((b) => b.matrixWorld.clone().invert()));
-    // Deltoid gibi: omuz kuşağı ile humerus arasında karışan köşeler, humerus boyunca; ön kol kasları gibi: ön kol ile el arasında
-    // karışan köşeler, ön kol boyunca.
+    // Like the deltoid: vertices mixed between shoulder girdle and humerus, along the humerus; like the forearm muscles: vertices mixed between forearm and hand,
+    // along the forearm.
     const ts = [-0.05, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1];
     const e = new THREE.Vector3(...BIND_POS.forearm_L), fa = new THREE.Vector3(...BIND_POS.hand_L).sub(e);
     const alongF = (t) => e.clone().addScaledVector(fa, t);
@@ -114,12 +114,12 @@ describe('scene skeleton (three.js) skins like the tests', () => {
     expect(chains.map((c) => c.base)).toEqual(['upperarm_L', 'upperarm_R', 'forearm_L', 'forearm_R']);
     const jointOf = mesh.skeleton.bones.map((b) => b.name.slice(3));
     expect(jointOf).toEqual([...JOINT_NAMES, ...TWIST_JOINTS]);
-    // Sahnenin ağırlık düzeltmesindeki gibi humerus payı yardımcılara bölünür.
+    // As in the scene's weight correction, the humerus share is split among the helpers.
     const si = skinIndex.slice(), sw = skinWeight.slice();
     expect(twistWeights(positions, si, sw, jointOf)).toBeGreaterThan(0);
     for (let i = 0; i < si.length; i++) { g.attributes.skinIndex.array[i] = si[i]; g.attributes.skinWeight.array[i] = sw[i]; }
 
-    // Kollar göğüste çapraz (üst kol ~90° içe dönük), el ön kolda ~150° pronasyonda ve bilek bükülü.
+    // Arms crossed on the chest (upper arm ~90° internally rotated), hand ~150° pronated on the forearm and wrist bent.
     const pose0 = buildPose({ arms: { L: { upper: [0.1, -0.8, 0.6], fore: [-1, 0.2, 0.1] } }, plant: null });
     const pose = { ...pose0, joints: { ...pose0.joints, hand_L: [25, -150, 15] } };
     for (const j of JOINT_NAMES) quat(pose.joints[j], bones.get(j).quaternion);

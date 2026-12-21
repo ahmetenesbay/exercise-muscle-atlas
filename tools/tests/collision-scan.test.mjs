@@ -1,11 +1,11 @@
-// Çarpışma kuralı (tools/carpisma.mjs): hiçbir hareket hiçbir evrede kendi içinden (uzuv uzva > 2 cm), aletin / makinenin içinden
-// (sert alet > 1,5 cm, kablo > 1 cm) ya da zeminin altından (> 1,5 cm) geçmez. Bugün çarpışan hareketler KNOWN listesinde ve it.todo:
-// bir hareket düzeltilince listeden çıkarılır, o andan sonra kural onu da sınar (liste yalnız küçülür). Rapor: raporlar/carpisma.md.
+// Collision rule (tools/collision-scan.mjs): in no phase does any movement pass through itself (limb into limb > 2 cm), through equipment / machine
+// (hard equipment > 1.5 cm, cable > 1 cm) or below the floor (> 1.5 cm). Movements that collide today are in the KNOWN list and it.todo:
+// once a movement is fixed it is removed from the list, and from then on the rule tests it too (the list only shrinks).
 import { describe, it, expect } from 'vitest';
-import { scanMotion, catalog, LIMITS } from '../carpisma.mjs';
+import { scanMotion, catalog, LIMITS } from '../collision-scan.mjs';
 import { BIND } from '../../src/motion/pose.js';
 
-/** Çarpışan hareketler (2026-12-19 taraması: 52 → 28 → 13 → 0): en kötü çift (kemik / alet ya da kemik) ve gömülme. Boş: kural hepsini sınar. */
+/** Colliding movements (2026-12-19 scan: 52 → 28 → 13 → 0): worst pair (bone / equipment or bone) and penetration. Empty: the rule tests all of them. */
 const KNOWN = {};
 
 const fmt = (e) => `${e.kind} ${e.a} / ${e.b} ${(e.depth * 100).toFixed(1)} cm @${e.phase}`;
@@ -36,7 +36,7 @@ describe('no exercise passes through itself, its gear or the floor', () => {
     it(id, async () => {
       const r = await scanMotion(id);
       expect(r.error).toBeUndefined();
-      expect(r.events.map(fmt), `${id}: node tools/carpisma.mjs ${id}`).toEqual([]);
+      expect(r.events.map(fmt), `${id}: node tools/collision-scan.mjs ${id}`).toEqual([]);
     }, 60000);
   }
 });

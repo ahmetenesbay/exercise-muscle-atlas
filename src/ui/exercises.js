@@ -1,7 +1,7 @@
 import { el } from './dom.js';
 
 /**
- * Sağdaki "Hareketler" paneli: bütün hareketler, bölgeye göre gruplu, aranabilir. Satıra tıklamak hareketi oynatır.
+ * The "Exercises" panel on the right: all exercises, grouped by region, searchable. Clicking a row plays the exercise.
  * @param {HTMLElement} root
  * @param {(query: string) => {region: string, items: {id: string, en: string, tr: string}[]}[]} groupsFor
  * @param {{ onShow: (id: string) => void, onClose: () => void }} handlers
@@ -44,7 +44,7 @@ export function createExerciseList(root, groupsFor, { onShow, onClose }) {
   render();
 
   return {
-    /** Oynayan hareketin satırını işaretler (null: hiçbiri). Yeniden çizmez: kaydırma ve odak yerinde kalır. */
+    /** Marks the row of the playing exercise (null: none). No redraw: scroll and focus stay put. */
     setPlaying(id) {
       playing = id;
       for (const b of body.querySelectorAll('.exrow')) {

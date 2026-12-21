@@ -1,25 +1,25 @@
-// Derin kası örten yüzeysel kas. Hareket oynarken çalışan bir derin kasın (ör. bel dikleştiriciler) üstündeki dinlenen kas
-// (latissimus) yarı saydam çizilir: alttaki boyalı kas görünür. "Örtme" görüş yönüne göre değil, gövdenin içinden dışına doğru
-// tanımlanır ve modelden bir kez çıkarılır (tools/cover-table.mjs → src/data/cover.json); sahne yalnız tabloyu okur.
-//
-// Ölçü (bağlama duruşu, metre): derin kasın köşelerinden (en çok `samples` tane) dışa doğru ışın atılır. "Dışa" = köşenin en
-// yakın iskelet ekseninden (eklem → çocuk eklem doğru parçası) köşeye doğru yön. Işın kasın kendisinden çıkıp üst üste duran
-// katmanları geçer; aralarında `gap`'ten büyük boşluk olunca durur (kol gövdenin yanında olsa da ona varmaz). Işının geçtiği her
-// başka kas (ya da zar, ör. iliotibial bant) o köşeyi örter. Pay = örtülen köşe / bakılan köşe. Sol kasın ışını sağ yandaki kasları
-// saymaz (uyluk içleri, orta hat). Tablo anahtar düzeyinde: sol ve sağın ortalaması.
+// Superficial muscles covering a deep muscle. While an exercise plays, a resting muscle (e.g. latissimus) on top of a working
+// deep muscle (e.g. erector spinae) is drawn semi-transparent so the coloured muscle below shows. "Covering" is defined from
+// inside the body outwards, not by view direction, and is derived once from the model (tools/cover-table.mjs →
+// src/data/cover.json); the scene only reads the table.
+// Measure (bind pose, metres): rays are cast outwards from the deep muscle's vertices (at most `samples`). "Outwards" = the direction
+// from the nearest skeleton axis (joint → child joint segment) to the vertex. The ray leaves the muscle itself and passes through the
+// stacked layers; it stops at a gap larger than `gap` (so it does not reach an arm resting beside the body). Every other muscle
+// (or sheet, e.g. iliotibial band) the ray passes through covers that vertex. Share = covered vertices / tested vertices. Rays of a
+// left muscle ignore muscles on the right (inner thighs, midline). The table is per key: the mean of left and right.
 import { buildBvh, rayHitsBvh } from './pick-bvh.js';
 import { BIND_POS, PARENT } from './motion/fk.js';
 
 /**
- * share: tabloya girmek için en az pay. deep: örtülen kasın en az aktivasyonu (0..1). low: örten kas bundan az çalışıyorsa saydamlaşır.
- * backing: örten kas olabilmek için iç yüzünün arkasında kas/zar olan en az pay (coverBacking). Saydamlaşan kasın ardında çoğunlukla
- *   kas görünmeli; yoksa çalışan derin kas değil, iskelet, organ ya da boşluk açığa çıkar (side plank'ta düz karın: iç oblik onun
- *   yalnız kenarında, ardı karın boşluğu ve omurga).
- * gap: ışın boyunca katmanlar arası en büyük boşluk (m). reach: ışının en uzun boyu (m). samples: kas başına en çok köşe.
+ * share: minimum share to enter the table. deep: minimum activation of the covered muscle (0..1). low: a covering muscle working less than this turns transparent.
+ * backing: minimum share of a covering muscle's inner face that has muscle/sheet behind it (coverBacking). Mostly muscle should
+ *   show behind a muscle that turns transparent; otherwise skeleton, organs or empty space would appear instead of the working
+ *   deep muscle (rectus abdominis in the side plank: the internal oblique is only at its edge, behind it are the abdominal cavity and spine).
+ * gap: largest gap between layers along the ray (m). reach: maximum ray length (m). samples: maximum vertices per muscle.
  */
 export const COVER = { share: 0.15, deep: 0.3, low: 0.2, backing: 0.5, gap: 0.02, reach: 0.12, samples: 300 };
 
-/** Bağlama duruşunda iskelet eksenleri; uç kemiklere (baş, parmaklar, ayak) kısa bir uzantı. */
+/** Skeleton axes in the bind pose; end bones (head, fingers, foot) get a short extension. */
 function skeletonSegments() {
   const P = (j) => BIND_POS[j];
   const segs = Object.entries(PARENT).map(([j, p]) => [P(p), P(j)]);
@@ -33,7 +33,7 @@ function skeletonSegments() {
   return segs;
 }
 
-/** Dışa yön: (x, y, z)'ye en yakın iskelet ekseni noktasından ona doğru birim vektör (eksenin üstündeyse null). */
+/** Outward direction: unit vector to (x, y, z) from the nearest skeleton axis point (null if on the axis). */
 function outward(segs, x, y, z) {
   let best = Infinity, bx = 0, by = 0, bz = 0;
   for (const [a, b] of segs) {
@@ -51,8 +51,8 @@ function outward(segs, x, y, z) {
 
 /**
  * @param {{ kind: 'muscle'|'tendon', key: string, side: string, positions: Float32Array, index: ArrayLike<number> }[]} meshes
- *   kas ve zar mesh'leri, bağlama duruşunda metre
- * @returns {Map<string, Map<string, number>>} derin kas mesh'i (key__yan) → (örten kas anahtarı → pay 0..1)
+ *   muscle and sheet meshes, in metres in the bind pose
+ * @returns {Map<string, Map<string, number>>} deep muscle mesh (key__side) → (covering muscle key → share 0..1)
  */
 export function coverShares(meshes, { gap = COVER.gap, reach = COVER.reach, samples = COVER.samples } = {}) {
   const segs = skeletonSegments();
@@ -65,7 +65,7 @@ export function coverShares(meshes, { gap = COVER.gap, reach = COVER.reach, samp
     const stride = Math.max(1, Math.floor(n / samples));
     const counts = new Map();
     let total = 0;
-    // Işının çarpabileceği mesh'ler: öbür yandakiler sayılmaz.
+    // Meshes the ray can hit: those on the other side don't count.
     const others = parts.filter((C) => !(D.m.side !== 'C' && C.m.side !== 'C' && C.m.side !== D.m.side));
     for (let v = 0; v < n; v += stride) {
       const x = p[v * 3], y = p[v * 3 + 1], z = p[v * 3 + 2];
@@ -94,11 +94,11 @@ export function coverShares(meshes, { gap = COVER.gap, reach = COVER.reach, samp
 }
 
 /**
- * Her kasın (ve zarın) arkasının ne kadarı kas: köşelerinden içe doğru (dışa yönün tersi) ışın atılır; ışın kasın kendi kalınlığını
- * geçtikten sonra `gap` içinde başka bir kasa/zara çarpıyorsa o köşenin ardı kas sayılır. Kemik ve organ mesh'leri listede yok:
- * onlara ya da boşluğa varan ışın "ardı kas değil" sayılır. Sol kasın ışını sağ yandakileri saymaz.
+ * How much of each muscle's (and sheet's) back is muscle: a ray is cast inwards (opposite of outwards) from its vertices; after the
+ * ray has passed the muscle's own thickness, if it hits another muscle/sheet within `gap`, that vertex is backed by muscle. Bone and
+ * organ meshes are not in the list: a ray reaching them or empty space counts as "not backed". Left muscle rays ignore the right side.
  * @param {{ kind: 'muscle'|'tendon', key: string, side: string, positions: Float32Array, index: ArrayLike<number> }[]} meshes
- * @returns {Map<string, number>} kas anahtarı → pay 0..1 (anahtarın mesh'lerinin ortalaması)
+ * @returns {Map<string, number>} muscle key → share 0..1 (mean of the key's meshes)
  */
 export function coverBacking(meshes, { gap = COVER.gap, reach = COVER.reach, samples = COVER.samples } = {}) {
   const segs = skeletonSegments();
@@ -122,7 +122,7 @@ export function coverBacking(meshes, { gap = COVER.gap, reach = COVER.reach, sam
         rayHitsBvh(X.bvh, o, d, reach, t0);
         for (const t of t0) if (t > 1e-5 && t < first) first = t;
       }
-      // Kasın kendi kalınlığı: ilk başka kasa kadar kendi yüzeyinden son çıkış.
+      // The muscle's own thickness: up to the last exit from its own surface before the first other muscle.
       t0.length = 0;
       rayHitsBvh(C.bvh, o, d, reach, t0);
       let exit = 0;
@@ -136,11 +136,11 @@ export function coverBacking(meshes, { gap = COVER.gap, reach = COVER.reach, sam
 }
 
 /**
- * Sol ve sağın ortalaması; `share`'den küçük paylar atılır, iki basamağa yuvarlanır. `backing` verilirse ardı yeterince kas olmayan
- * (coverBacking < COVER.backing) örtü kasları tabloya girmez.
- * @param {Map<string, Map<string, number>>} shares coverShares çıktısı
+ * Mean of left and right; shares below `share` are dropped and rounded to two digits. If `backing` is given, covering muscles
+ * without enough muscle behind them (coverBacking < COVER.backing) do not enter the table.
+ * @param {Map<string, Map<string, number>>} shares output of coverShares
  * @param {{ share?: number, backing?: Map<string, number> | null }} [opts]
- * @returns {Record<string, Record<string, number>>} derin kas → (örten kas → pay)
+ * @returns {Record<string, Record<string, number>>} deep muscle → (covering muscle → share)
  */
 export function coverTable(shares, { share = COVER.share, backing = null } = {}) {
   const byKey = new Map();
@@ -163,7 +163,7 @@ export function coverTable(shares, { share = COVER.share, backing = null } = {})
   return table;
 }
 
-/** Sahne düz karın kasını göbek hizasından üst ve alt diye ikiye böler (split-abs.js): tablo iki parçaya da aynı payı verir. */
+/** The scene splits the rectus abdominis into upper and lower at the navel (split-abs.js): the table gives both parts the same share. */
 const SPLIT = { rectus_abdominis: ['rectus_abdominis_upper', 'rectus_abdominis_lower'] };
 export function withSplitAbs(table) {
   const out = {};
@@ -177,17 +177,17 @@ export function withSplitAbs(table) {
 }
 
 /**
- * Oynayan harekette saydamlaşacak mesh'ler: çalışan (aktivasyon ≥ deep, dinlenen taraf değil) bir derin kası tabloya göre örten ve
- * kendisi az çalışan (< low ve derin kasın yarısından az) her kas/zar mesh'i, aynı yanda (orta hat kası iki yana da sayılır).
- * Yalnız "Derin kasları göster" açıkken (deep); varsayılan kapalı, oynatma yoksa da boş. Ölçümü olmayan kas (aktivasyon 0)
- * dinleniyor sayılır; ama hareketin ölçümsüz ana kası (profilde timing, dinlenen taraf değil) çalışıyordur: saydamlaşmaz.
+ * Meshes that turn transparent in the playing exercise: every muscle/sheet mesh that, per the table, covers a working deep muscle
+ * (activation ≥ deep, not a resting side) and itself works little (< low and less than half of the deep one), on the same side
+ * (a midline muscle counts for both). Only with "Show deep muscles" on (deep); off by default, and empty when nothing plays.
+ * An unmeasured muscle (activation 0) counts as resting; but the exercise's unmeasured primary muscle (timing in the profile, not a resting side) is working: it does not turn transparent.
  * @param {Record<string, Record<string, number>>} table
- * @param {{ id: string, key: string, side: string }[]} meshes sahnedeki kas ve zar mesh'leri
- * @param {Record<string, number>} activation kas → 0..1
- * @param {Map<string, { kind: string, timing?: boolean }> | null} profile strainProfile çıktısı (mesh kimliği → profil)
- * @param {{ only?: Set<string> | null, deep?: boolean }} [opts] only: yalnız bu derin kaslar sayılır ("Çalışan kaslar" kapalıyken
- *   seçili kas). deep: "Derin kasları göster" anahtarı.
- * @returns {Set<string>} mesh kimlikleri (key__yan)
+ * @param {{ id: string, key: string, side: string }[]} meshes muscle and sheet meshes in the scene
+ * @param {Record<string, number>} activation muscle → 0..1
+ * @param {Map<string, { kind: string, timing?: boolean }> | null} profile output of strainProfile (mesh id → profile)
+ * @param {{ only?: Set<string> | null, deep?: boolean }} [opts] only: only these deep muscles count (the selected muscle when
+ *   "Working muscles" is off). deep: the "Show deep muscles" switch.
+ * @returns {Set<string>} mesh ids (key__side)
  */
 export function coverFades(table, meshes, activation, profile, { only = null, deep = false } = {}) {
   const out = new Set();

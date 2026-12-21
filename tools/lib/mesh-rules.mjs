@@ -1,11 +1,11 @@
-// Z-Anatomy mesh'leri için küçük kurallar (birim: cm, vücudun solu +x).
+// Small rules for Z-Anatomy meshes (unit: cm, body's left +x).
 
-/** Ekseni ortadaki kabul aralığı (cm). */
+/** Tolerance for calling an axis central (cm). */
 const MIDLINE_CM = 1;
 
 /**
- * @param {'L'|'R'|'C'} side classifyMuscle sonucu
- * @param {number} centroidX mesh merkezinin x'i (cm)
+ * @param {'L'|'R'|'C'} side result of classifyMuscle
+ * @param {number} centroidX x of the mesh centre (cm)
  * @returns {'L'|'R'|'C'}
  */
 export function resolveSide(side, centroidX) {
@@ -17,8 +17,8 @@ export function resolveSide(side, centroidX) {
 const EXCLUDED_BONE_GROUPS = /^(Auditory_ossicles|Laryngeal_cartilages|Nasal_cartilages|Cartilages_of_ear)g$/;
 
 /**
- * Bir mesh iskeletin gösterilecek bir kemiği mi?
- * Kemikler bir grup düğümünün (adı "g" ile biter) doğrudan çocuğudur; kemik altındaki mesh'ler kas yapışma işaretleridir.
+ * Is a mesh a bone of the skeleton that should be shown?
+ * Bones are direct children of a group node (name ends in "g"); meshes under a bone are muscle attachment markers.
  */
 export function isSkeletonMesh(name, parentName, vertexCount) {
   if (!parentName || !parentName.endsWith('g')) return false;
@@ -33,7 +33,7 @@ export function muscleMeshName(key, side) {
 }
 
 /**
- * İndekssiz üçgen konum dizisinde her üçgenin 2. ve 3. köşesini yer değiştirir (yüz yönünü ters çevirir).
+ * Swaps the 2nd and 3rd vertex of each triangle in a non-indexed triangle position array (flips face orientation).
  * @param {Float32Array} positions
  */
 export function flipTriangleWinding(positions) {
@@ -48,7 +48,7 @@ export function flipTriangleWinding(positions) {
 }
 
 /**
- * Merkezi koşula uyan üçgenleri atar (indekssiz konum dizisi).
+ * Removes triangles whose centre meets the condition (non-indexed position array).
  * @param {Float32Array} positions
  * @param {(x: number, y: number, z: number) => boolean} drop
  * @returns {Float32Array}
@@ -65,11 +65,11 @@ export function dropTriangles(positions, drop) {
 }
 
 /**
- * Adductor magnus'u iki işlevsel kısmına böler (Z-Anatomy'de tek parça; FBX uzayı, cm).
- * Hamstring (iskiyokondiler) kısım: oturak kemiğinden dizin iç yanındaki adductor tüberkülüne inen arka şerit
- * ve diz üstündeki dar tendon. Geri kalanı (kasık kemiğinden gelip uyluk kemiğine yelpaze gibi yapışan lifler)
- * adductor kısmı. Ölçüler kesit ölçümünden: arkada (z < 0), iç kenardan |x| 7,5 cm'ye (y 81) / 6,6 cm'ye (y 47) kadar.
- * @param {Float32Array} positions indekssiz üçgenler
+ * Splits adductor magnus into its two functional parts (single piece in Z-Anatomy; FBX space, cm).
+ * Hamstring (ischiocondylar) part: the posterior strip running from the ischium to the adductor tubercle on the inner side of the knee,
+ * plus the narrow tendon above the knee. The rest (fibers from the pubic bone fanning onto the femur) is the
+ * adductor part. Measurements from cross-sections: at the back (z < 0), from the inner edge to |x| 7.5 cm (y 81) / 6.6 cm (y 47).
+ * @param {Float32Array} positions non-indexed triangles
  * @returns {{ adductor: Float32Array, hamstring: Float32Array }}
  */
 export function splitAdductorMagnus(positions) {

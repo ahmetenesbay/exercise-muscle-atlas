@@ -1,7 +1,7 @@
-// Ayak plakası (leg press): hiçbir uzuv plakanın içinden geçmez, iki taban da plakaya basar. Eskiden plaka yalnız sol ayağın duruşuna
-// göre dönüyor ve iki ayak bileğinin ortasına konuyordu; iki taban birbirine paralel değildi (diz dışa açık bacakta ayak kavalla birlikte
-// yana yatıyor, iki taban ~22° "V"): sol tabanın parmak kasları ve kemikleri evre 0,4–0,5'te plakanın arka yüzünden 2 cm çıkıyordu
-// (denetim leg_press #1: "plakada kopuk el").
+// Foot plate (leg press): no limb passes through the plate, both soles press on it. The plate used to turn to match only the left foot
+// and be placed midway between the ankles; the two soles were not parallel (with the knees turned out the foot leans with the shin,
+// the two soles form a ~22° "V"): the left sole's toe muscles and bones came out 2 cm from the back of the plate at phase 0.4–0.5
+// (visual review leg_press #1: a detached hand at the plate).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -14,9 +14,9 @@ import { fixMuscleWeights } from '../skin-weights.js';
 
 const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
 const jointsOf = (F) => ({ pos: (j, out) => out.copy(F.pos[j]), quat: (j, out) => out.copy(F.quat[j]) });
-/** Plakanın yarı boyutları (props.js footPlate: 0,7 × 0,45 m çelik, 2,8 cm kalın) ve kauçuk nervürlerin üst yüzü (yerel y). */
+/** Half dimensions of the plate (props.js footPlate: 0.7 × 0.45 m steel, 2.8 cm thick) and top face of the rubber ribs (local y). */
 const HALF = { x: 0.35, z: 0.225 }, RUBBER_TOP = 0.019;
-/** Taban yumuşak dokusu en çok bu kadar (m) ezilir: nervürlerin üstünden 1,4 cm aşağısı plakanın içi sayılır. */
+/** The soft tissue of the sole compresses at most this much (m): more than 1.4 cm below the top of the ribs counts as inside the plate. */
 const SQUASH = 0.014;
 const PHASES = 12;
 

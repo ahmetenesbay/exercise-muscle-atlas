@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { fiberAttributes, fiberOverride } from '../muscle-fibers.js';
 
-/** y ekseni boyunca, yarıçapı r(u) olan halka noktaları (u: 0..1). */
+/** Ring points along the y axis with radius r(u) (u: 0..1). */
 function spindle(radiusAt, { length = 0.3, rings = 60, around = 16, x0 = 0.2 } = {}) {
   const out = [];
   for (let i = 0; i <= rings; i++) {
@@ -23,12 +23,12 @@ describe('fiberAttributes', () => {
     const { fiber } = fiberAttributes(pos);
     const n = pos.length / 3;
     for (let i = 0; i < n; i++) expect(len(at(fiber, i))).toBeCloseTo(1, 3);
-    // gövdenin ortasındaki köşeler: lif ekseni (y) boyunca
+    // vertices in the middle of the body: along the fibre axis (y)
     for (let i = Math.floor(n * 0.3); i < n * 0.7; i++) expect(Math.abs(at(fiber, i)[1])).toBeGreaterThan(0.9);
   });
 
   it('makes fibres of a fan-shaped muscle converge on its narrow end', () => {
-    // geniş uç y=0 (x: -0.1..0.1), dar uç y=0.2 (x≈0)
+    // wide end y=0 (x: -0.1..0.1), narrow end y=0.2 (x≈0)
     const pts = [];
     for (let i = 0; i <= 40; i++) {
       const u = i / 40, half = 0.1 * (1 - u) + 0.004;
@@ -36,11 +36,11 @@ describe('fiberAttributes', () => {
     }
     const pos = new Float32Array(pts);
     const { fiber } = fiberAttributes(pos);
-    const left = at(fiber, 0); // (-0.104, 0, -0.004): geniş ucun sol köşesi
-    const right = at(fiber, 40); // geniş ucun sağ köşesi
-    expect(left[0]).toBeGreaterThan(0.2); // sağa (merkeze) doğru
-    expect(right[0]).toBeLessThan(-0.2); // sola (merkeze) doğru
-    expect(left[1]).toBeGreaterThan(0.5); // yukarı, dar uca doğru
+    const left = at(fiber, 0); // (-0.104, 0, -0.004): left corner of the wide end
+    const right = at(fiber, 40); // right corner of the wide end
+    expect(left[0]).toBeGreaterThan(0.2); // towards the right (centre)
+    expect(right[0]).toBeLessThan(-0.2); // towards the left (centre)
+    expect(left[1]).toBeGreaterThan(0.5); // upwards, towards the narrow end
   });
 
   it('marks the thin cord-like ends as tendon and leaves the belly as muscle', () => {
@@ -73,8 +73,8 @@ describe('fiberOverride', () => {
     expect(R[0]).toBeCloseTo(-L[0]);
     expect(R[1]).toBeCloseTo(L[1]);
     expect(R[2]).toBeCloseTo(L[2]);
-    expect(L[1]).toBeLessThan(0); // dış oblik: aşağı ve içe ("eller cepte")
-    expect(fiberOverride('internal_oblique', 'L')[1]).toBeGreaterThan(0); // iç oblik: yukarı ve içe
+    expect(L[1]).toBeLessThan(0); // external oblique: down and in ("hands in pockets")
+    expect(fiberOverride('internal_oblique', 'L')[1]).toBeGreaterThan(0); // internal oblique: up and in
     expect(fiberOverride('biceps_brachii_long', 'L')).toBeNull();
   });
 });

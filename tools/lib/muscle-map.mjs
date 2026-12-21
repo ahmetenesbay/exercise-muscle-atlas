@@ -1,13 +1,13 @@
-// Z-Anatomy mesh adları → atlas kas anahtarları.
-// Her satır: [key, region, Z-Anatomy taban adları (sondaki l/r olmadan)].
-// Ölçüt boyut değil, egzersizle büyütülebilmesi: mimik kasları, platysma, gırtlak/dil kasları, kaburga arası ve
-// rotatores gibi kanıtı zayıf derin kaslar, tendon, bursa ve fasyalar dışarıda kalır.
+// Z-Anatomy mesh names → atlas muscle keys.
+// Each row: [key, region, Z-Anatomy base names (without trailing l/r)].
+// The criterion is not size but whether exercise can grow it: mimic muscles, platysma, larynx/tongue muscles, weakly evidenced deep muscles such as
+// intercostals and rotatores, tendons, bursae and fasciae are left out.
 
 const TABLE = [
-  // Baş (çiğneme kasları: sert sakız/çiğneme antrenmanıyla kalınlaşır)
+  // Head (chewing muscles: thicken with hard gum/chewing training)
   ['masseter', 'Head', ['Superficial_part_of_masseter', 'Deep_part_of_masseter']],
   ['temporalis', 'Head', ['Temporalis_muscle']],
-  // Boyun
+  // Neck
   ['sternocleidomastoid', 'Neck', ['Sternocleidomastoid_muscle']],
   ['splenius', 'Neck', ['Splenius_capitis_muscle', 'Splenius_colli_muscle']],
   ['levator_scapulae', 'Neck', ['Levator_scapulae']],
@@ -15,7 +15,7 @@ const TABLE = [
   ['longus_colli', 'Neck', ['Longus_colli_muscle']],
   ['longus_capitis', 'Neck', ['Longus_capitis_muscle']],
   ['suboccipitals', 'Neck', ['Rectus_posterior_major_capitis_muscle', 'Rectus_posterior_minor_capitis_muscle', 'Obliquus_superior_capitis_muscle', 'Obliquus_inferior_capitis_muscle']],
-  // Omuz
+  // Shoulder
   ['deltoid_anterior', 'Shoulders', ['Clavicular_part_of_deltoid_muscle']],
   ['deltoid_lateral', 'Shoulders', ['Acromial_part_of_deltoid_muscle']],
   ['deltoid_posterior', 'Shoulders', ['Scapular_spinal_part_of_deltoid_muscle']],
@@ -24,15 +24,15 @@ const TABLE = [
   ['teres_minor', 'Shoulders', ['Teres_minor_muscle']],
   ['subscapularis', 'Shoulders', ['Subscapularis_muscle']],
   ['teres_major', 'Shoulders', ['Teres_major_muscle']],
-  // Göğüs
+  // Chest
   ['pectoralis_major_clavicular', 'Chest', ['Clavicular_head_of_pectoralis_major_muscle']],
   ['pectoralis_major_sternal', 'Chest', ['Sternocostal_head_of_pectoralis_major_muscle', '(Abdominal_part_of_pectoralis_major_muscle)']],
   ['pectoralis_minor', 'Chest', ['Pectoralis_minor_muscle']],
   ['serratus_anterior', 'Chest', ['Serratus_anterior_muscle']],
   ['diaphragm', 'Chest', ['Diaphragm']],
-  // Sırt
-  // Z-Anatomy'de inen/çıkan parça adları geometriyle ters: "Ascending" adlı parça kafatasından omza (üst trapez),
-  // "Descending" adlı parça sırtın ortasından kürek kemiğine (alt trapez) uzanıyor. Konuma göre eşlenir.
+  // Back
+  // In Z-Anatomy the descending/ascending part names are reversed relative to the geometry: the "Ascending" part runs from the skull to the shoulder (upper trapezius),
+  // the "Descending" part from mid back to the shoulder blade (lower trapezius). Matched by position.
   ['trapezius_upper', 'Back', ['Ascending_part_of_trapezius_muscle']],
   ['trapezius_middle', 'Back', ['Transverse_part_of_trapezius_muscle']],
   ['trapezius_lower', 'Back', ['Descending_part_of_trapezius_muscle']],
@@ -47,13 +47,13 @@ const TABLE = [
   ['semispinalis', 'Back', ['Semispinalis_thoracis_muscle', 'Semispinalis_colli_muscle']],
   ['multifidus', 'Back', ['Multifidus_thoracis_muscle', 'Multifidus_lumborum_muscle', 'Multifidus_colli_muscle']],
   ['quadratus_lumborum', 'Back', ['Quadratus_lumborum_muscle']],
-  // Karın
+  // Abdomen
   ['rectus_abdominis', 'Core', ['Rectus_abdominis_muscle', 'Linea_alba']],
   ['external_oblique', 'Core', ['External_abdominal_oblique_muscle']],
   ['internal_oblique', 'Core', ['Internal_abdominal_oblique_muscle']],
   ['transversus_abdominis', 'Core', ['Transversus_abdominis_muscle']],
   ['pyramidalis', 'Core', ['Pyramidalis_muscle']],
-  // Üst kol
+  // Upper arm
   ['biceps_brachii_long', 'Upper arm', ['Long_head_of_biceps_brachii']],
   ['biceps_brachii_short', 'Upper arm', ['Short_head_of_biceps_brachii']],
   ['brachialis', 'Upper arm', ['Brachialis_muscle']],
@@ -62,7 +62,7 @@ const TABLE = [
   ['triceps_brachii_lateral', 'Upper arm', ['Lateral_head_of_triceps_brachii']],
   ['triceps_brachii_medial', 'Upper arm', ['Medial_head_of_triceps_brachii']],
   ['anconeus', 'Upper arm', ['Anconeus_muscle']],
-  // Ön kol
+  // Forearm
   ['brachioradialis', 'Forearm', ['Brachioradialis_muscle']],
   ['extensor_carpi_radialis_longus', 'Forearm', ['Extensor_carpi_radialis_longus']],
   ['extensor_carpi_radialis_brevis', 'Forearm', ['Extensor_carpi_radialis_brevis']],
@@ -82,7 +82,7 @@ const TABLE = [
   ['flexor_digitorum_profundus', 'Forearm', ['Flexor_digitorum_profundus']],
   ['flexor_pollicis_longus', 'Forearm', ['Flexor_pollicis_longus']],
   ['pronator_quadratus', 'Forearm', ['Pronator_quadratus']],
-  // El
+  // Hand
   ['abductor_pollicis_brevis', 'Hand', ['Abductor_pollicis_brevis']],
   ['flexor_pollicis_brevis', 'Hand', ['Superficial_head_of_flexor_pollicis_brevis', 'Deep_head_of_flexor_pollicis_brevis']],
   ['opponens_pollicis', 'Hand', ['Opponens_pollicis_muscle']],
@@ -93,7 +93,7 @@ const TABLE = [
   ['dorsal_interossei_hand', 'Hand', ['Dorsal_interossei_muscles_of_hand']],
   ['palmar_interossei', 'Hand', ['Palmar_interossei_muscles']],
   ['lumbricals_hand', 'Hand', ['Lumbrical_muscles_of_hand']],
-  // Kalça
+  // Hip
   ['gluteus_maximus', 'Hips', ['Gluteus_maximus_muscle']],
   ['gluteus_medius', 'Hips', ['Gluteus_medius_muscle']],
   ['gluteus_minimus', 'Hips', ['Gluteus_minimus_muscle']],
@@ -106,7 +106,7 @@ const TABLE = [
   ['psoas_major', 'Hips', ['Psoas_major']],
   ['iliacus', 'Hips', ['Iliacus_muscle']],
   ['levator_ani', 'Hips', ['Pubococcygeus_muscle', 'Pubo-analis_muscle', 'Iliococcygeus_muscle']],
-  // Uyluk
+  // Thigh
   ['rectus_femoris', 'Thigh', ['Rectus_femoris_muscle']],
   ['vastus_lateralis', 'Thigh', ['Vastus_lateralis_muscle']],
   ['vastus_medialis', 'Thigh', ['Vastus_medialis_muscle']],
@@ -121,7 +121,7 @@ const TABLE = [
   ['biceps_femoris_short', 'Thigh', ['Short_head_of_biceps_femoris']],
   ['semitendinosus', 'Thigh', ['Semitendinosus_muscle']],
   ['semimembranosus', 'Thigh', ['Semimembranosus_muscle']],
-  // Alt bacak
+  // Lower leg
   ['tibialis_anterior', 'Lower leg', ['Tibialis_anterior_muscle']],
   ['extensor_digitorum_longus', 'Lower leg', ['Extensor_digitorum_longus']],
   ['extensor_hallucis_longus', 'Lower leg', ['Extensor_hallucis_longus']],
@@ -136,7 +136,7 @@ const TABLE = [
   ['tibialis_posterior', 'Lower leg', ['Tibialis_posterior_muscle']],
   ['flexor_digitorum_longus', 'Lower leg', ['Flexor_digitorum_longus']],
   ['flexor_hallucis_longus', 'Lower leg', ['Flexor_hallucis_longus']],
-  // Ayak (iç kaslar: short-foot, parmak kıvırma ve tek ayak denge çalışmasıyla büyür)
+  // Foot (intrinsic muscles: grow with short-foot, toe curl and single-leg balance work)
   ['abductor_hallucis', 'Foot', ['Abductor_hallucis']],
   ['flexor_digitorum_brevis', 'Foot', ['Flexor_digitorum_brevis']],
   ['abductor_digiti_minimi_foot', 'Foot', ['Abductor_digiti_minimi_of_foot']],
@@ -158,7 +158,7 @@ const BY_SOURCE = new Map();
 for (const m of MUSCLES) for (const s of m.sources) BY_SOURCE.set(s, m);
 
 /**
- * @param {string} meshName Z-Anatomy mesh adı, örn. "Latissimus_dorsi_muscler"
+ * @param {string} meshName Z-Anatomy mesh name, e.g. "Latissimus_dorsi_muscler"
  * @returns {null | {key: string, side: 'L'|'R'|'C', region: string}}
  */
 export function classifyMuscle(meshName) {
@@ -171,7 +171,7 @@ export function classifyMuscle(meshName) {
   return c ? { key: c.key, side: 'C', region: c.region } : null;
 }
 
-// Tıklanamayan tendon ve zarlar: kasın ucundaki beyaz bağ dokusu görünümü tamamlar.
+// Non-clickable tendons and sheets: the white connective tissue at muscle ends completes the look.
 export const TENDONS = [
   ['calcaneal_tendon', 'Calcaneal_tendon'],
   ['iliotibial_tract', 'Iliotibial_tract'],
@@ -186,7 +186,7 @@ export function classifyTendon(meshName) {
   return t ? { key: t.key, side: suffix === 'l' ? 'L' : 'R' } : null;
 }
 
-// Tasarımdaki durma noktası listesi. Başlara bölünmüş bir kas, `<ad>_` ile başlayan herhangi bir key ile karşılanır.
+// Stop-point list of the design. A muscle split into heads is satisfied by any key starting with `<name>_`.
 export const REQUIRED_KEYS = [
   'pectoralis_major', 'deltoid', 'latissimus_dorsi', 'trapezius', 'rhomboid_major',
   'supraspinatus', 'infraspinatus', 'teres_minor', 'subscapularis',
@@ -197,7 +197,7 @@ export const REQUIRED_KEYS = [
 
 const ALIASES = { erector_spinae: ['iliocostalis', 'longissimus', 'spinalis'] };
 
-/** @param {Set<string>} presentKeys @returns {string[]} eksik gerekli kaslar */
+/** @param {Set<string>} presentKeys @returns {string[]} missing required muscles */
 export function requiredKeysMissing(presentKeys) {
   const keys = [...presentKeys];
   return REQUIRED_KEYS.filter((r) => {

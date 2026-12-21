@@ -1,7 +1,7 @@
-// Sırt / çekiş denetimi (2026-12-18): barfiks tepesinde çene barın altında kalıyordu ve üst kiriş başın hizasındaydı (pull_up #1,
-// chin_up #1–2); shrug'ta omuz yalnız ~1,5–3 cm kalkıyordu (barbell_shrug #1, dumbbell_shrug #2); oturaklı kablo row'larda ayaklar
-// havadaydı, ayak plakası yoktu (single_arm_cable_row #1, seated_cable_row #1, wide_grip_seated_cable_row #2).
-// Ölçüler modelin kendi kemik geometrisinden (çene ucu, kafatası, akromiyon, taban) alınır.
+// Back / pull visual review (2026-12-18): at the top of the pull-up the chin stayed below the bar and the top beam was at head height (pull_up #1,
+// chin_up #1–2); in the shrug the shoulder rose only ~1.5–3 cm (barbell_shrug #1, dumbbell_shrug #2); in the seated cable rows the feet
+// were in the air, there was no foot plate (single_arm_cable_row #1, seated_cable_row #1, wide_grip_seated_cable_row #2).
+// Measurements are taken from the model's own bone geometry (chin tip, skull, acromion, sole).
 import { describe, it, expect, beforeAll } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -15,10 +15,10 @@ import { loadBody } from './helpers/body-model.js';
 
 const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
 const frames = (m, n = 32) => Array.from({ length: n }, (_, f) => fk(samplePose(m.keys, f / n)));
-/** Eklemin yerel çerçevesindeki (bağlama duruşuna göre) nokta → dünya. */
+/** Point in the joint's local frame (relative to the bind pose) → world. */
 const world = (F, joint, local) => local.clone().applyQuaternion(F.quat[joint]).add(F.pos[joint]);
 
-/** İskelet mesh'inin bir ekleme (≥ %90) bağlı köşeleri, eklemin bağlama konumuna göre. */
+/** Vertices of the skeleton mesh bound to a joint (≥ 90%), relative to the joint's bind position. */
 let bone;
 beforeAll(async () => {
   const body = await loadBody();
@@ -38,7 +38,7 @@ describe('pull-up / chin-up: at the top the chin clears the bar, the head clears
   for (const id of ['pull_up', 'chin_up']) {
     it(`${id}: at the top the chin is at or above the bar; the skull keeps ≥ 2 cm from the rig's top beam in every frame`, () => {
       const skull = bone('head');
-      // Çene ucu (menton): başa bağlı iskelet köşelerinin orta hattaki en alçağı.
+      // Chin tip (menton): the lowest midline point of the skeleton vertices bound to the head.
       const chin = skull.filter((p) => Math.abs(p.x) < 0.02).reduce((a, p) => (p.y < a.y ? p : a));
       const m = motionOf(id);
       const fs = frames(m);
@@ -48,7 +48,7 @@ describe('pull-up / chin-up: at the top the chin clears the bar, the head clears
         best = Math.max(best, world(F, 'head', chin).y - bar.y);
       }
       expect(best, 'chin above the bar axis at the top (m)').toBeGreaterThanOrEqual(0);
-      // İskeletin barın üstünde, başın çevresinden geçen üçgenleri (üst kiriş, dikme uçları); kafatası köşelerine en yakın uzaklık.
+      // Triangles of the frame above the bar that surround the head (top beam, upright ends); nearest distance to the skull vertices.
       const rig = createProp(m.props.find((p) => p.type === 'rig'));
       rig.updateMatrixWorld(true);
       const bar0 = gripPoint(fs[0], 'L', new THREE.Vector3()).add(gripPoint(fs[0], 'R', new THREE.Vector3())).multiplyScalar(0.5);
@@ -84,7 +84,7 @@ describe('shrugs: the shoulder girdle visibly rises', () => {
       const F0 = fk(samplePose(m.keys, 0)), F1 = fk(samplePose(m.keys, 0.5));
       for (const s of ['L', 'R']) {
         const pts = bone(`clavicle_${s}`);
-        // Akromiyon: kürek kemiğinin dış ucunun tepesi (omuz ekleminin üstü).
+        // Acromion: the top of the outer end of the shoulder blade (above the shoulder joint).
         const acr = pts.filter((p) => Math.abs(p.x) > 0.13).reduce((a, p) => (p.y > a.y ? p : a));
         const rise = world(F1, `clavicle_${s}`, acr).y - world(F0, `clavicle_${s}`, acr).y;
         expect(rise, `${s} acromion rise (m)`).toBeGreaterThanOrEqual(0.04);
@@ -95,7 +95,7 @@ describe('shrugs: the shoulder girdle visibly rises', () => {
 });
 
 describe('seated cable rows: the feet push against a foot plate', () => {
-  // Tabanın topuk ve parmak kökü noktaları ayak ekleminin çerçevesinde (modelin ayak kemiklerinden: taban ekleminin 5,7 cm altında).
+  // Heel and toe-base points of the sole in the ankle joint's frame (from the model's foot bones: 5.7 cm below the ankle joint).
   const SOLE = [new THREE.Vector3(0, -0.057, -0.035), new THREE.Vector3(0, -0.057, 0.12)];
   for (const id of ['seated_cable_row', 'wide_grip_seated_cable_row', 'single_arm_cable_row']) {
     it(`${id}: a fixed foot plate; heel and ball of both soles stay within 1.5 cm of its surface and inside it, every frame`, () => {
@@ -113,7 +113,7 @@ describe('seated cable rows: the feet push against a foot plate', () => {
           expect(Math.abs(p.dot(up)), `f${f} ${s} sole point ${i} along the plate`).toBeLessThan(plate.size[1] / 2);
         }
       }
-      // Plaka yerde duran bir ayakla tutulur: en alt noktası yere iner.
+      // The plate is held by a foot resting on the floor: its lowest point reaches the floor.
       const obj = createProp(plate);
       obj.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(obj);

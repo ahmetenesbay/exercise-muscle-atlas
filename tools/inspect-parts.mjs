@@ -1,4 +1,4 @@
-// Parça listesindeki kas adaylarını ve OBJ dosyalarının varlığını raporlar.
+// Reports the muscle candidates in the parts list and whether their OBJ files exist.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,5 +28,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   writeFileSync(join(root, 'data', 'inspect', 'muscle-candidates.tsv'), 'repId\tname\tobjExists\n' + rows.join('\n') + '\n');
   const allNames = parts.map((p) => `${p.repId}\t${p.name}\t${objs.has(p.repId)}`);
   writeFileSync(join(root, 'data', 'inspect', 'all-parts.tsv'), allNames.join('\n') + '\n');
-  console.log(`parca: ${parts.length}, obj dosyasi: ${objs.size}, kas adayi: ${candidates.length}, dosyasi olmayan aday: ${candidates.filter((p) => !objs.has(p.repId)).length}`);
+  console.log(`parts: ${parts.length}, obj files: ${objs.size}, muscle candidates: ${candidates.length}, candidates without a file: ${candidates.filter((p) => !objs.has(p.repId)).length}`);
 }

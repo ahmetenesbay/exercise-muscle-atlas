@@ -1,6 +1,6 @@
-// Ölçümsüz kas ölçülmüş ana kastan parlak görünmesin (kullanıcı, 2026-12-19: "ondan parlak gözükmesin onla eşit veya daha az gözüksün.
-// verdiğin 3 örnekte onlardan %15 daha az parlak görülsün"). Ölçülmüş ana kas: targets listesinde EMG'si olan ilk kas.
-// Sınır her evrede: ölçümsüz kasın parlaklığı ≤ ana kasın o anki parlaklığı × k (hareket başına veri, varsayılan 1).
+// A muscle without measurement must not look brighter than the measured prime mover (user report 2026-12-19: it should look equal to it or less bright,
+// and in the 3 examples given 15% less bright than them). Measured prime mover: the first muscle with EMG in the targets list.
+// Limit at every phase: brightness of the unmeasured muscle ≤ the prime mover's brightness at that moment × k (per-movement data, default 1).
 import { describe, it, expect, beforeAll } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -29,18 +29,18 @@ beforeAll(async () => {
 
 const playable = (id) => Boolean(PATTERNS[catalog[id].pattern]);
 const timingOf = (id) => unmeasuredRows(catalog[id], (k) => k).map((r) => r.key);
-/** Uygulamadaki gibi (main.js): ölçümsüz ana kaslar, hareketin ölçümsüz kas düzeyiyle. */
+/** As in the app (main.js): prime movers without measurement, with the movement's level for unmeasured muscles. */
 const profileOf = (id) => {
   const m = PATTERNS[catalog[id].pattern](catalog[id].params, id);
   return strainProfile(activationOf(catalog[id]), anchors, m.keys, m.effort, m.work, { timing: timingOf(id), level: timingLevel(catalog[id], id) });
 };
 const base = new THREE.Color('#c0392b');
 const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
-/** Kasın ekranda görünen parıltısı (muscleLook'un emissive'i; yükle doğrusal). */
+/** The glow of the muscle as seen on screen (muscleLook's emissive; linear in load). */
 const glow = (prof, i) => lum(muscleLook({ playing: true, participating: prof.kind !== 'rest', selected: false, hovered: false, base,
   load: prof.load[i], timing: Boolean(prof.timing), level: levelOf(prof) }).emissive);
 
-/** Her evrede ölçümsüz kasların en parlağının, ana kasın (iki yanının parlağı) o anki parlaklığına oranı; en kötü evre. */
+/** At every phase, ratio of the brightest unmeasured muscle to the prime mover's (brighter of its two sides) brightness at that moment; the worst phase. */
 function worstRatio(id) {
   const main = measuredMain(catalog[id]);
   const p = profileOf(id);
@@ -65,11 +65,11 @@ const EXAMPLES = ['seated_cable_row', 'machine_chest_press', 'glute_bridge'];
 describe('an unmeasured muscle never looks brighter than the measured main muscle', () => {
   it('measured main muscle = the first target with an EMG value (targets[0] if measured)', () => {
     expect(measuredMain(catalog.seated_cable_row)).toBe('latissimus_dorsi');
-    expect(measuredMain(catalog.close_grip_push_up)).toBe('pectoralis_major_sternal'); // targets[0] triceps ölçümsüz
+    expect(measuredMain(catalog.close_grip_push_up)).toBe('pectoralis_major_sternal'); // targets[0] triceps has no measurement
     expect(measuredMain(catalog.chin_up)).toBe(null);
   });
 
-  it('the ratio k is data per exercise: 0.85 in the three reference examples, 1 by default', () => {
+  it('the ratio k is data per exercise: 0.85 in the three examples from the user report, 1 by default', () => {
     for (const id of EXAMPLES) expect(timingRatio(id)).toBe(0.85);
     expect(timingRatio('barbell_back_squat')).toBe(1);
     for (const [id, k] of Object.entries(TIMING_RATIO)) {
@@ -88,7 +88,7 @@ describe('an unmeasured muscle never looks brighter than the measured main muscl
     expect(bad).toEqual([]);
   });
 
-  it('the three reference examples: the unmeasured muscle shows at 80–85% of the main muscle, never dark', () => {
+  it('three examples from the user report: the unmeasured muscle shows at 80–85% of the main muscle, never dark', () => {
     for (const id of EXAMPLES) {
       const w = worstRatio(id);
       expect(w.timed, id).toBeGreaterThan(0);

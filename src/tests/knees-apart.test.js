@@ -4,9 +4,9 @@ import { PATTERNS } from '../motion/patterns.js';
 import { fk } from '../motion/fk.js';
 import cat from '../data/exercises.json';
 
-// Dizler gövdenin kendi sağ-sol ekseninde (göğüs x) çaprazlanmaz: sol diz sağ dizin solunda kalır.
-// Bacak bacak üstüne çaprazlanan hareketlerde (yan mekik: üstteki ayak alt bacağın önünde yere basar) dizler yan eksende üst
-// üste gelir: orada dizlerin birbirinin içine girmediği (merkezleri aynı 12 cm'den uzak) denetlenir.
+// The knees do not cross in the torso's own left-right axis (chest x): the left knee stays left of the right knee.
+// In movements with legs crossed over (side crunch: the top foot is planted in front of the bottom leg) the knees stack
+// along the side axis: there the check is that the knees do not enter each other (centres more than 12 cm apart).
 const CROSSED = new Set(['side_lying_lateral_crunch']);
 it('no exercise crosses the knees past each other', () => {
   const bad = [];

@@ -4,7 +4,7 @@ import { rankExercises } from '../../src/catalog.js';
 import { siteMuscles } from '../../src/split-abs.js';
 
 const raw = JSON.parse(readFileSync('public/model/manifest.json', 'utf8'));
-// Düz karın kası sahnede üst ve alt diye ikiye ayrılır (src/split-abs.js).
+// Rectus abdominis is split into upper and lower in the scene (src/split-abs.js).
 const manifest = { ...raw, muscles: siteMuscles(raw.muscles) };
 const content = existsSync('src/data/muscles.json') ? JSON.parse(readFileSync('src/data/muscles.json', 'utf8')) : {};
 const catalog = JSON.parse(readFileSync('src/data/exercises.json', 'utf8'));
@@ -24,7 +24,7 @@ describe('muscles.json', () => {
   it('every muscle has an English (anatomical) display name', () => {
     for (const [key, e] of Object.entries(content)) {
       expect(typeof e.en, key).toBe('string');
-      expect(e.en, key).toMatch(/^[A-Z][A-Za-z ()'-]+$/); // Türkçe harf yok, büyük harfle başlar
+      expect(e.en, key).toMatch(/^[A-Z][A-Za-z ()'-]+$/); // no Turkish letters, starts with a capital
     }
     const names = Object.values(content).map((e) => e.en);
     expect(new Set(names).size).toBe(names.length);
@@ -40,7 +40,7 @@ describe('muscles.json', () => {
       expect(REGIONS, where + 'region').toContain(e.region);
       expect(e.primary, where + 'primary').toBeUndefined();
       expect(e.secondary, where + 'secondary').toBeUndefined();
-      // Sıralı hareketi olmayan kasın paneli boş kalmasın: açıklama notu olmalı.
+      // The panel of a muscle without ranked movements must not be empty: there must be a description note.
       if (rankExercises(key, catalog).length === 0) expect(e.note?.length ?? 0, where + 'note').toBeGreaterThan(0);
     }
   });

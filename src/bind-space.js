@@ -1,9 +1,9 @@
-// Model sıkıştırılmış (KHR_mesh_quantization): her kasın köşeleri kendi kutusunda -1..1 arasında; gerçek
-// boyut ve konum kemiklerin ters bağlama matrislerinde saklı. Bağlama duruşundayken bunu geri çözer.
+// The model is compressed (KHR_mesh_quantization): each muscle's vertices lie in -1..1 within their own box; the real
+// size and position are stored in the inverse bind matrices of the bones. This undoes it in the bind pose.
 import * as THREE from 'three';
 
 /**
- * Köşe (sıkıştırılmış) → dünya (metre), bağlama duruşunda. Model henüz poz almadan çağrılmalı.
+ * Vertex (compressed) → world (metres), in the bind pose. Call before the model has been posed.
  * @param {THREE.SkinnedMesh} mesh
  * @returns {THREE.Matrix4}
  */

@@ -1,4 +1,4 @@
-// Ek aletler: atlama ipi, nordic istasyonu, yer minderi.
+// Extra equipment: jump rope, nordic station, floor mat.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -33,13 +33,13 @@ describe('jump rope', () => {
       obj.traverse((o) => {
         for (const v of [o.position.x, o.position.y, o.position.z, o.scale.y]) expect(Number.isFinite(v)).toBe(true);
       });
-      // İp yerin altına inmez; iki uç sapların ucunda.
+      // The rope does not go below the floor; its two ends are at the handles.
       for (let k = 0; k < 28; k++) for (const p of ends(obj.getObjectByName(`seg_${k}`))) expect(p.y).toBeGreaterThan(-0.005);
     }
   });
 
-  // Dirsekler gövde yanında bükük, eller kalça hizasında; eskiden kollar neredeyse düz ve yana açıktı (dirsek 32°, el omzun 18 cm
-  // dışında: denetim jump_rope #1).
+  // Elbows bent beside the torso, hands at hip level; the arms used to be almost straight and out to the side (elbow 32°, hand 18 cm
+  // outside the shoulder: visual review jump_rope #1).
   it('elbows bent at the sides of the trunk, hands about hip height', async () => {
     const { measure } = await import('../motion/anatomy.js');
     for (let i = 0; i < 16; i++) {
@@ -47,18 +47,18 @@ describe('jump rope', () => {
       for (const s of ['L', 'R']) {
         expect(M[`elbow_flex_${s}`], `phase ${i} ${s} elbow (°)`).toBeGreaterThan(45);
         expect(M[`elbow_flex_${s}`], `phase ${i} ${s} elbow (°)`).toBeLessThan(95);
-        // Dirsek gövdenin yanında, biraz yana açık (yeniden denetim: "biraz öne/yana gelsin"; omuz eklemi orta hattan 16,5 cm).
+        // Elbow beside the torso, slightly out to the side (re-review: bring it a bit forward/out; shoulder joint 16.5 cm from the midline).
         expect(Math.abs(F.pos[`forearm_${s}`].x - F.pos.pelvis.x), `phase ${i} ${s} elbow near the trunk (m)`).toBeLessThan(0.3);
-        // Bilek eklemi kalça–bel hizasında: nötr tutuşta tutuş (avuç) bileğin ~4 cm altında; tutuşun kendi yüksekliği aşağıdaki testte.
+        // Wrist joint at hip–waist level: in the neutral grip the grip (palm) is ~4 cm below the wrist; the grip's own height is in the test below.
         expect(F.pos[`hand_${s}`].y - F.pos.pelvis.y, `phase ${i} ${s} hand about hip height (m)`).toBeLessThan(0.2);
         expect(F.pos[`hand_${s}`].y - F.pos.pelvis.y).toBeGreaterThan(-0.1);
       }
     }
   });
 
-  // Yeniden denetim (jump_rope.md, 2026-12-19) ve 8a04755 notunun açık kalanı: dirsek pelvisin 12–15 cm gerisindeydi (üst kol ~20°
-  // geride). Gerçekte dirsek gövdenin yanında, omzun altına yakın: dirsek eklemi pelvis ekleminin en çok 7,5 cm gerisinde, en çok 3 cm
-  // önünde (bağlama duruşunda, kol yanda sarkarken 3 cm geride).
+  // Re-review (jump_rope.md, 2026-12-19) and the item left open in the 8a04755 note: the elbow was 12–15 cm behind the pelvis (upper arm ~20°
+  // back). In reality the elbow is beside the torso, close to under the shoulder: the elbow joint is at most 7.5 cm behind the pelvis joint, at most 3 cm
+  // in front of it (in the bind pose, arm hanging at the side, 3 cm behind).
   it('elbows beside the trunk, not behind it', () => {
     for (let i = 0; i < 16; i++) {
       const F = fk(samplePose(m.keys, i / 16));
@@ -71,8 +71,8 @@ describe('jump rope', () => {
     }
   });
 
-  // Denetim #2: eller sabitti, ip yalnız sapın ekseninde dönüyordu. İpi bilekler çevirir: tutuş, göğüs çerçevesinde yan düzlemde
-  // ~5 cm'lik bir daire çizer ve dairedeki yeri ipin halka açısıyla aynı evrede (0 yukarı, 90° önde, 180° aşağıda, 270° arkada).
+  // Visual review #2: the hands were static, the rope only turned about the handle axis. The wrists turn the rope: the grip draws a ~5 cm circle in the
+  // side plane of the chest frame and its place on the circle is in phase with the rope loop angle (0 up, 90° front, 180° down, 270° back).
   it('wrists turn the rope: each grip circles ~5 cm in step with the rope', () => {
     const N = 16;
     for (const s of ['L', 'R']) {
@@ -94,9 +94,9 @@ describe('jump rope', () => {
     }
   });
 
-  // Denetim #3: sıçrama 8 cm idi; sonra ayak uçları hiç yerden kalkmıyordu (yalnız topuklar 3 → 10 cm kalkıyordu, ip ayak uçlarının
-  // altından geçemezdi). Gerçekte ip aşacak kadar alçak sıçranır: havadayken tabanın en alçak noktası yerden 1,5–4 cm, leğen 3–5 cm
-  // iner kalkar.
+  // Visual review #3: the jump was 8 cm; then the toes never left the floor (only the heels rose 3 → 10 cm, the rope could not pass under the
+  // toes). In reality one jumps just high enough for the rope: in the air the lowest point of the sole is 1.5–4 cm above the floor, the pelvis
+  // moves 3–5 cm up and down.
   it('hops just high enough for the rope: soles 1.5–4 cm off the floor in the air, pelvis travels 3–5 cm', () => {
     const pel = [];
     for (let i = 0; i < 16; i++) pel.push(fk(samplePose(m.keys, i / 16)).pos.pelvis.y);
@@ -106,15 +106,15 @@ describe('jump rope', () => {
     const sole = Math.min(hullLow(air, 'foot_L', FOOT_HULL), hullLow(air, 'foot_R', FOOT_HULL));
     expect(sole, 'in the air: lowest sole point above the floor (m)').toBeGreaterThan(0.015);
     expect(sole, 'in the air: lowest sole point above the floor (m)').toBeLessThan(0.04);
-    // İp tabanların altından geçer (ip yarıçapı 4,5 mm).
+    // The rope passes under the soles (rope radius 4.5 mm).
     const obj = createProp(spec);
     placeProp(obj, J(air));
     const low = Math.min(...Array.from({ length: 28 }, (_, k) => obj.getObjectByName(`seg_${k}`).position.y));
     expect(low + 0.0045, 'rope top below the soles (m)').toBeLessThan(sole);
   });
 
-  // Denetim #4: ayaklar 30–36 cm açık, topuk yerde. Gerçekte ayaklar bitişiğe yakın (ayak bilekleri en çok kalça eklemleri aralığının
-  // 1,15 katı), ayak topuna inilir: iniş anında ayak ucu yerde, topuk 0,8–4 cm yukarıda; hiçbir evrede topuk yere basmaz.
+  // Visual review #4: feet 30–36 cm apart, heels on the floor. In reality the feet are nearly together (ankles at most 1.15 times the hip joint
+  // spacing), landing on the ball of the foot: at landing the toe is on the floor, the heel 0.8–4 cm above; the heel touches the floor at no phase.
   it('feet close together, landing on the balls of the feet', () => {
     for (let i = 0; i < 16; i++) {
       const F = fk(samplePose(m.keys, i / 16));
@@ -135,12 +135,12 @@ describe('jump rope', () => {
     }
   });
 
-  // Yeniden denetim (jump_rope.md 2026-12-19, d1994cf): önden kollar V gibi yana açık, eller omuz genişliğinin ~2 katı aralıkta. Eski
-  // test yalnız bükülmeyi (measure elbow_flex: ön kol kemiğinin üst kola göre dönmesi, düz kol = 0) sınıyordu; bükülme 52° iken eklem
-  // çizgisindeki iç açı (omuz–dirsek–bilek, düz kol = 180°) 114°'ydi ama ön kol öne değil dışa uzandığı için önden düz görünüyordu.
-  // Burada eklem çizgisi iç açısı, iki tutuş noktası arası ve tutuşun kalça eklemine göre yüksekliği ölçülür.
-  // İç açı en çok 120° (8a04755 notu: dirsek gövdenin yanına gelince bu ölçüt 120°'ye gevşetilecekti): bilek dairesi ön kolu ±12°
-  // oynatır; bükülme (measure) yukarıdaki testte her evrede ≥ 45°.
+  // Re-review (jump_rope.md 2026-12-19, d1994cf): from the front the arms were splayed like a V, hands ~2 shoulder widths apart. The old
+  // test only checked flexion (measure elbow_flex: rotation of the forearm bone relative to the upper arm, straight arm = 0); with 52° flexion the inner angle on the joint
+  // line (shoulder–elbow–wrist, straight arm = 180°) was 114°, but since the forearm pointed outwards rather than forwards it looked straight from the front.
+  // Here the joint line inner angle, the distance between the two grip points and the grip height relative to the hip joint are measured.
+  // Inner angle at most 120° (8a04755 note: this criterion was to be relaxed to 120° once the elbow came to the torso's side): the wrist circle moves the forearm
+  // by ±12°; flexion (measure) is ≥ 45° at every phase in the test above.
   it('elbow inner angle 80–120°, hands at most 1.3 × shoulder width apart, at hip to waist height', () => {
     for (let i = 0; i < 24; i++) {
       const F = fk(samplePose(m.keys, i / 24));
@@ -155,16 +155,16 @@ describe('jump rope', () => {
       const shoulders = F.pos.upperarm_L.distanceTo(F.pos.upperarm_R);
       expect(gL.distanceTo(gR) / shoulders, `phase ${i}/24 hands apart / shoulder width`).toBeLessThan(1.3);
       for (const [s, g] of [['L', gL], ['R', gR]]) {
-        // Kalça–bel hizası: kalça ekleminin 5 cm altı ile 17 cm üstü (eskiden ±10 cm; dirsek gövdenin yanına gelince, iç açı ≤ 120° iken
-        // tutuş kalça ekleminin 8–16 cm üstünde).
+        // Hip–waist level: 5 cm below to 17 cm above the hip joint (used to be ±10 cm; with the elbow beside the torso and inner angle ≤ 120°
+        // the grip is 8–16 cm above the hip joint).
         expect(g.y - F.pos[`thigh_${s}`].y, `phase ${i}/24 ${s} hand vs hip height (m)`).toBeLessThan(0.17);
         expect(g.y - F.pos[`thigh_${s}`].y, `phase ${i}/24 ${s} hand vs hip height (m)`).toBeGreaterThan(-0.05);
       }
     }
   });
 
-  // İp sabit hızla döner: anahtarlarda durup kalkmaz. Eskiden 4 anahtarın her aralığı ayrı yumuşatılıyordu (ip her çeyrek turda
-  // duruyordu) ve bilek dairesi dört noktanın kirişlerinden geçiyordu (köşegenlerde yarıçap ~%70).
+  // The rope turns at constant speed: no stopping at the keys. Each of the 4 key intervals used to be eased separately (the rope stopped
+  // every quarter turn) and the wrist circle went through the chords of four points (radius ~70% on the diagonals).
   it('the rope turns at a steady speed (no stop at the keys)', () => {
     const N = 64, steps = [];
     let prev = ropeAngle(J(fk(samplePose(m.keys, 0))));
@@ -183,7 +183,7 @@ describe('jump rope', () => {
       const a = ropeAngle(J(fk(k)));
       expect(Math.abs(wrap(a - (2 * Math.PI * i) / n)), `key ${i} loop angle ${(a * 180 / Math.PI).toFixed(0)}°`).toBeLessThan(0.35);
     });
-    // Havadayken (yarım turda) ip ayakların altından geçer.
+    // In the air (half turn) the rope passes under the feet.
     const F = fk(samplePose(m.keys, 0.5));
     const obj = createProp(spec);
     placeProp(obj, J(F));
@@ -192,9 +192,9 @@ describe('jump rope', () => {
   });
 });
 
-// İki elle tutulan tek dambıl (pullover, baş üstü triceps, sumo squat): avuçlar üst plakayı kavrar, sap ön kolların doğrultusunda
-// durur ve kolla döner. Eskiden dünyada hep dikti: pullover'da kollar baş arkasında yatayken dambıl dik kalıyordu
-// (duzeltme/2026-12-19-carpisma-duzeltme-4.md açık kalanlar).
+// A single dumbbell held with both hands (pullover, overhead triceps, sumo squat): the palms grip the upper plate, the handle lies along the forearms
+// and turns with the arms. It used to be always vertical in the world: in the pullover the dumbbell stayed upright while the arms were horizontal behind the head
+// (items left open after the 2026-12-19 collision fixes).
 describe('two-hand dumbbell turns with the forearms', () => {
   const ids = Object.keys(catalog).filter((id) => PATTERNS[catalog[id].pattern]
     && motionOf(id).props?.some((p) => p.type === 'dumbbell' && p.attach === 'hands'));
@@ -254,7 +254,7 @@ describe('floor mat', () => {
     const p0 = obj.position.clone();
     expect(p0.y).toBe(0);
     expect(Math.hypot(p0.x - F0.pos.pelvis.x, p0.z - F0.pos.pelvis.z)).toBeLessThan(0.01);
-    // Uzun kenar vücut boyunca.
+    // The long side along the body.
     const long = V().set(0, 0, 1).applyQuaternion(obj.quaternion);
     const body = F0.pos.neck.clone().sub(F0.pos.pelvis).setY(0).normalize();
     expect(Math.abs(long.dot(body))).toBeGreaterThan(0.95);
@@ -267,14 +267,14 @@ describe('floor mat', () => {
 });
 
 describe('floor mat of a catalogue exercise', () => {
-  // Minder, oynatıcı önceki hareketten geçiş yaparken (ilk yerleştirme başka bir pozda) bile hareketin kendi vücudunun altında.
+  // The mat is under the movement's own body even while the player transitions from the previous movement (first placement in another pose).
   for (const id of ['side_lying_external_rotation', 'crunch', 'bird_dog']) {
     it(`${id}: the mat is under the body whatever the first placement pose is`, () => {
       const m = motionOf(id);
       const spec = m.props.find((p) => p.type === 'mat');
       expect(spec, id).toBeTruthy();
       const obj = createProp(spec);
-      placeProp(obj, J(fk({ root: { pos: [0, 0, 0] }, joints: {} }))); // ayakta duran (geçiş) poz
+      placeProp(obj, J(fk({ root: { pos: [0, 0, 0] }, joints: {} }))); // standing (transition) pose
       const long = V().set(0, 0, 1).applyQuaternion(obj.quaternion);
       const side = V().set(1, 0, 0).applyQuaternion(obj.quaternion);
       for (let i = 0; i < 8; i++) {

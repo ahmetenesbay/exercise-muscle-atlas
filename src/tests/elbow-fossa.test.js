@@ -1,7 +1,7 @@
-// Dirsek çukuru (2026-12-19, kullanıcı: side_lying_external_rotation, dirsek ~90°: "dirseğin iç kısmında aşırı boşluk var").
-// Dirsek bükülünce bükülmenin iç (ön) yüzünde kaslar arasında yarık açılıyor, humerusun ön yüzü (epikondiller, trochlea) görünüyordu.
-// Ölçü: bükülmenin içinden dirsek eksenine yönelen ışın yelpazesi (eksen boyunca dış yandan iç yana birkaç kesit). Her ışında ilk görünen
-// yüzey ve onun dirsek eksenine uzaklığı. Sahnedeki ağırlıklar (fixMuscleWeights) ve sahnedeki doğrusal deri (body-model.js skin).
+// Elbow fossa (2026-12-19, user report: side_lying_external_rotation, elbow ~90°: far too much gap on the inner side of the elbow).
+// When the elbow bent, a slit opened between the muscles on the inner (front) side of the bend and the front of the humerus (epicondyles, trochlea) showed.
+// Measure: a fan of rays from inside the bend towards the elbow axis (several sections along the axis from lateral to medial). For each ray, the first visible
+// surface and its distance to the elbow axis. The scene's weights (fixMuscleWeights) and the scene's linear skin (body-model.js skin).
 import { describe, it, expect, beforeAll } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -16,25 +16,25 @@ import { loadBody, skinMatrices, skin } from './helpers/body-model.js';
 import { hits, inside } from './helpers/rays.js';
 
 const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
-/** Kol kasları (gövdeye yapışanlar hariç): dirsek çevresini bunlar örter. */
+/** Arm muscles (those attaching to the torso excluded): these cover the area around the elbow. */
 const armKey = (k) => { const j = MUSCLE_JOINTS[k]; return !!j && (j.includes('forearm_S') || j.includes('upperarm_S')) && !j.includes('chest'); };
 const stand = (fl) => ({ root: { pos: [0, 0, 0], rot: [0, 0, 0] }, joints: fl ? { forearm_L: [-fl, 0, 0], forearm_R: [-fl, 0, 0] } : {}, plant: 'feet' });
 /**
- * Kesitler: dirsek merkezinden dış yana (−) ve iç yana (+) uzaklık (m). Çukur iki epikondil arasındadır; +2 cm'deki iç epikondil
- * dinlenme duruşunda da yandan çıplak görünür (gerçekte de deri altında elle tutulur), sayılmaz.
+ * Sections: distance from the elbow centre laterally (−) and medially (+) (m). The fossa is between the two epicondyles; the medial epicondyle at +2 cm
+ * shows bare from the side even at rest (in reality it can be felt under the skin) and is not counted.
  */
 const OFFSETS = [-0.02, -0.01, 0, 0.01];
 
 /**
- * Bükülmenin içinden bakış: her kesitte (OFFSETS) dirsek eksenine yönelen 17 ışın (iç açının %80'i, dinlenmede önden ±45°).
- * Sonuç kesit başına: kemiğe ilk çarpan ışın sayısı ve ilk görünen yüzeyin eksene en küçük uzaklığı.
+ * View from inside the bend: in every section (OFFSETS) 17 rays towards the elbow axis (80% of the inner angle, ±45° from the front at rest).
+ * Result per section: number of rays hitting bone first and the smallest distance of the first visible surface to the axis.
  */
 function innerView(F, s, muscles, bone) {
   const E = F.pos[`forearm_${s}`], u = F.pos[`upperarm_${s}`].clone().sub(E).normalize(), f = F.pos[`hand_${s}`].clone().sub(E).normalize();
   const flex = 180 - (u.angleTo(f) * 180) / Math.PI;
   const q = F.quat[`upperarm_${s}`];
   const n = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
-  const med = n.clone().multiplyScalar(s === 'R' ? 1 : -1); // iç yan (gövdeye doğru)
+  const med = n.clone().multiplyScalar(s === 'R' ? 1 : -1); // medial side (towards the torso)
   const c = flex > 40 ? u.clone().add(f) : new THREE.Vector3(0, 0, 1).applyQuaternion(q);
   c.addScaledVector(n, -c.dot(n)).normalize();
   const half = Math.min(45, (0.8 * (180 - flex)) / 2);
@@ -77,7 +77,7 @@ beforeAll(async () => {
 
 const cm = (x) => Math.round(x * 1000) / 10;
 
-/** Kol kaslarının (biceps, brachialis) dirsek çevresindeki (6 cm) köşelerinin ön kol kaslarının içine en derin girişi (m). */
+/** Deepest penetration (m) of the arm muscles' (biceps, brachialis) vertices around the elbow (6 cm) into the forearm muscles. */
 const UPPER = ['biceps_brachii_long', 'biceps_brachii_short', 'brachialis'];
 const FORE = ['brachioradialis', 'pronator_teres', 'extensor_carpi_radialis_longus', 'flexor_carpi_radialis', 'palmaris_longus', 'flexor_digitorum_superficialis', 'flexor_carpi_ulnaris'];
 function penetration(pose, s) {
@@ -103,10 +103,10 @@ describe('elbow fossa: no gap opens on the inside of the bent elbow', () => {
     ['side_lying_external_rotation', samplePose(motionOf('side_lying_external_rotation').keys, 0)],
   ];
   it('looking into the bend, no ray reaches the bone between the muscles (the humerus used to show through the fossa)', () => {
-    // 90°'de ölçülür: 130°'nin üstünde iç epikondil kıvrımın içinde kalır ve yalnız bu açıdan görünür (dinlenmede yandan da çıplak).
+    // Measured at 90°: above 130° the medial epicondyle stays inside the fold and shows only from this angle (bare from the side at rest too).
     for (const [label, pose] of cases.filter(([l]) => l !== 'elbow 130°')) for (const s of ['L', 'R']) {
       const flexed = view(pose, s);
-      if (flexed[0].flex < 60) continue; // tek kollu harekette dinlenen kol
+      if (flexed[0].flex < 60) continue; // resting arm in a one-arm movement
       for (const r of flexed) expect(r.bones, `${label} ${s} ${cm(r.off)} cm: rays that hit the bone first`).toBe(0);
     }
   });
@@ -121,7 +121,7 @@ describe('elbow fossa: no gap opens on the inside of the bent elbow', () => {
     }
   });
   it('closing the gap does not push the upper-arm muscles more than 1 cm into the forearm muscles', () => {
-    // Ölçüm (sağ kol): önce 90° 0,2, 130° 0,5, dumbbell curl tepesi (146°) 0,7 cm; sonra 0,4 / 0,8 / 0,8 cm.
+    // Measurement (right arm): before 90° 0.2, 130° 0.5, top of dumbbell curl (146°) 0.7 cm; after 0.4 / 0.8 / 0.8 cm.
     for (const [label, pose] of [...cases, ['dumbbell_curl top', samplePose(motionOf('dumbbell_curl').keys, 0.5)]]) for (const s of ['L', 'R']) {
       const { worst, who } = penetration(pose, s);
       expect(cm(worst), `${label} ${s}: ${who} (cm)`).toBeLessThanOrEqual(1);
@@ -131,8 +131,8 @@ describe('elbow fossa: no gap opens on the inside of the bent elbow', () => {
     for (const fl of [90, 130]) {
       const L = view(stand(fl), 'L'), R = view(stand(fl), 'R');
       L.forEach((l, i) => {
-        // Kemik ışını sayısı yalnız 90°'de (kemik ölçütünün açısı): 130°'de iç epikondil kıvrımın içinde, tek ışınla sol/sağ
-        // mesh farkı (1–2) değişiyor; düzeltmeden önce de böyleydi.
+        // Bone ray count only at 90° (the angle of the bone criterion): at 130° the medial epicondyle is inside the fold and the left/right
+        // mesh difference with a single ray (1–2) varies; it was so before the fix too.
         if (fl === 90) expect(l.bones, `${fl}° ${cm(l.off)} cm bone rays`).toBe(R[i].bones);
         expect(Math.abs(l.rmin - R[i].rmin), `${fl}° ${cm(l.off)} cm cover L–R (m)`).toBeLessThan(0.005);
       });
@@ -146,7 +146,7 @@ describe('elbowWeights (rule)', () => {
   const one = (dx, dy, dz, g) => ({ p: [E[0] + dx, E[1] + dy, E[2] + dz], idx: Uint16Array.from([0, 1, 0, 0]), w: Float32Array.from([1 - g, g, 0, 0]) });
   const run = (v) => { elbowWeights(v.p, v.idx, v.w, jointOf, 'R', BIND_POS); return { g: v.w[1], sum: v.w[0] + v.w[1] }; };
   it('on the front of the elbow, tissue mostly on one bone goes fully to that bone; the middle of the old band stays a blend', () => {
-    // Önde 3 cm, iç yana kaymadan: eski geçişin ortası (0,5 ± k) yeni geçiş.
+    // 3 cm in front, no medial shift: the middle of the old transition (0.5 ± k) gives the new transition.
     expect(run(one(0, 0.02, 0.03, 0.5 - ELBOW.k)).g).toBeCloseTo(0, 6);
     expect(run(one(0, -0.02, 0.03, 0.5 + ELBOW.k)).g).toBeCloseTo(1, 6);
     expect(run(one(0, 0, 0.03, 0.5)).g).toBeCloseTo(0.5, 6);

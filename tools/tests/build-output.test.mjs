@@ -51,13 +51,13 @@ describe('build output', () => {
   });
 
   it('names the trapezius parts by where they sit: upper at the neck, lower down the back', async () => {
-    // Z-Anatomy'de "Descending part" / "Ascending part" adları geometriyle ters: boyundaki parça "Ascending" adını taşıyor.
+    // In Z-Anatomy the "Descending part" / "Ascending part" names are reversed with respect to the geometry: the part in the neck carries the name "Ascending".
     await MeshoptDecoder.ready;
     const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
     const doc = await io.read('public/model/body.glb');
     const span = (name) => {
       const node = doc.getRoot().listNodes().find((n) => n.getName() === name);
-      // Sıkıştırılmış konumların çözümü (bind-space.js dequantMatrix): ilk eklemin dünya matrisi × ters bağlama matrisi.
+      // Decoding of the compressed positions (bind-space.js dequantMatrix): world matrix of the first joint × inverse bind matrix.
       const skin = node.getSkin(), ibm = skin.getInverseBindMatrices().getElement(0, []), J = skin.listJoints()[0].getWorldMatrix();
       const m = new Array(16);
       for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) m[c * 4 + r] = [0, 1, 2, 3].reduce((a, k) => a + J[k * 4 + r] * ibm[c * 4 + k], 0);
@@ -79,8 +79,8 @@ describe('build output', () => {
   });
 
   it('puts every muscle part where its name says (side, upper/lower, front/back, medial/lateral)', async () => {
-    // Z-Anatomy adları her zaman güvenilir değil (trapez üst/alt ters çıkmıştı): ad yerine bağlama duruşundaki ağırlık
-    // merkezini ölç. Model +z'ye bakar, vücudun solu +x; "iç" orta hatta yakın (|x| küçük).
+    // Z-Anatomy names are not always reliable (trapezius upper/lower came out reversed): instead of the name, measure the centroid in the bind
+    // pose. The model faces +z, the body's left is +x; "inner" is close to the midline (small |x|).
     await MeshoptDecoder.ready;
     const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
     const doc = await io.read('public/model/body.glb');
@@ -97,7 +97,7 @@ describe('build output', () => {
       }
       center.set(node.getName(), c.map((v) => v / P.getCount()));
     }
-    // Yan: sol parça +x'te, sağ parça onun aynası (1 cm içinde).
+    // Side: the left part is at +x, the right part is its mirror (within 1 cm).
     for (const [name, c] of center) {
       const side = name.slice(-1);
       if (side === 'C') continue;
@@ -131,7 +131,7 @@ describe('build output', () => {
     await MeshoptDecoder.ready;
     const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
     const doc = await io.read('public/model/body.glb');
-    // Sıkıştırma (quantize) her mesh'e kendi skin kopyasını yazar; hepsi aynı 19 eklem düğümünü kullanmalı.
+    // Compression (quantize) writes each mesh its own copy of the skin; all must use the same 19 joint nodes.
     const skins = doc.getRoot().listSkins();
     expect(manifest.joints).toHaveLength(21);
     const jointNodes = skins[0].listJoints();
@@ -142,7 +142,7 @@ describe('build output', () => {
       for (const prim of node.getMesh().listPrimitives()) {
         const J = prim.getAttribute('JOINTS_0'), W = prim.getAttribute('WEIGHTS_0');
         expect(J && W).toBeTruthy();
-        // Köşe ağırlıkları toplamı ≈ 1 (8 bitlik sıkıştırma payı).
+        // Sum of vertex weights ≈ 1 (8-bit compression tolerance).
         const el = [];
         for (const i of [0, Math.floor(W.getCount() / 2), W.getCount() - 1]) {
           W.getElement(i, el);

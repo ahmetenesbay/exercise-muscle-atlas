@@ -1,13 +1,13 @@
-// glTF JSON (veri tamponları base64 olarak gömülü) yükleyici.
-// Artifact sunucusu .glb/.bin sunmadığı için model .json olarak yayınlanır;
-// tamponlar burada çözülür ve GLTFLoader'a ağ isteği yapmadan verilir.
+// Loader for glTF JSON (data buffers embedded as base64).
+// The artifact server does not serve .glb/.bin, so the model is published as .json;
+// the buffers are decoded here and handed to GLTFLoader without any network request.
 
 /** @param {{buffers?: Array<{byteLength: number, uri?: string}>}} json @returns {ArrayBuffer[]} */
 export function decodeEmbeddedBuffers(json) {
   return (json.buffers ?? []).map((b) => {
     if (!b.uri) return new ArrayBuffer(b.byteLength);
     const m = /^data:[^;,]*;base64,(.*)$/.exec(b.uri);
-    if (!m) throw new Error(`Gömülü olmayan tampon desteklenmiyor: ${b.uri.slice(0, 40)}`);
+    if (!m) throw new Error(`Non-embedded buffer not supported: ${b.uri.slice(0, 40)}`);
     const bin = atob(m[1]);
     const out = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
@@ -16,14 +16,14 @@ export function decodeEmbeddedBuffers(json) {
 }
 
 /**
- * Modeli indirir (ilerleme bildirerek) ve GLTFLoader ile çözer.
+ * Downloads the model (reporting progress) and parses it with GLTFLoader.
  * @param {import('three/examples/jsm/loaders/GLTFLoader.js').GLTFLoader} loader
  * @param {string} url
  * @param {(p: number) => void} onProgress 0..1
  */
 export async function loadEmbeddedGltf(loader, url, onProgress) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Model indirilemedi (${res.status})`);
+  if (!res.ok) throw new Error(`Model download failed (${res.status})`);
   const total = Number(res.headers.get('Content-Length')) || 0;
   const reader = res.body.getReader();
   const chunks = [];

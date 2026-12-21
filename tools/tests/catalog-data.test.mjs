@@ -29,7 +29,7 @@ describe('exercises.json', () => {
   });
 
   it('ranks at least 3 exercises for every muscle that had main exercises before', () => {
-    // Sonradan ikiye bölünen kas: her iki kısmın da en az 3 hareketi olmalı.
+    // A muscle split in two later: both parts must have at least 3 movements.
     const SPLIT = { adductor_magnus: ['adductor_magnus_adductor', 'adductor_magnus_hamstring'], ...SPLIT_KEYS };
     const thin = legacy.musclesWithPrimary.flatMap((k) => SPLIT[k] ?? [k]).filter((k) => rankExercises(k, catalog ?? {}).length < 3);
     expect(thin).toEqual([]);

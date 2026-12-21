@@ -4,7 +4,7 @@ import { thighOwnsBelowHip, ownSideLeg, PELVIS_REACH, PELVIS_FADE } from '../hip
 const JOINTS = ['pelvis', 'spine', 'thigh_L', 'thigh_R', 'shin_L'];
 const HIP_Y = 0.86;
 
-/** Tek köşe: konum, 4 kemik indeksi, 4 ağırlık. */
+/** One vertex: position, 4 bone indices, 4 weights. */
 function vertex([x, y, z], pairs) {
   const idx = new Uint16Array(4), w = new Float32Array(4);
   pairs.forEach(([j, wt], c) => { idx[c] = JOINTS.indexOf(j); w[c] = wt; });
@@ -71,7 +71,7 @@ describe('thighOwnsBelowHip', () => {
 
 describe('ownSideLeg', () => {
   it('a right inner-thigh vertex partly tied to the left thigh moves fully to the right thigh', () => {
-    // Gracilis__R köşeleri %30 sol uyluğa bağlıydı: sağ diz kalkınca sol bacak onları aşağı çekip şişlik yapıyordu.
+    // Gracilis__R vertices were 30% bound to the left thigh: when the right knee rose the left leg pulled them down and caused a bulge.
     const v = vertex([-0.02, 0.6, -0.04], [['thigh_R', 0.7], ['thigh_L', 0.3]]);
     const n = ownSideLeg(v.idx, v.w, JOINTS, 'R');
     expect(n).toBe(1);

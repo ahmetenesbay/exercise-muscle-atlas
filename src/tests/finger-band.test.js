@@ -1,7 +1,7 @@
-// Parmak lastiği (band_finger_extension, kullanıcı 2026-12-19: "bantlar çok tuhaf duruyor"): lastik parmak uçlarının ötesinde havada duran
-// sert, yuvarlak bir halkaydı; parmakları sarmıyor, ekseni parmak yönünde değil, evreler arasında boyu değişmiyordu. Gerçekte tek halka
-// parmakların orta–uç boğumlarını sarar, parmaklar açıldıkça gerilir. Ayrıca gövde uyluklara yatmıştı (dikeyden 46°).
-// Ölçüler modelin parmak kaslarının / kemiklerinin pozlanmış köşelerinden (en ağır eklemi fingers_X olanlar).
+// Finger band (band_finger_extension, user report 2026-12-19: the bands look very odd): the band was a stiff round ring floating past the
+// fingertips; it did not wrap the fingers, its axis was not along the fingers and its size did not change between phases. In reality a single loop
+// wraps the middle–distal joints of the fingers and stretches as they open. Also the torso was lying on the thighs (46° from vertical).
+// Measurements come from the posed vertices of the model's finger muscles / bones (those whose heaviest joint is fingers_X).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -15,10 +15,10 @@ const id = 'band_finger_extension';
 const m = PATTERNS[catalog[id].pattern](catalog[id].params, id);
 const J = (F) => ({ pos: (j, out) => out.copy(F.pos[j]), quat: (j, out) => out.copy(F.quat[j]) });
 const PHASES = [0, 0.125, 0.25, 0.375, 0.5];
-/** Lastiğin tüp yarıçapı (m). */
+/** Tube radius of the band (m). */
 const BAND_R = 0.004;
 
-/** Bir evrede: parmak köşeleri (dünya) ve iki elin lastik orta çizgisi (dünya). */
+/** At one phase: finger vertices (world) and the band centreline of both hands (world). */
 async function frame(t) {
   const F = fk(samplePose(m.keys, t));
   const fingers = { L: [], R: [] };
@@ -39,7 +39,7 @@ async function frame(t) {
   return { F, fingers, band };
 }
 const centreOf = (P) => P.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / P.length);
-/** Kapalı eğrinin düzleminin normali. */
+/** Normal of the plane of a closed curve. */
 function normalOf(P) {
   const c = centreOf(P), n = new THREE.Vector3();
   P.forEach((p, i) => n.add(new THREE.Vector3().crossVectors(p.clone().sub(c), P[(i + 1) % P.length].clone().sub(c))));
@@ -47,8 +47,8 @@ function normalOf(P) {
 }
 const perimeter = (P) => P.reduce((a, p, i) => a + p.distanceTo(P[(i + 1) % P.length]), 0);
 /**
- * Parmakların lastik hizasındaki yönü: parmak köşeleri parmak ekleminin çerçevesinde başparmak ekseni boyunca 4 dilime (4 parmak)
- * ayrılır; her dilimde lastik hizasının 1 cm gerisi ve 1 cm ötesindeki kesitlerin ağırlık merkezlerinden parmağın teğeti; ortalaması.
+ * Direction of the fingers at band level: finger vertices are split in the finger joint's frame into 4 slices along the thumb axis (4 fingers);
+ * for each slice the finger tangent from the centroids of the sections 1 cm behind and 1 cm beyond band level; then averaged.
  */
 function fingerDir(F, s, P, at) {
   const q = F.quat[`fingers_${s}`], inv = q.clone().invert(), O = F.pos[`fingers_${s}`];
@@ -74,7 +74,7 @@ describe('band finger extension: one rubber band round the fingers, stretched as
     for (const [i, { F, fingers, band }] of frames.entries()) for (const s of ['L', 'R']) {
       expect(band[s].length, `${s}: band path`).toBeGreaterThan(8);
       const c = centreOf(band[s]), dir = fingerDir(F, s, fingers[s], c);
-      // Kesit: lastik düzleminin ±3 mm'sindeki parmak köşeleri; lastiğin merkezi kesitin ortasında.
+      // Section: finger vertices within ±3 mm of the band plane; the band's centre is in the middle of the section.
       const n = normalOf(band[s]);
       const cut = fingers[s].filter((p) => Math.abs(p.clone().sub(c).dot(n)) < 0.003);
       expect(cut.length, `phase ${PHASES[i]} ${s}: fingers inside the band`).toBeGreaterThan(50);
@@ -96,8 +96,8 @@ describe('band finger extension: one rubber band round the fingers, stretched as
     for (const [i, { fingers, band }] of frames.entries()) for (const s of ['L', 'R']) {
       const c = centreOf(band[s]), n = normalOf(band[s]);
       const cut = fingers[s].filter((p) => Math.abs(p.clone().sub(c).dot(n)) < 0.003);
-      // Parmaklar açıldıkça lastik yanlara gerilir (parmaklar modelde yana açılamıyor): kenar parmakların dışında kalan yan kısımlar
-      // gerilen bölüm; geri kalanı parmaklara değer.
+      // As the fingers open the band stretches sideways (the model's fingers cannot spread): the side parts outside the outer fingers are the
+      // stretched section; the rest touches the fingers.
       const across = new THREE.Vector3().subVectors(cut.reduce((a, p) => (p.clone().sub(c).length() > a.clone().sub(c).length() ? p : a)), c);
       across.addScaledVector(n, -across.dot(n)).normalize();
       const half = Math.max(...cut.map((p) => Math.abs(p.clone().sub(c).dot(across))));

@@ -1,10 +1,10 @@
-// Anatomik tutarlılık denetimi: katalogdaki her hareket için tüm döngü (24 evre) fk'dan geçirilir ve
-//  - eklem hareket genişliği (AAOS / AMA klinik sınırları, anatomy.js ROM tablosu),
-//  - ani sıçrama yok (komşu örneklerde eklem hızı ≤ 720°/s, leğen ≤ 2,5 m/s),
-//  - iki taraflı harekette sağ-sol simetri (≤ 10°),
-//  - eklem zeminin altına inmez, yerdeki ayak 6 cm'den fazla kaymaz,
-//  - sert bar iki elde sabit genişlikte ve yatay, sırttaki bara eller değer, makine kolu sert
-// denetlenir. Eşikler ve gerekçeleri anatomy.js'te. İhlal bir hatadır; eşik gevşetmek yerine poz düzeltilir.
+// Anatomical consistency check: for every movement in the catalog the whole cycle (24 phases) is run through fk and checked for
+//  - joint range of motion (AAOS / AMA clinical limits, anatomy.js ROM table),
+//  - no sudden jumps (joint speed between neighbouring samples ≤ 720°/s, pelvis ≤ 2.5 m/s),
+//  - right-left symmetry in bilateral movements (≤ 10°),
+//  - no joint goes below the floor, a planted foot does not slide more than 6 cm,
+//  - a rigid bar is at constant width and level in both hands, hands touch a bar on the back, machine arms are rigid.
+// Thresholds and their reasons are in anatomy.js. A violation is a bug; fix the pose instead of loosening the threshold.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -15,9 +15,9 @@ import { createProp, placeProp } from '../motion/props.js';
 import { measure, violations, ROM, checkMotion, twistDeg } from '../motion/anatomy.js';
 
 /**
- * Bilinen, düzeltilemeyen sapma (hareket → izin verilen ROM satırları).
- * bird_dog: kol yerde düz el pozundan öne uzanan serbest el pozuna geçerken (anahtarlar arası) bilek 45° radyal sapıyor;
- * iki el duruşu (yere düz basan / havada) arasında ara anahtar yok ve serbest elin bilek eksenini elle ayarlamak ön kol dönmesini bozuyor.
+ * Known deviations that cannot be fixed (movement → allowed ROM rows).
+ * bird_dog: when the arm goes from the flat-on-floor hand pose to the free hand pose reaching forward (between keys) the wrist deviates 45° radially;
+ * there is no intermediate key between the two hand poses (flat on floor / in the air), and adjusting the free hand's wrist axis by hand breaks the forearm rotation.
  */
 const WAIVED = {
   bird_dog: ['wrist_dev'],
@@ -93,7 +93,7 @@ describe('cable handles hang across the cable, the cable stops at the handle', (
             const ax = new THREE.Vector3(1, 0, 0).applyQuaternion(h.quaternion);
             expect(Math.abs(ax.dot(d)), `${id} ${s} phase ${i}: handle along the cable`).toBeLessThan(0.45);
           }
-          // Çizgi bir ucunda bağlantı noktasında biter.
+          // The line ends at the attachment point at one end.
           const a = ln.position.clone().addScaledVector(d, -ln.scale.y / 2), b = ln.position.clone().addScaledVector(d, ln.scale.y / 2);
           const anchor = new THREE.Vector3(...spec.anchor);
           expect(Math.min(a.distanceTo(anchor), b.distanceTo(anchor)), `${id} cable end at the pulley`).toBeLessThan(0.01);
@@ -104,7 +104,7 @@ describe('cable handles hang across the cable, the cable stops at the handle', (
 });
 
 describe('props only use boolean visibility', () => {
-  // three.js çizimi `visible === false` ile atlar; 0 / undefined gizlemez (lastik hareketlerinde sap orijinde çiziliyordu).
+  // three.js skips drawing with `visible === false`; 0 / undefined do not hide (in band movements the handle was drawn at the origin).
   for (const id of ids) {
     it(id, () => {
       const m = PATTERNS[catalog[id].pattern](catalog[id].params, id);

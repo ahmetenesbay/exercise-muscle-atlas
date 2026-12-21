@@ -1,6 +1,6 @@
-// Testler için ışın ve iç/dış sınaması (eklem çukuru testleri: elbow-fossa, knee-fossa).
+// Ray and inside/outside tests for tests (joint fossa tests: elbow-fossa, knee-fossa).
 
-/** Möller–Trumbore: ışının (o, d) mesh üçgenleriyle (tris: üçgenin index içindeki ilk sırası) bütün vuruş uzaklıkları. */
+/** Möller–Trumbore: all hit distances of the ray (o, d) with the mesh triangles (tris: the triangle's first position in index). */
 export function hits(o, d, P, I, tris, out) {
   for (const t of tris) {
     const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
@@ -20,7 +20,7 @@ export function hits(o, d, P, I, tris, out) {
   }
 }
 
-/** Nokta mesh'in içinde mi: +x yönündeki ışının yüzeyi kaç kez kestiği (tek: içeride). */
+/** Is the point inside the mesh: how many times the ray in +x crosses the surface (odd: inside). */
 export function inside(x, y, z, P, I) {
   let n = 0;
   for (let t = 0; t < I.length; t += 3) {
@@ -37,7 +37,7 @@ export function inside(x, y, z, P, I) {
   return n % 2 === 1;
 }
 
-/** Köşeleri bu uzaklıkta olan üçgenler (ilk köşesine göre). */
+/** Triangles whose vertices are at this distance (by the first vertex). */
 export const trisNear = (P, I, E, R) => {
   const t = [];
   for (let k = 0; k < I.length; k += 3) { const a = I[k] * 3; if (Math.hypot(P[a] - E.x, P[a + 1] - E.y, P[a + 2] - E.z) < R) t.push(k); }

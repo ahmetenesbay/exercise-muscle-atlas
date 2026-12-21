@@ -1,4 +1,4 @@
-// three.js sahnesi: model yükleme, malzemeler, kamera, tıklama ve üzerine gelme.
+// three.js scene: model loading, materials, camera, click and hover.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -29,13 +29,13 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-/** Düz karın kasını (sol, sağ, linea alba) göbek hizasından üst ve alt karın diye iki mesh'e ayırır (bkz. split-abs.js). */
+/** Splits the rectus abdominis (left, right, linea alba) at the navel into two meshes, upper and lower abs (see split-abs.js). */
 function splitAbdominals(root) {
   root.updateMatrixWorld(true);
   const ra = [];
   root.traverse((o) => { if (o.isMesh && /^m__rectus_abdominis__[LRC]$/.test(o.name)) ra.push(o); });
   if (!ra.length) return;
-  // Köşeler sıkıştırılmış (normalize tamsayı) olabilir: getX/Y/Z ile çözüp dünya yüksekliğine çevir.
+  // Vertices may be compressed (normalized integers): decode with getX/Y/Z and convert to world height.
   const v = new THREE.Vector3();
   const heights = new Map(ra.map((m) => {
     const P = m.geometry.attributes.position, M = m.isSkinnedMesh ? dequantMatrix(m) : m.matrixWorld;
@@ -58,7 +58,7 @@ function splitAbdominals(root) {
   }
 }
 
-/** Köşe ağırlıklarını metre cinsinden konumlarla düzeltip (skin-weights.js) mesh'e geri yazar. */
+/** Fixes vertex weights using positions in metres (skin-weights.js) and writes them back to the mesh. */
 function fixHipWeights(mesh, dequant) {
   const g = mesh.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
   if (!si || !sw) return;
@@ -101,7 +101,7 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
   rim.position.set(-2, 2, -2.5);
   scene.add(rim);
 
-  // Ortam yansıması + kas aralarındaki girintilere gölge (GTAO). Yavaş cihazda AO kendiliğinden kapanır.
+  // Environment reflection + shading in the crevices between muscles (GTAO). On a slow device AO turns itself off.
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.35;
@@ -111,8 +111,8 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
   const gtao = new GTAOPass(scene, camera, 1, 1);
   gtao.updateGtaoMaterial({ radius: 0.04, distanceExponent: 1, thickness: 1, scale: 1.2 });
   composer.addPass(gtao);
-  // Saydamlaşmış örtü kasları (cover.js) AO'nun derinlik/normal geçişine girmesin: yoksa altta görünen boyalı kasa örtünün yüzeyinden
-  // kirli gölge düşer. GTAOPass çizgi ve noktaları bu geçişte gizliyor; aynı listeye saydam kasları da ekliyoruz.
+  // Keep transparent covering muscles (cover.js) out of AO's depth/normal pass: otherwise the cover's surface casts a dirty shadow onto the
+  // coloured muscle showing below. GTAOPass hides lines and points in that pass; we add the transparent muscles to the same list.
   const aoHide = gtao._overrideVisibility.bind(gtao);
   gtao._overrideVisibility = () => {
     aoHide();
@@ -138,7 +138,7 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
   const muscleMeshes = [];
   /** @type {THREE.Mesh|null} */
   let skeleton = null;
-  /** Tendon ve zarlar: tıklanmaz, kas seçilince diğer kaslarla birlikte soluklaşır. @type {THREE.Mesh[]} */
+  /** Tendons and sheets: not clickable, fade with the other muscles when a muscle is selected. @type {THREE.Mesh[]} */
   const tendonMeshes = [];
 
   splitAbdominals(gltf.scene);
@@ -172,74 +172,74 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
   scene.add(gltf.scene);
   if (import.meta.env.DEV) window.__three = { scene, camera, root: gltf.scene, renderer, controls, ao };
   gltf.scene.updateMatrixWorld(true);
-  // Sıkıştırılmış köşe → metre (bağlama duruşunda, henüz poz yok): lif dokusu ve komşuluk hesabı metreyle çalışır.
+  // Compressed vertex → metre (bind pose, not posed yet): fiber texture and adjacency work in metres.
   for (const m of muscleMeshes) {
     m.userData.dequant = m.isSkinnedMesh ? dequantMatrix(m) : m.matrixWorld.clone();
     m.material.userData.scale = new THREE.Vector3().setFromMatrixScale(m.userData.dequant).x;
   }
-  // Üst kolun eksen dönmesini omuzdan dirseğe dağıtan yardımcı kemikler (twist-bones.js); ağırlıkları fixMuscleWeights böler.
+  // Helper bones that spread the upper arm's axial rotation from shoulder to elbow (twist-bones.js); fixMuscleWeights splits their weights.
   const twistChains = addTwistBones(gltf.scene, [...muscleMeshes, ...tendonMeshes]);
-  // Kalçanın altındaki kas köşeleri uyluğa bağlansın: gövde öne eğilince kalçanın arkasından taşmasın.
+  // Bind muscle vertices below the hip to the thigh: so they don't bulge out behind the hip when the torso leans forward.
   for (const m of [...muscleMeshes, ...tendonMeshes]) {
     if (m.isSkinnedMesh) fixHipWeights(m, m.userData.dequant ?? dequantMatrix(m));
   }
 
-  // İskelet: eklem adı → kemik. Bağlama duruşu = ayakta (dönüşsüz).
+  // Skeleton: joint name → bone. Bind pose = standing (no rotation).
   /** @type {Map<string, THREE.Bone>} */
   const bones = new Map();
   gltf.scene.traverse((o) => { if (o.isBone && o.name.startsWith('j__')) bones.set(o.name.slice(3), o); });
   for (const b of bones.values()) { b.rotation.order = EULER_ORDER; b.userData.bindPos = b.position.clone(); }
-  // Kemikler hareket edince bağlama duruşuna göre hesaplanmış sınırlar yanlış olur: kırpma kapalı.
+  // Bounds computed for the bind pose are wrong once bones move: culling is off.
   gltf.scene.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; });
   const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
 
-  // Komşu kaslara farklı ton: yüzeyleri gerçekten değen kaslar ayrı ton alır.
+  // Different shades for neighbouring muscles: muscles whose surfaces really touch get different shades.
   const t0 = performance.now();
   const v = new THREE.Vector3();
   const shadeOf = assignShades(contactGraph(muscleMeshes.map((m) => {
     const attr = m.geometry.attributes.position;
     const out = new Float32Array(attr.count * 3);
     for (let i = 0; i < attr.count; i++) {
-      v.fromBufferAttribute(attr, i).applyMatrix4(m.userData.dequant); // metre, bağlama duruşu
+      v.fromBufferAttribute(attr, i).applyMatrix4(m.userData.dequant); // metres, bind pose
       out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z;
     }
     return { key: m.userData.key, positions: out };
   })));
-  console.debug(`kas tonları ${Math.round(performance.now() - t0)} ms`);
+  console.debug(`muscle shades ${Math.round(performance.now() - t0)} ms`);
   for (const m of muscleMeshes) {
     const base = SHADE_COLORS[shadeOf.get(m.userData.key) ?? 0];
     m.userData.base = base;
   }
 
-  // Örtme tablosu ön hesaplı (tools/cover-table.mjs): yüklemede yalnız mesh kimlikleri toplanır.
+  // The cover table is precomputed (tools/cover-table.mjs): at load only the mesh ids are collected.
   const coverIds = [...muscleMeshes, ...tendonMeshes].map((m) => ({ id: m.userData.id, key: m.userData.key, side: m.userData.id.slice(-1) }));
 
   let selected = null;
   let hovered = null;
-  /** Oynayan hareketin mesh başına yük profili (strain-profile.js; yoksa null), tekrarın evresi ve geçiş oranı. */
+  /** Per-mesh load profile of the playing exercise (strain-profile.js; null if none), rep phase and transition ratio. */
   let strain = null;
   let phase = 0;
   let fade = 0;
-  /** "Çalışan kaslar" ayarı: açıkken harekette çalışan bütün kaslar renklenir, kapalıyken yalnız seçili kas. */
+  /** "Working muscles" setting: on, all muscles working in the exercise are coloured; off, only the selected muscle. */
   let working = true;
-  /** "Derin kasları göster" ayarı: açıkken çalışan derin kası örten dinlenen kas oynarken yarı saydam (cover.js). Varsayılan kapalı. */
+  /** "Show deep muscles" setting: on, the resting muscle covering a working deep muscle is semi-transparent while playing (cover.js). Off by default. */
   let deep = false;
   let anchorCache = null;
-  /** Oynayan hareketin ölçülmüş aktivasyonu (kas → 0..1): örtü kaslarını seçmek için (cover.js). */
+  /** Measured activation of the playing exercise (muscle → 0..1): used to choose the covering muscles (cover.js). */
   let activation = null;
-  /** O an yarı saydam çizilen örtü mesh'leri; hangi girdilerle hesaplandığı. */
+  /** Cover meshes currently drawn semi-transparent; which inputs they were computed from. */
   let faded = [];
   let fadedFor = null;
-  /** Model ayakta duruştan farklı bir pozda mı (ışın testi için sınırlar yeniden hesaplanmalı). */
+  /** Whether the model is in a pose other than standing (bounds must be recomputed for the ray test). */
   let posed = false;
   let boundsStale = false;
 
-  /** Çalışan derin kası örten, kendisi dinlenen kaslar (cover.js). Hareket, aktivasyon, seçim ya da ayar değişince yeniden. */
+  /** Resting muscles that cover a working deep muscle (cover.js). Recomputed when exercise, activation, selection or setting changes. */
   function coverSet() {
     const key = strain && `${working}|${selected}|${deep}`;
     if (fadedFor && fadedFor.strain === strain && fadedFor.activation === activation && fadedFor.key === key) return fadedFor.ids;
     const ids = coverFades(COVER_TABLE, coverIds, activation, strain, { deep, only: working ? null : new Set(selected ? [selected] : []) });
-    // Seçili kas katı kalır (muscleLook): AO ve tıklama da onu görür.
+    // The selected muscle stays solid (muscleLook): AO and clicking see it too.
     faded = [...muscleMeshes, ...tendonMeshes].filter((m) => ids.has(m.userData.id) && m.userData.key !== selected);
     fadedFor = { strain, activation, key, ids };
     return ids;
@@ -258,10 +258,10 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
       const mat = m.material;
       const isSel = k === selected;
       const prof = strain?.get(m.userData.id);
-      // Tek kollu harekette dinlenen kol çalışmayan kas gibi görünür. Ölçümsüz ana kas (prof.timing) turuncu, en çok orta parlaklık.
+      // In a one-arm exercise the resting arm looks like a non-working muscle. Unmeasured primary muscle (prof.timing): orange, at most medium brightness.
       const participating = !!prof && prof.kind !== 'rest' && participates(k, { working, selected });
       const load = participating ? loadAt(prof, phase) * fade : 0;
-      // Ölçümsüz kasın kasılma belirginliği de hareketin ölçümsüz düzeyinde kalır (büyüklüğü bilinmiyor; ana kastan parlak değil).
+      // The contraction definition of an unmeasured muscle also stays at the unmeasured level (magnitude unknown; not brighter than the primary).
       const level = levelOf(prof);
       mat.userData.contract = prof?.timing ? load * level : load;
       const wasSeeThrough = mat.transparent;
@@ -270,7 +270,7 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
     }
   }
 
-  // Aletler
+  // Equipment
   /** @type {THREE.Object3D[]} */
   let props = [];
   const J = {
@@ -290,7 +290,7 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
     const pelvis = bones.get('pelvis');
     pelvis.quaternion.premultiply(quat(pose.root.rot, _q));
     if (pose.plant === 'feet') {
-      // Ayaklar yerinde kalsın: gövdeyi ayakların kaydığı kadar ters yöne taşı; ayakların en alçak noktası yerde (fk.js plantShift).
+      // Keep the feet in place: move the body opposite to how far the feet slid; the lowest foot point stays on the floor (fk.js plantShift).
       gltf.scene.updateMatrixWorld(true);
       const foot = (j) => bones.get(j);
       pelvis.position.add(plantShift({
@@ -298,7 +298,7 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
         quat: { foot_L: foot('foot_L').getWorldQuaternion(new THREE.Quaternion()), foot_R: foot('foot_R').getWorldQuaternion(new THREE.Quaternion()) },
       }));
     }
-    // Kök kaydırması en son: ayaklar sabitken de uygulanır (ör. calf raise'de topuk kalkar). fk.js aynı sırayı izler.
+    // Root offset last: applied also when the feet are fixed (e.g. heel rises in a calf raise). fk.js follows the same order.
     pelvis.position.add(_v.fromArray(pose.root.pos));
     gltf.scene.updateMatrixWorld(true);
     posed = pose !== BIND;
@@ -306,12 +306,12 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
     placeProps();
   }
 
-  // Tıklama ve üzerine gelme
+  // Click and hover
   const raycaster = new THREE.Raycaster();
   /**
-   * Poz değiştiyse skinned sınırları (küre ve kutu) sil. three.js sildiğini gerektiğinde şu anki pozla
-   * yeniden hesaplar: ışın yalnız test ettiği kaslar için, focus yalnız odaklandığı kas için.
-   * Böylece oynarken bile tıklama ve kamera kasın bükülmüş yerini kullanır.
+   * If the pose changed, delete the skinned bounds (sphere and box). three.js recomputes what was deleted, when needed, with the current pose:
+   * the ray only for the muscles it tests, focus only for the muscle it focuses on.
+   * So clicking and the camera use the muscle's bent position even while playing.
    */
   function freshBounds() {
     if (!boundsStale) return;
@@ -324,8 +324,8 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
   }
 
   /**
-   * Ayakta duruşta ışın testi için mesh başına üçgen ağacı (BVH), bağlama duruşu dünya konumlarıyla.
-   * three.js'in skinned raycast'i her üçgende kemik dönüşümü yapıp bütün üçgenleri deniyor (~180 ms).
+   * Per-mesh triangle tree (BVH) for ray tests while standing, with bind-pose world positions.
+   * three.js's skinned raycast applies bone transforms to every triangle and tests all of them (~180 ms).
    */
   const bvhOf = new Map();
   function bvhFor(m) {
@@ -340,7 +340,7 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
     }
     return b;
   }
-  // Boşta kalan zamanda ağaçları önceden kur: ilk üzerine gelme de akıcı olsun.
+  // Build the trees ahead of time when idle: so the first hover is smooth too.
   {
     const queue = [...muscleMeshes, ...tendonMeshes, skeleton].filter(Boolean);
     const idle = window.requestIdleCallback ?? ((fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 16));
@@ -366,9 +366,9 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
     const r = canvas.getBoundingClientRect();
     ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    // Oynarken yarı saydam örtü kası tıklanmaz: altında görünen boyalı kas seçilir.
+    // A semi-transparent cover muscle is not clickable while playing: the coloured muscle visible below is selected.
     const targets = [...muscleMeshes, ...tendonMeshes].filter((m) => m.visible && !(strain && faded.includes(m)));
-    // Görünür iskelet ışını durdurur: omurga hizasından tıklayınca vücudun öbür yüzündeki kas seçilmez.
+    // The visible skeleton stops the ray: clicking at the spine does not select the muscle on the far side of the body.
     if (skeleton?.visible) targets.push(skeleton);
     let objs;
     if (posed) {
@@ -402,7 +402,7 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
     onHover(null, 0, 0);
   });
 
-  // Kamera geçişleri
+  // Camera transitions
   let anim = null;
   function flyTo(position, target, ms = 600) {
     anim = { t0: performance.now(), ms, p0: camera.position.clone(), p1: position, q0: controls.target.clone(), q1: target };
@@ -423,7 +423,7 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
     camera.aspect = w / h;
-    // Sağdaki panel açıkken modeli kalan alanın ortasına kaydır.
+    // With the right panel open, shift the model to the centre of the remaining area.
     if (rightInset > 0 || bottomInset > 0) camera.setViewOffset(w, h, rightInset / 2, bottomInset / 2, w, h);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
@@ -446,7 +446,7 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
       if (t === 1) anim = null;
     }
     controls.update();
-    // Hareket oynarken üzerine gelme kapalı: her karede deforme kaslarda ışın testi pahalı.
+    // Hover is off while an exercise plays: ray tests on deforming muscles every frame are expensive.
     if (hoverQueued && posed) { hoverQueued = null; if (hovered !== null) { hovered = null; paint(); } onHover(null, 0, 0); }
     if (hoverQueued) {
       const { x, y } = hoverQueued;
@@ -470,11 +470,11 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
       for (const t of tendonMeshes) t.visible = tendonVisible(t.userData.key, hidden);
     },
     setBonesVisible(v) { if (skeleton) skeleton.visible = v; },
-    /** Her karede (saniye cinsinden geçen süreyle) çağrılır, çizimden önce. */
+    /** Called every frame (with elapsed time in seconds), before drawing. */
     onTick(fn) { tick = fn; },
     /**
-     * Denetim görüntüsü: o anki pozu verilen açılardan (varsayılan 6) kare karelere çizer, 3 sütunlu tek bir tuval döndürür.
-     * Kadraj vücut (eklemler) + aletlerin kutusuna göre (fit: 'body' → yalnız vücut; 'eller' | 'ayaklar' | 'bas' | 'govde' | 'kollar' → o bölgenin yakın planı); ekrandaki kamera değişmez.
+     * Visual review image: draws the current pose from the given angles (default 6) as square frames and returns a single 3-column canvas.
+     * Framing follows the box of body (joints) + equipment (fit: 'body' → body only; 'hands' | 'feet' | 'head' | 'torso' | 'arms' → close-up of that region); the on-screen camera does not change.
      */
     snapshot({ views = QA_VIEWS, cell = 420, title = '', fit = 'all' } = {}) {
       gltf.scene.updateMatrixWorld(true);
@@ -509,11 +509,11 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
     },
     setPose,
     /**
-     * Hareket renkleri. profile: strainProfile çıktısı (null → hareket yok), p: tekrarın evresi 0..1,
-     * f: geçiş oranı 0..1 (hareket başlarken/biterken parıltı yumuşakça gelir/gider).
+     * Exercise colours. profile: output of strainProfile (null → no exercise), p: rep phase 0..1,
+     * f: transition ratio 0..1 (the glow fades in/out as the exercise starts/ends).
      */
     setStrain(profile, p = 0, f = 1) { strain = profile; phase = p; fade = profile ? f : 0; paint(); },
-    /** Her kas mesh'inin iki (veya daha çok) ucu: bağlama duruşunda, bağlı kemik başına ağırlıklı merkez. */
+    /** The two (or more) ends of each muscle mesh: in the bind pose, the weighted centre per attached bone. */
     anchors() {
       if (anchorCache) return anchorCache;
       anchorCache = new Map();
@@ -526,40 +526,40 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
           v.fromBufferAttribute(pos, i).applyMatrix4(m.userData.dequant).toArray(p, i * 3);
           for (let c = 0; c < 4; c++) { idx[i * 4 + c] = si.getComponent(i, c); w[i * 4 + c] = sw.getComponent(i, c); }
         }
-        // Üst kol yardımcı kemikleri humerus sayılır: kasın uçları eskisi gibi.
+        // Upper arm helper bones count as humerus: the muscle ends as before.
         const jointOf = m.skeleton.bones.map((b) => (b.name.startsWith('j__') ? baseJoint(b.name.slice(3)) : null));
         anchorCache.set(m.userData.id, { key: m.userData.key, anchors: muscleAnchors(p, idx, w, jointOf) });
       }
       return anchorCache;
     },
     setWorking(on) { working = on; paint(); },
-    /** "Derin kasları göster": açıkken çalışan derin kası örten dinlenen kaslar oynarken yarı saydam olur. */
+    /** "Show deep muscles": when on, resting muscles covering a working deep muscle turn semi-transparent while playing. */
     setDeep(on) { deep = on; paint(); },
-    /** Oynayan hareketin ölçülmüş aktivasyonu (activationOf): çalışan derin kası örten kaslar ("Derin kasları göster" açıkken) seçilir. */
+    /** Measured activation of the playing exercise (activationOf): selects the muscles covering working deep muscles (when "Show deep muscles" is on). */
     setCover(act) { activation = act; paint(); },
     setProps(specs) {
       for (const p of props) {
         scene.remove(p);
-        // Malzemeler modül düzeyinde paylaşılıyor; her alet kendi geometrisini yaratıyor, onu bırak.
+        // Materials are shared at module level; each piece of equipment creates its own geometry, dispose of that.
         p.traverse((o) => o.geometry?.dispose());
       }
       props = specs.map(createProp);
       for (const p of props) scene.add(p);
       placeProps();
     },
-    /** Hareketi en iyi gösteren açıya geç. */
+    /** Turn to the angle that shows the exercise best. */
     frame(c) {
       if (!c) return;
       const a = THREE.MathUtils.degToRad(c.azimuth), e = THREE.MathUtils.degToRad(c.elevation);
       const target = new THREE.Vector3(0, c.height, 0);
-      // Panelin kapattığı alan kadar uzaklaş: model kalan alana sığsın.
+      // Move back by the area the panel covers: so the model fits in the remaining area.
       const h = canvas.clientHeight || 1;
       const dist = c.distance / Math.max(0.35, Math.min(1, (h - bottomInset) / h));
       controls.maxDistance = Math.max(4, dist);
       const pos = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(dist).add(target);
       flyTo(pos, target, 800);
     },
-    /** Panelin kapladığı alan (px): model kalan alanın ortasına kayar. */
+    /** Area covered by the panel (px): the model shifts to the centre of the remaining area. */
     setInsets(right, bottom) {
       if (right === rightInset && bottom === bottomInset) return;
       rightInset = right;
@@ -577,7 +577,7 @@ export async function createScene(canvas, { modelUrl, onPick, onHover, onProgres
       const dir = new THREE.Vector3(c.x * 0.6, 0, c.z);
       if (dir.lengthSq() < 1e-6) dir.set(0, 0, 1);
       dir.normalize();
-      // Kasın tamamı, panelin kapatmadığı alana sığacak kadar uzaktan bak.
+      // Look from far enough that the whole muscle fits in the area not covered by the panel.
       const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
       const fit = Math.min(camera.aspect * (w - rightInset) / w, (h - bottomInset) / h);
       const radius = box.getSize(new THREE.Vector3()).length() / 2;

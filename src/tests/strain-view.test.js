@@ -25,14 +25,14 @@ describe('muscleLook', () => {
     expect(hex(idle.emissive)).toBe('#000000');
     expect(hex(hard.color)).toBe(PLAY_COLORS.hot);
     expect(hex(hard.emissive)).toBe(PLAY_COLORS.glow);
-    // Hafif çalışan kas (ör. %10 karın) dinlenen kasa yakın kalır, parlamaz.
+    // A lightly working muscle (e.g. 10% abs) stays close to a resting one, does not glow.
     const dist = (a, b) => Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b);
     const rest = new THREE.Color(PLAY_COLORS.rest), hot = new THREE.Color(PLAY_COLORS.hot);
     expect(dist(light.color, rest)).toBeLessThan(dist(light.color, hot) / 4);
     expect(dist(mid.color, rest)).toBeGreaterThan(dist(light.color, rest) * 3);
   });
 
-  // 2026-12-18: ölçümsüz ana kas yük profiliyle parlar; kullanıcının isteğiyle turuncu, en çok TIMING_LEVEL kadar (timing-glow.test.js).
+  // 2026-12-18: a prime mover without measurement glows with the load profile; orange at the user's request, at most TIMING_LEVEL (timing-glow.test.js).
   it('a working muscle that no study measured glows orange up to the middle level, never the full orange; idle or outside playback it is not lit', () => {
     const u = look({ playing: true, participating: true, timing: true, load: 1 });
     const mid = look({ playing: true, participating: true, load: TIMING_LEVEL });

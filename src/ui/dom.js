@@ -1,4 +1,4 @@
-/** Küçük DOM yardımcı: el('div', {class: 'x'}, 'metin', child) */
+/** Small DOM helper: el('div', {class: 'x'}, 'text', child) */
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {

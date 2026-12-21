@@ -1,4 +1,4 @@
-// Çekme hareketlerinin aletleri: barfiks barı sabit (gövde kalkar), upright row güvenli tepe pozu, T-bar row barı yerdeki pivotta döner.
+// Equipment of pulling movements: the pull-up bar is fixed (the torso rises), safe top pose of the upright row, the T-bar row bar turns on a floor pivot.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -24,13 +24,13 @@ describe('pull-up / chin-up: the bar is fixed, the body moves', () => {
         const g = grips(F);
         for (const s of ['L', 'R']) expect(g[s].distanceTo(g0[s]), `f${f} ${s} palm drift (m)`).toBeLessThan(0.01);
         ys.push(F.pos.pelvis.y);
-        // Bar (avuç ortası, x boyunca) kafatasının (baş ekleminden biraz yukarı-önde ~11 cm küre) dışında.
+        // The bar (palm middle, along x) is outside the skull (~11 cm sphere slightly above and in front of the head joint).
         const bar = g.L.clone().add(g.R).multiplyScalar(0.5);
         const skull = F.pos.head.clone().add(new THREE.Vector3(0, 0.06, 0.03).applyQuaternion(F.quat.head));
         expect(Math.hypot(bar.y - skull.y, bar.z - skull.z), `f${f} bar vs skull`).toBeGreaterThan(0.11);
       }
       expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThanOrEqual(0.3);
-      // Bar nesnesi de yerinde durur.
+      // The bar object stays put too.
       const bar = createProp(m.props.find((p) => p.type === 'pullup_bar'));
       placeProp(bar, jointsOf(fs[0]));
       const p0 = bar.position.clone();
@@ -52,12 +52,12 @@ describe('barbell upright row', () => {
     }
     for (const F of fs) {
       const g = grips(F), bar = g.L.clone().add(g.R).multiplyScalar(0.5);
-      // Göğüs ekleminden önde: göğüs ön yüzü ~12 cm; bar onun en çok ~10 cm önünde.
+      // In front of the chest joint: the front of the chest is ~12 cm; the bar is at most ~10 cm in front of that.
       expect(bar.clone().sub(F.pos.chest).dot(fwd), 'bar in front of the chest joint (m)').toBeLessThan(0.23);
-      // Omuz genişliğinde tutuş.
+      // Shoulder-width grip.
       expect(g.L.distanceTo(g.R)).toBeLessThan(0.55);
     }
-    // Tepede bar göğüs hizasında (omuzların altında).
+    // At the top the bar is at chest height (below the shoulders).
     const gt = grips(top).L;
     expect(gt.y).toBeLessThan(top.pos.upperarm_L.y - 0.05);
     expect(gt.y).toBeGreaterThan(top.pos.chest.y);
@@ -107,7 +107,7 @@ describe('lat pulldown machine', () => {
       expect(cable.anchor).toEqual(spec.pulley);
       const pul = new THREE.Vector3(...spec.pulley);
       const F0 = fk(m.keys[0]);
-      // Makara başın üstünde ve hemen önünde.
+      // The pulley is above the head and slightly in front.
       expect(pul.y).toBeGreaterThan(F0.pos.head.y + 0.6);
       expect(pul.z - F0.pos.head.z).toBeGreaterThan(0);
       expect(pul.z - F0.pos.head.z).toBeLessThan(0.35);

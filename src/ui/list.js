@@ -3,12 +3,12 @@ import { searchMuscles } from '../search.js';
 import { REGION_ORDER } from './regions.js';
 
 /**
- * Arama kutusu ve bölgeye göre gruplanmış kas listesi.
+ * Search box and muscle list grouped by region.
  * @param {HTMLElement} root
  * @param {Array<{key: string, en: string, tr: string, latin: string, region: string}>} entries
  * @param {{ onPick: (key: string) => void }} handlers
  */
-/** Latince ad İngilizce adla aynıysa (Soleus / Soleus) ikinci satır gereksiz. */
+/** If the Latin name equals the English one (Soleus / Soleus) the second line is redundant. */
 const sameName = (a, b) => a.toLowerCase().replace(/\W/g, '') === b.toLowerCase().replace(/\W/g, '');
 
 export function createList(root, entries, { onPick }) {
@@ -36,7 +36,7 @@ export function createList(root, entries, { onPick }) {
   function setOpen(open) {
     results.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    // Arama kutusuna tıklamak listeyi zaten açar; düğme ne yapacağını söylesin.
+    // Clicking the search box already opens the list; let the button say what it will do.
     toggle.textContent = open ? 'Close list' : 'Muscle list';
   }
 
@@ -49,7 +49,7 @@ export function createList(root, entries, { onPick }) {
   render();
 
   return {
-    // Yeniden çizmeden işaretle: listedeki klavye odağı yerinde kalır.
+    // Mark without redrawing: keyboard focus in the list stays put.
     setSelected(key) {
       selected = key;
       for (const b of results.querySelectorAll('.item')) b.classList.toggle('active', b.dataset.key === key);

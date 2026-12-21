@@ -1,10 +1,10 @@
-// Gövde kalıpları: karın, yan karın, bel, taşıma, boyun.
+// Core patterns: abs, obliques, lower back, carries, neck.
 import * as THREE from 'three';
 import { fk } from '../fk.js';
 import { HEAD_GEAR, HEAD_PLATE, STRAP } from '../head-gear.js';
 import { gripFrom, ropeHold, gripPoint } from '../hands.js';
 import { handPoints } from '../hulls.js';
-import { zarfWorst } from '../zarf.js';
+import { envelopeWorst } from '../envelope.js';
 import {
   buildPose, place, dir, legDir, legs, leg, straightLeg, bothArms, pair, W, reach, straight, ARMS, lift, hold, CAM,
   stand, hinge, seated, supineBench, supineFloor, prone, sideLying, SIDE_Y, solve, hangFrom, toeTip, TOE_Y, kneePad, HAND_Y, hullLow, onKnees, FOOT_HULL,
@@ -12,27 +12,27 @@ import {
 } from '../kit.js';
 
 const SEAT = { type: 'bench', attach: 'seat' };
-/** Pallof sapının avuçtaki cepten yana uzanan kısmı (m): D sap çerçevesi ve kabloya giden kısa halatlar. */
+/** Part of the Pallof handle extending sideways from the palm pocket (m): D-handle frame and the short ropes to the cable. */
 const PALLOF_HANDLE = 0.06;
-/** Dünyadaki nokta → göğüs ekleminin çerçevesi (kol ters kinematiği reach() bunu bekler). */
+/** World point → chest joint frame (the arm IK reach() expects this). */
 const worldToChest = (F, w) => w.clone().sub(F.pos.chest).applyQuaternion(F.quat.chest.clone().invert()).toArray();
-/** Baş çerçevesindeki noktanın dünyadaki yeri. */
+/** World position of a point in the head frame. */
 const headWorld = (F, local) => new THREE.Vector3(...local).applyQuaternion(F.quat.head).add(F.pos.head);
 const headPoint = (F, local) => headWorld(F, local).toArray();
-/** Baş çerçevesindeki nokta → göğüs çerçevesi. */
+/** Point in the head frame → chest frame. */
 const toChest = (F, local) => worldToChest(F, headWorld(F, local));
 const jointsOf = (F) => ({ pos: (j, o) => o.copy(F.pos[j]), quat: (j, o) => o.copy(F.quat[j]) });
 const flipX = (v) => [-v[0], v[1], v[2]];
 /**
- * Avuçları dünyadaki hedeflere götüren kollar. reach() ön kolu hedefe çevirir ama avuç (tutma noktası) bilekten yana
- * kayık durur: hedef, avucun gerçekte düştüğü yerin sapması kadar üç adımda düzeltilir.
- * @param {(arms: object) => object} body kollar → poz
- * @param {(F: ReturnType<typeof fk>) => { L?: THREE.Vector3, R?: THREE.Vector3 }} want avuç hedefleri (dünya)
- * @param {{ L?: number[], R?: number[] }} poles dirsek yönü (sol kol gibi yazılır) @param {object} rest hedefsiz kol
+ * Arms that bring the palms to world targets. reach() turns the forearm to the target, but the palm (grip point) sits offset
+ * sideways from the wrist: the target is corrected in a few steps by how far off the palm actually lands.
+ * @param {(arms: object) => object} body arms → pose
+ * @param {(F: ReturnType<typeof fk>) => { L?: THREE.Vector3, R?: THREE.Vector3 }} want palm targets (world)
+ * @param {{ L?: number[], R?: number[] }} poles elbow direction (written as for the left arm) @param {object} rest arm without a target
  */
 function handsOn(body, want, poles, rest = ARMS.rest) {
   const sides = Object.keys(want(fk(body(bothArms(rest)))));
-  const own = (s, v) => (s === 'R' ? flipX(v) : v); // sağ kol sol gibi yazılır (pair aynalar)
+  const own = (s, v) => (s === 'R' ? flipX(v) : v); // the right arm is written like the left (pair mirrors it)
   let F = fk(body(bothArms(rest)));
   const t = Object.fromEntries(sides.map((s) => [s, own(s, worldToChest(F, want(F)[s]))]));
   const armsOf = () => pair(t.L ? reach(t.L, poles.L) : rest, t.R ? reach(t.R, poles.R) : rest);
@@ -48,8 +48,8 @@ function handsOn(body, want, poles, rest = ARMS.rest) {
   return armsOf();
 }
 /**
- * İki el tek kablo sapında yan yana (woodchopper): sapın ortası `mid` (göğüs çerçevesi), tutma noktaları sap boyunca 9,4 cm aralıklı
- * (iki avuç eni). Sap kollara dik, omuz çizgisi doğrultusunda.
+ * Both hands side by side on one cable handle (woodchopper): handle centre `mid` (chest frame), grip points 9.4 cm apart along the handle
+ * (two palm widths). The handle is perpendicular to the arms, along the shoulder line.
  */
 function clasp(body, mid, poles) {
   return handsOn(body, (F) => {
@@ -62,13 +62,13 @@ function clasp(body, mid, poles) {
 }
 const NECK_CAM = { azimuth: 70, elevation: 10, distance: 2.6, height: 0.9 };
 const bodyLegs = (foot = [15, 0, 0]) => ({ L: { thigh: dir(0, 3, 'L'), shin: dir(0, 3, 'L'), frame: 'body', footLocal: foot }, R: { thigh: dir(0, 3, 'R'), shin: dir(0, 3, 'R'), frame: 'body', footLocal: foot } });
-/** Diz üstü bacaklar; ayak sırtı / ucu hareket kalıbı kurulduktan sonra mata yatırılır (plant.js clearFloor). */
+/** Kneeling legs; the instep / toes are laid onto the mat after the pattern is built (plant.js clearFloor). */
 const kneeling = (thighFwd = 0) => ({ L: { thigh: dir(thighFwd, 6, 'L'), shin: dir(-90, 3, 'L'), footLocal: [40, 0, 0] }, R: { thigh: dir(thighFwd, 6, 'R'), shin: dir(-90, 3, 'R'), footLocal: [40, 0, 0] } });
-/** Dört ayak (eller ve dizler yerde). */
+/** Quadruped (hands and knees on the floor). */
 /**
- * Dört ayak: eller (bilek eklemi 6 cm) ve dizler (KNEE_PAD) matta. Gövdenin öne eğimi ikisi birlikte yere değecek kadar çözülür: sırt
- * yuvarlanınca (stomach vacuum) eğim sabit kalırsa eller iniyor, dizler 10 cm kalkıyordu. Yerde kalan el ve diz: alçakta olanlar
- * (bird dog'da kalkan kol / bacak sayılmaz).
+ * Quadruped: hands (wrist joint 6 cm) and knees (KNEE_PAD) on the mat. The torso's forward tilt is solved so both touch the floor: with a
+ * fixed tilt, rounding the back (stomach vacuum) pushed the hands down and lifted the knees 10 cm. Hands and knees on the floor: the low ones
+ * (the raised arm / leg in bird dog does not count).
  */
 const quadruped = (spec) => {
   const at = (r) => buildPose({ legs: kneeling(0), arms: bothArms(W([0.1, -1, 0.03], [0.08, -1, 0.03])), ...spec, root: { rot: [r, 0, 0] } });
@@ -83,42 +83,42 @@ const quadruped = (spec) => {
 };
 
 const D2R = Math.PI / 180;
-/** Pozu kökten kaydırır: `joint` dünyada `to` noktasına gelir (place() yalnız y ve z'yi ayarlar). */
+/** Shifts a pose by its root: `joint` lands on world point `to` (place() sets only y and z). */
 function pin(pose, joint, to) {
   const p = fk({ ...pose, plant: null }).pos[joint];
   return { ...pose, root: { ...pose.root, pos: [pose.root.pos[0] + to.x - p.x, pose.root.pos[1] + to.y - p.y, pose.root.pos[2] + to.z - p.z] } };
 }
 
 /**
- * Yan yatarak yana mekik (Konrad ve ark. 2001, şekil 1F): sağ yanına yatmış, bacaklar düz ve yerde; üstteki (sol) ayak alt bacağın
- * önüne çaprazlanıp yere basar (sabit). Kollar göğüste çapraz: bükülmeyi kollar çekmez. Gövde belden yana bükülür, üst gövde
- * yerden ~30° kalkar; kalça ve bacaklar yerde, kımıldamaz.
+ * Side-lying lateral crunch (Konrad et al. 2001, figure 1F): lying on the right side, legs straight on the floor; the top (left) foot
+ * crosses in front of the bottom leg and is planted (fixed). Arms crossed on the chest: they do not pull the bend. The torso flexes sideways at the waist,
+ * upper body rises ~30° off the floor; hips and legs stay on the floor, still.
  */
 function sideCrunch() {
   const bottom = { ...straightLeg([1, -0.02, 0.03]), footLocal: [10, 0, 0] };
-  // b > 0: gövde sola (yukarı) bükülür (sağ yana yatışta eksenel z açısı eksi).
+  // b > 0: the torso flexes left (up) (lying on the right side, the axial z angle is negative).
   const body = (b, top, tilt) => sideLying('R', {
     arms: CROSSED_ARMS, legs: { L: top, R: bottom },
     axial: { spine: [0, 0, -b * 0.45], chest: [0, 0, -b * 0.55], neck: [0, 0, -b * 0.15] },
   }, tilt);
-  // Üst ayak alt bacağın önünden çaprazlanır: bileği alt bileğin ~26 cm önünde, yerden ~8 cm (ayak yan kenarıyla yerde);
-  // dizler 15 cm aralıklı (üst uyluk alttakinin önünden geçer, içine girmez).
+  // The top foot crosses in front of the bottom leg: ankle ~26 cm ahead of the bottom ankle, ~8 cm off the floor (foot on its side edge);
+  // knees 15 cm apart (the top thigh passes in front of the bottom one without penetrating it).
   const topLeg = (y) => ({ ...straightLeg([0.96, y, 0.38]), footLocal: [10, 0, 0] });
   const lie = (top, tilt) => place(body(0, top, tilt), { at: ['pelvis'], y: SIDE_Y, z: 0 });
-  // Omuzlar kalçadan geniş: gövde baş tarafı hafif yukarı eğik yatar, alttaki dirsek matta (eskiden omuz matın içindeydi).
+  // Shoulders are wider than hips: the torso lies with the head end slightly raised, bottom elbow on the mat (before, the shoulder was inside the mat).
   const tilt = solve((t) => fk(lie(topLeg(-0.2), t)).pos.forearm_R.y - 0.05, -10, 30);
   const top = topLeg(solve((y) => fk(lie(topLeg(y), tilt)).pos.foot_L.y - 0.08, -0.4, 0.1));
   const k0 = lie(top, tilt);
   const k1 = { ...body(SIDE_CRUNCH, top, tilt), root: k0.root, plant: null };
   return { keys: [k0, k1], effort: lift(0.25), camera: { azimuth: 5, elevation: 15, distance: 3.4, height: 0.45 }, props: [], crossedArms: true };
 }
-/** Yan mekikte gövdenin yana bükülmesi (derece; + yukarı, sol yana). */
+/** Sideways flexion of the torso in the lateral crunch (degrees; + up, to the left). */
 const SIDE_CRUNCH = 30;
 
 /**
- * Yan köprüde kalça kaldırma (Konrad ve ark. 2001, şekil 1G): sağ ön kol ve ayaklar yerde, kalça aşağıdan (gövde bacaklarla ~25–30°
- * açı yapar, kalça matın hemen üstünde) omuzdan topuğa düz çizgiye kalkar. Dirsek ve ayaklar yerinde kalır: altta omuz dirseğin
- * biraz ayak tarafına kayar (üst kol eğilir), gövde belden yana bükülür. Üstteki el kalçada.
+ * Lateral hip lift in side bridge (Konrad et al. 2001, figure 1G): right forearm and feet on the floor, hips rise from below (torso at ~25–30°
+ * to the legs, hips just above the mat) to a straight line from shoulder to heel. Elbow and feet stay in place: at the bottom the shoulder shifts
+ * slightly toward the feet (upper arm tilts), torso flexes sideways at the waist. Top hand on the hip.
  */
 function hipLift() {
   const hands = { L: { shape: 'on_hips', palm: [-1, 0, 0] }, R: { shape: 'flat', palm: [0, -1, 0], frame: 'world' } };
@@ -128,11 +128,11 @@ function hipLift() {
     const legsB = { L: { ...straightLeg([d[0], d[1], 0.04]), footLocal: [10, 0, 0] }, R: { ...straightLeg([d[0], d[1], 0.02]), footLocal: [10, 0, 0] } };
     return place(sideLying('R', { arms, legs: legsB, axial: { spine: [0, 0, bend * 0.5], chest: [0, 0, bend * 0.5] } }, tilt), { at: ['forearm_R'], y: PLANK_ELBOW_Y, z: 0 });
   };
-  // Üst nokta: yan plank (alttaki ayağın kenarı matta, en alçak noktasından).
+  // Top point: side plank (edge of the bottom foot on the mat, from its lowest point).
   const tilt0 = solve((t) => hullLow(fk(bridge(t, 0, 0)), 'foot_R', FOOT_HULL) - TOE_Y, 0, 30);
   const top = bridge(tilt0, 0, 0);
-  const T = fk(top).pos, elbow = T.forearm_R, foot = T.foot_R; // dirsek ve ayak yerinde kalır
-  // Alt / ara nokta: bacak eğimi `tilt`; bel bükülmesi ayak bileğini yere indirir, üst kolun eğimi ayağı yerinde tutar.
+  const T = fk(top).pos, elbow = T.forearm_R, foot = T.foot_R; // elbow and foot stay put
+  // Bottom / in-between point: leg angle `tilt`; the waist bend brings the ankle down to the floor, the upper arm angle keeps the foot in place.
   const at = (tilt) => {
     const fit = (lean) => {
       const bend = solve((b) => hullLow(fk(pin(bridge(tilt, b, lean), 'forearm_R', elbow)), 'foot_R', FOOT_HULL) - TOE_Y, -45, 15);
@@ -143,36 +143,36 @@ function hipLift() {
   const low = at(HIP_LIFT_LOW), mid = at((HIP_LIFT_LOW + tilt0) / 2);
   return { keys: [low, mid, top, mid], effort: lift(0.25), camera: { azimuth: 5, elevation: 15, distance: 3.4, height: 0.45 }, props: [], hands };
 }
-/** Gövde döndürmede her yana dönüş (derece, bel + sırt): sola +38°, sağa -38°. */
+/** Torso rotation to each side (degrees, lumbar + thoracic): left +38°, right -38°. */
 const TORSO_TURN = 38;
 /**
- * Yan plank ön kolu (dünya yönü, sol kol gibi yazılır; pair aynalar): öne ve dışa, dirsek ve bilek eklemi aynı yükseklikte (ön kol matta
- * düz, avuç bilek yüksekliğinde düz basar). Ön kol kemiği taşıma açısı kadar kantlı: düşey bileşen yatırılmış pozda ölçülerek çözülür.
- * Eskiden sabit [0,22, -0,3, 1]: bilek dirsekten 2–2,5 cm alçaktı, düz avuç matın 2–4 cm içindeydi.
+ * Side plank forearm (world direction, written as for the left arm; pair mirrors it): forward and out, elbow and wrist joint at the same height (forearm flat
+ * on the mat, flat palm at wrist height). The forearm bone is canted by the carrying angle: the vertical component is solved by measuring in the laid pose.
+ * Previously fixed [0.22, -0.3, 1]: wrist 2–2.5 cm below the elbow, flat palm 2–4 cm inside the mat.
  */
 const SIDE_FORE = (() => {
   const drop = (k) => { const F = fk(sideLying('R', { arms: { R: { upper: [0, -1, 0], fore: [-0.22, k, 1], frame: 'world' } } })); return F.pos.hand_R.y - F.pos.forearm_R.y; };
   return [0.22, solve(drop, -0.5, 0.4), 1];
 })();
-/** Yan köprü alt noktasında bacakların yerle açısı (derece). */
+/** Angle of the legs with the floor at the bottom of the side bridge (degrees). */
 const HIP_LIFT_LOW = 4;
 
 /**
- * Mountain climber bacakları (derece, gövde çerçevesinde öne; [uyluk, kaval, ayak bükülmesi]): destek bacağının kalça bükülmesi (kalça
- * ~8 cm yukarıda), sürülen bacak (kalça fleksiyonu 120°: diz göğsün altında, ~145° bükük, ayak yerden kalkık) ve ara anahtar (kalça 50°,
- * kaval yukarı: dönen bacakta diz yerden ≥ 9 cm, ayak ≥ 5 cm); bilek eklemi omuz ekleminin `wrist` (m) dışında.
+ * Mountain climber legs (degrees, forward in the body frame; [thigh, shin, foot flexion]): hip flexion of the support leg (hips
+ * ~8 cm higher), driven leg (hip flexion 120°: knee under the chest, bent ~145°, foot off the floor) and middle key (hip 50°,
+ * shin up: on the returning leg knee ≥ 9 cm and foot ≥ 5 cm off the floor); wrist joint `wrist` (m) outside the shoulder joint.
  */
-/** Ön kol plank'ında dirsek ekleminin yüksekliği: ön kolun alt yüzü matta (eskiden 6 cm: ön kol matın 2 cm üstündeydi). */
+/** Elbow joint height in the forearm plank: underside of the forearm on the mat (was 6 cm: the forearm was 2 cm above the mat). */
 const PLANK_ELBOW_Y = 0.045;
 const CLIMB = { hip: 20, drive: [120, -25, 30], swing: [50, -60, 30], wrist: 0.05 };
 
 export const CORE = {
   crunch(params = {}, id = '') {
     if (params.body === 'kneeling') {
-      // Cable crunch: kuleye dönük diz çökülür (makara önde-yukarıda); triceps halatının iki ucu başın iki yanında, şakak hizasında
-      // tutulur, düğüm alnın önünde-üstünde. Kalça sabit, gövde omurgadan bükülür; kollar başla birlikte iner, dirsekler öne-aşağı.
-      // Eskiden makara başın tam üstündeydi (kule yanda), eller kulak altında: halatın düğümü ensede, kablo kafatasının içinden
-      // geçiyordu.
+      // Cable crunch: kneeling facing the tower (pulley in front, above); the two ends of the triceps rope are held beside the head at temple
+      // height, the knot in front of and above the forehead. Hips fixed, the torso flexes at the spine; arms come down with the head, elbows forward-down.
+      // The pulley used to be right above the head (tower to the side), hands below the ears: the rope knot was at the nape and the cable went
+      // through the skull.
       const anchor = [0, 2.05, 0.85];
       const body = (axial, arms) => ropeHold(onKnees(buildPose({ legs: kneeling(0), axial, arms })), anchor);
       const fists = (F) => ({ L: headWorld(F, [0.12, 0.05, 0.05]), R: headWorld(F, [-0.12, 0.05, 0.05]) });
@@ -185,8 +185,8 @@ export const CORE = {
     if (id === 'bicycle_crunch') {
       const tuck = (side) => ({ thigh: dir(-150, 6, side), shin: dir(90, 3, side), footLocal: [20, 0, 0] });
       const ext = (side) => ({ thigh: dir(110, 6, side), shin: dir(105, 3, side), footLocal: [20, 0, 0] });
-      // Pedal: uzayan bacak alçaktan, toplanan bacak yüksekten geçer (ara anahtarlar). Eskiden 2 anahtarın ara değeri evre 0.25 ve
-      // 0.75'te iki bacağı aynı pozda topluyordu.
+      // Pedalling: the extending leg passes low, the tucking leg high (middle keys). Before, interpolating 2 keys put both legs in the same
+      // pose at phase 0.25 and 0.75.
       const out = (side) => ({ thigh: dir(150, 6, side), shin: dir(115, 3, side), footLocal: [20, 0, 0] });
       const back = (side) => ({ thigh: dir(190, 6, side), shin: dir(75, 3, side), footLocal: [20, 0, 0] });
       const pose = (twist, legs) => supineFloor({ axial: { spine: [15, twist / 2, 0], chest: [15, twist, 0], neck: [22, 0, 0] }, arms: bothArms(ARMS.ears), legs });
@@ -195,20 +195,20 @@ export const CORE = {
       return { keys: [mk(-25, 'L', 'R'), mid('L', 'R'), mk(25, 'R', 'L'), mid('R', 'L')], effort: (p) => 0.5 + 0.35 * Math.abs(Math.sin(2 * Math.PI * p)), camera: CAM.floor, props: [] };
     }
     if (params.depth === 'full') {
-      // Sit-up: gövde kalçadan tamamen kalkar.
+      // Sit-up: the torso comes fully up from the hips.
       const mk = (axial) => supineFloor({ axial, arms: CROSSED_ARMS });
       return { keys: [mk({}), mk({ pelvis: [68, 0, 0], spine: [12, 0, 0], chest: [6, 0, 0] })], effort: lift(0.25), camera: CAM.floor, props: [], crossedArms: true };
     }
     const mk = (axial) => supineFloor({ axial, arms: bothArms(ARMS.ears) });
-    // Boyun gövdeyle birlikte kıvrılır, çene içeride (eskiden 12°: gövde 34° kalkarken baş geriye atık görünüyordu).
+    // Neck curls with the torso, chin tucked (was 12°: with the torso rising 34° the head looked thrown back).
     return { keys: [mk({}), mk({ spine: [18, 0, 0], chest: [16, 0, 0], neck: [24, 0, 0] })], effort: lift(0.25), camera: CAM.floor, props: [] };
   },
 
   leg_raise(params = {}, id = '') {
     if (params.body === 'hanging') {
       const arms = bothArms(reach([0.28, 0.9, 0.03], [1, 0, 0]));
-      // Tepede pelvis arkaya kıvrılır (arka tilt), gövde barın altında hafif geride: karın pelvisi yukarı çeker (eskiden yalnız kalça
-      // bükülüyordu, pelvis ve gövde dikey). Göğüs pelvisin döndüğünün bir kısmını geri alır.
+      // At the top the pelvis curls back (posterior tilt), torso slightly behind the bar: the abs pull the pelvis up (before, only the hips
+      // flexed, pelvis and torso vertical). The chest takes back part of the pelvis rotation.
       const mk = (t, s, curl) => hangFrom(buildPose({
         arms, axial: { pelvis: [-curl, 0, 0], spine: [curl * 0.35, 0, 0], chest: [curl * 0.25, 0, 0] },
         legs: { L: { thigh: dir(t, 4, 'L'), shin: dir(s, 2, 'L'), footLocal: [20, 0, 0] }, R: { thigh: dir(t, 4, 'R'), shin: dir(s, 2, 'R'), footLocal: [20, 0, 0] } },
@@ -216,8 +216,8 @@ export const CORE = {
       return { keys: [mk(4, 0, 0), mk(95, 88, 18)], effort: lift(0.45), camera: CAM.hang, props: [{ type: 'pullup_bar', attach: 'hands', fixed: true }] };
     }
     if (params.unilateral) {
-      // Kablo diz sürüşü: sağ diz öne-yukarı.
-      // Kollar koşudaki gibi bacağa ters salınır, eller yumruk: sağ diz öne gelirken sol kol öne, sağ kol geriye.
+      // Cable knee drive: right knee forward and up.
+      // Arms swing opposite to the legs as in running, fists closed: as the right knee comes forward the left arm goes forward, right arm back.
       const fwd = { upper: [0.06, -0.9, 0.42], fore: [0.03, 0.3, 0.95] };
       const back = { upper: [0.07, -0.82, -0.57], fore: [0.04, -0.45, 0.89] };
       const fist = { fingers_L: [-100, 0, 0], fingers_R: [-100, 0, 0] };
@@ -234,12 +234,12 @@ export const CORE = {
       const b = supineFloor({ arms: pair(over, up), legs: { L: table('L'), R: long('R') } });
       return {
         keys: [neutral, a, neutral, b], effort: (p) => 0.35 + 0.35 * Math.abs(Math.sin(2 * Math.PI * p)), camera: CAM.floor, props: [],
-        // İlk yarıda sol bacak + sağ kol kalkar, ikinci yarıda sağ bacak + sol kol (kas boyaması o yarıda öbür yanı karartır).
+        // First half: left leg + right arm lift; second half: right leg + left arm (muscle colouring dims the other side in that half).
         work: { phases: [{ from: 0, to: 0.5, legs: 'L', arms: 'R' }, { from: 0.5, to: 1, legs: 'R', arms: 'L' }] },
       };
     }
-    // Düz bacaklar bitişik: ayaklar ~11 cm, dizler ~12,5 cm aralıklı (eklem merkezleri; daha yakını dizleri içe geçirir). Eskiden
-    // 4° yana açıktı: tepede ayaklar arası kalça genişliğinin iki katı, "V".
+    // Straight legs together: feet ~11 cm, knees ~12.5 cm apart (joint centres; closer makes the knees intersect). They used to be
+    // 4° apart: at the top the gap between the feet was twice hip width, a "V".
     const mk = (d) => supineFloor({ arms: floorArms, legs: { L: { ...straightLeg(legDir(d, -1.2, 'L')), footLocal: [15, 0, 0] }, R: { ...straightLeg(legDir(d, -1.2, 'R')), footLocal: [15, 0, 0] } } });
     return { keys: [mk(86), mk(172)], effort: lift(0.25), camera: CAM.floor, props: [] };
   },
@@ -248,21 +248,21 @@ export const CORE = {
     if (id === 'ab_wheel_rollout') {
       const mk = (lean, thigh, arms) => onKnees(buildPose({ axial: { pelvis: [lean, 0, 0] }, legs: kneeling(thigh), arms }));
       return {
-        // Uzanışta kollar baş üstünde düz, eller tekerleğin saplarında. Hedef, eski kapalı formun avucu gerçekte koyduğu (testle doğrulanmış) yer: eski hedef ıskalamaya göre yazılmıştı.
+        // Fully reached: arms straight overhead, hands on the wheel handles. The target is where the old closed form actually put the palm (test-verified): the old target was written to allow for its miss.
         keys: [mk(70, 8, bothArms(W([-0.04, -1, 0.1]))), mk(82, -55, bothArms(reach([0.26, 0.875, 0.08], [0, -1, 0])))],
         effort: lift(0.35), camera: CAM.floor, props: [{ type: 'roller', attach: 'hands' }],
       };
     }
     if (id === 'mountain_climber') {
-      // Yüksek plank: kollar düz ve dünyada dik (avuçlar omuzların altında). Destek bacağı düz, kalçadan CLIMB.hip bükük (kalça
-      // hafif yukarıda: geçen diz yere sürtmez), ayak ucu matta; gövde eğimi destek ayağının ucu mata değecek kadar çözülür ve bütün
-      // anahtarlarda aynıdır: yalnız sürülen bacak oynar, destek ayağı kımıldamaz. Sürülen diz göğse gelir (kalça CLIMB.drive, kaval
-      // geriye-yukarı). Bacak bir ara anahtardan geçer (kalça yarı bükük, kaval yukarı): eklem uzayında düz geçişte ayak matın 10 cm
-      // içinden geçiyordu. Sekiz anahtar: sol diz içte → sol ara → iki ayak yerde → sağ ara → sağ diz içte → sağ ara → iki ayak yerde →
-      // sol ara; her evrede en az bir ayak yerde, bacaklar yarım döngü farkla. Eskiden iki anahtar vardı, gövde eğimi sabit 15°'ydi:
-      // ayaklar her evrede matın 6–42 cm üstünde, kalça fleksiyonu en çok 29° (yüzme gibi; 2026-12-18 kullanıcı). Test: floor-support.test.js.
-      // Kol kemikleri bağlama duruşunda dışa eğik (el omzun 10 cm dışında sarkar): kolun yanal yönü bilek omzun CLIMB.wrist dışına
-      // gelene dek düzeltilir.
+      // High plank: arms straight and vertical in the world (palms under the shoulders). Support leg straight, hip flexed CLIMB.hip (hips
+      // slightly up: the passing knee does not drag), toes on the mat; torso tilt is solved so the support toe touches the mat and is the same in
+      // all keys: only the driven leg moves, the support foot stays put. The driven knee comes to the chest (hip CLIMB.drive, shin
+      // back-up). The leg passes through a middle key (hip half flexed, shin up): with a straight joint-space transition the foot went 10 cm
+      // through the mat. Eight keys: left knee in → left middle → both feet down → right middle → right knee in → right middle → both feet down →
+      // left middle; at least one foot on the floor in every phase, legs half a cycle apart. There used to be two keys and a fixed 15° torso tilt:
+      // feet 6–42 cm above the mat in every phase, hip flexion 29° at most (like swimming; 2026-12-18 user feedback). Test: floor-support.test.js.
+      // In the bind pose the arm bones angle outward (hand hangs 10 cm outside the shoulder): the lateral direction of the arm is corrected until the
+      // wrist is CLIMB.wrist outside the shoulder.
       const armsOf = (dx) => bothArms(W([dx, -1, 0]));
       let dx = 0;
       for (let i = 0; i < 4; i++) { const F = fk(prone({ arms: armsOf(dx) })); dx += (F.pos.upperarm_L.x + CLIMB.wrist - F.pos.hand_L.x) / 0.55; }
@@ -279,19 +279,19 @@ export const CORE = {
       };
     }
     if (params.body === 'quadruped') {
-      // Stomach vacuum: dört ayak üstünde, nefes verilip karın içe çekilir: göğüs kafesi kalkar, sırt hafif yuvarlanır. Karın duvarının
-      // kendisi oynatılamıyor (karında kemik yok: model sınırı); görünen kısım gövde pozu (denetim stomach_vacuum #1, 2026-12-19: üç evre
-      // aynı görünüyordu). Boyun hafif açık: baş omurgayla aynı çizgide, bakış yere (eskiden baş omuz çizgisinin altına sarkıyordu, #2).
+      // Stomach vacuum: on all fours, exhale and draw the belly in: rib cage lifts, back rounds slightly. The abdominal wall itself
+      // cannot be moved (no bones in the belly: model limit); what shows is the torso pose (review stomach_vacuum #1, 2026-12-19: the three phases
+      // looked the same). Neck slightly extended: head in line with the spine, eyes on the floor (before, the head drooped below the shoulder line, #2).
       const head = { neck: [-20, 0, 0], head: [-6, 0, 0] };
       return { keys: [quadruped({ axial: head }), quadruped({ axial: { spine: [14, 0, 0], chest: [10, 0, 0], ...head } })], effort: hold(0.5), camera: CAM.floor, props: [] };
     }
-    // Ön kol plank: durarak tutma. Dirsekler omuzların altında, ön kollar matta paralel (hafif içe), avuçlar aşağı;
-    // vücut omuzdan topuğa düz, ayak parmakları yerde. Gövde eğimi ayak ucu (ayağın en alçak noktası, FOOT_HULL) matta olacak şekilde
-    // çözülür; eskiden ayak bileği yerden 8 cm'ye konuyordu, aşağı bakan ayak ucu matın 7 cm içindeydi.
-    // Ön kol kemik ekseni bilekten dirseğe ~12° dışa ve avuç yönüne kantlı (taşıma açısı): yön ona göre düzeltilir.
+    // Forearm plank: static hold. Elbows under the shoulders, forearms parallel on the mat (slightly inward), palms down;
+    // body straight from shoulder to heel, toes on the floor. Torso tilt is solved so the toe tip (lowest point of the foot, FOOT_HULL) is on the mat;
+    // before, the ankle was placed 8 cm off the floor and the downward-pointing toes were 7 cm inside the mat.
+    // The forearm bone axis is canted ~12° out from wrist to elbow and toward the palm (carrying angle): the direction is corrected for it.
     const arms = bothArms(W([0.03, -1, 0], [-0.3, -0.22, 1]));
-    // Ayak 40° bükük: modelin ayağı tek parça (parmaklar bükülmez), ayak ucu matta, bilek ~13,5 cm (gerçekte parmaklar bükülü, topuk
-    // yukarıda; 25°'de bilek 16 cm'ye çıkıyordu).
+    // Foot flexed 40°: the model's foot is one piece (toes do not bend), toes on the mat, ankle ~13.5 cm (in reality toes bent, heel
+    // up; at 25° the ankle rose to 16 cm).
     const mk = (tilt) => place(prone({ arms, legs: bodyLegs([40, 0, 0]) }, tilt), { at: ['forearm_L', 'forearm_R'], y: PLANK_ELBOW_Y, z: 0.35 });
     const hold0 = mk(solve((t) => hullLow(fk(mk(t)), 'foot_L', FOOT_HULL) - TOE_Y, 0, 30));
     return { keys: [hold0, hold0], effort: hold(0.65), camera: CAM.floor, props: [], plantHands: true };
@@ -300,11 +300,11 @@ export const CORE = {
   side_plank(params = {}, id = '') {
     if (id === 'side_lying_lateral_crunch') return sideCrunch();
     if (id === 'lateral_hip_lift') return hipLift();
-    // Sağ ön kol üstünde yan plank, durarak tutma: dirsek omzun altında, ön kol matta öne doğru, avuç aşağı; üstteki (sol) el
-    // kalçada. Vücut omuzdan topuğa düz. Copenhagen: üstteki (sol) bacak iç bileğiyle sehpada, alttaki (sağ) bacak sehpanın
-    // altında, yerden kalkık; alttaki bacak sehpaya doğru kalkıp iner (adduksiyon), gövde yerinde kalır.
+    // Side plank on the right forearm, static hold: elbow under the shoulder, forearm forward on the mat, palm down; top (left) hand
+    // on the hip. Body straight from shoulder to heel. Copenhagen: top (left) leg on the bench at the inner ankle, bottom (right) leg under the
+    // bench, off the floor; the bottom leg lifts toward the bench and lowers (adduction), torso stays put.
     const cop = id === 'copenhagen_plank';
-    // Ön kol kemik ekseni taşıma açısı kadar kantlı: dünya yönü ona göre düzeltilir (bkz. plank).
+    // The forearm bone axis is canted by the carrying angle: the world direction is corrected for it (see plank).
     const arms = pair(reach([0.17, -0.14, -0.01], [1, 0, -0.5]), { upper: [0, -1, 0], fore: SIDE_FORE, frame: 'world' });
     const body = (tilt, bottom) => {
       const a = (90 - tilt) * Math.PI / 180;
@@ -315,43 +315,43 @@ export const CORE = {
     };
     const hands = { L: { shape: 'on_hips', palm: [-1, 0, 0] }, R: { shape: 'flat', palm: [0, -1, 0], frame: 'world' } };
     if (!cop) {
-      // Eğim: alttaki ayağın kenarı matta (ayağın en alçak noktası; eskiden ayak bileği 6 cm'de: ayak kenarı matın 4 cm içindeydi).
+      // Tilt: edge of the bottom foot on the mat (lowest point of the foot; before, ankle at 6 cm: foot edge 4 cm inside the mat).
       const tilt = solve((t) => hullLow(fk(body(t)), 'foot_R', FOOT_HULL) - TOE_Y, 0, 30);
       const k = body(tilt);
       return { keys: [k, k], effort: hold(0.65), camera: { azimuth: 5, elevation: 15, distance: 3.4, height: 0.45 }, props: [], hands };
     }
-    // Copenhagen: gövde yatay (sehpa omuz hizasının biraz üstünde), alttaki bacak sehpanın altında.
+    // Copenhagen: torso horizontal (bench slightly above shoulder level), bottom leg under the bench.
     const tilt = -3;
     const up = body(tilt, [1, -0.12, 0.02]);
     const down = body(tilt, [0.94, -0.36, 0.02]);
     const f = fk(up).pos.foot_L;
-    // Düz sehpa, altı boş (props.js open_bench): alttaki bacak minderin altından geçer.
+    // Flat bench, open underneath (props.js open_bench): the bottom leg passes under the pad.
     const props = [{ type: 'box', variant: 'open_bench', attach: 'fixed', pos: [f.x + 0.05, 0, f.z], size: [0.3, f.y - 0.06, 1.1] }];
     return { keys: [up, down], effort: hold(0.65), camera: { azimuth: 5, elevation: 15, distance: 3.4, height: 0.45 }, props, hands };
   },
 
   rotation(params = {}, id = '') {
     if (id === 'russian_twist') {
-      // Plaka iki yan kenarından (hands.js RIM_PLATE), karnın önünde; dönüşün ucunda gövde o yana hafif eğilir, plaka kalçanın yanına
-      // iner. Eskiden eller göğüs hizasında plakanın ön yüzünün ortasındaydı (denetim russian_twist #1–#2).
+      // Plate held at its two side edges (hands.js RIM_PLATE), in front of the belly; at the end of the turn the torso leans slightly that way and the plate
+      // comes down beside the hip. The hands used to be at chest height in the middle of the plate's front face (review russian_twist #1–#2).
       const arms = bothArms(reach([0.16, 0.04, 0.22], [1, -1, 0]));
       const l = (side) => ({ thigh: dir(120, 8, side), shin: dir(52, 3, side), footLocal: [20, 0, 0] });
-      // Kalça etiyle matta (kit.js restOn; eskiden kalça eklemi 10 cm'de, kalça eti matın 1,9 cm içindeydi).
+      // Buttocks on the mat (kit.js restOn; before, the hip joint was at 10 cm and the flesh 1.9 cm inside the mat).
       const mk = (t) => restOn(place(buildPose({ root: { rot: [-40, 0, 0] }, axial: { spine: [10, t / 2, t * -0.25], chest: [6, t, t * -0.25] }, arms, legs: { L: l('L'), R: l('R') } }), { at: ['thigh_L', 'thigh_R'], y: 0.1, z: 0 }));
       return { keys: [mk(-30), mk(30)], effort: (p) => 0.45 + 0.3 * Math.abs(Math.sin(2 * Math.PI * p)), camera: CAM.front, props: [{ type: 'plate', attach: 'hands' }] };
     }
     if (id === 'dumbbell_side_bend') {
-      // Boştaki sol kol serbestçe yere sarkar (dünya dikeyi: gövde yana eğilince de aşağı bakar, gövdeyle birlikte yana açılmaz).
-      // Eskiden el kulağın arkasındaydı.
+      // The free left arm hangs straight down (world vertical: stays pointing down as the torso bends, does not swing out with it).
+      // The hand used to be behind the ear.
       const mk = (b) => stand({ arms: pair(W([0.08, -1, 0.02]), W([0.06, -1, 0.02])), axial: { spine: [0, 0, b], chest: [0, 0, b * 0.8] } });
-      // Boştaki elde de avuç uyluğa (nötr).
+      // The free hand also has its palm to the thigh (neutral).
       return { keys: [mk(-10), mk(14)], effort: lift(0.25), camera: CAM.front, props: [{ type: 'dumbbell', attach: 'hand_R' }], hands: { L: { palm: [-1, 0, 0] } } };
     }
     if (id === 'band_torso_rotation' || id === 'machine_torso_rotation') {
-      // Gövde döndürme (Vinstrup ve ark. 2015: 'soldan sağa', kalça sabit, kollar bükülmez): gövde sola dönük başlar,
-      // sağa döner (bel ve sırt birlikte, toplam ~76°); leğen ve ayaklar yerinde. Lastikte ayakta, direk solda omuz hizasında,
-      // kollar düz ve yatay, iki el lastiği göğsün önünde birlikte tutar. Makinede oturur, eller omuzların önündeki dikey
-      // saplarda (dirsekler bükük, aşağı); sapların bağlı olduğu boyunduruk gövdeyle birlikte başın üstündeki eksende döner.
+      // Torso rotation (Vinstrup et al. 2015: 'left to right', hips fixed, arms do not bend): torso starts turned left,
+      // turns right (lumbar and thoracic together, ~76° total); pelvis and feet stay. With the band: standing, post on the left at shoulder height,
+      // arms straight and horizontal, both hands holding the band together in front of the chest. On the machine: seated, hands on the vertical handles
+      // in front of the shoulders (elbows bent, down); the yoke carrying the handles rotates with the torso about the axis above the head.
       const band = id === 'band_torso_rotation';
       const arms = band ? bothArms(reach([0.04, 0.26, 0.65], [1, -1, 0])) : bothArms(reach([0.19, 0.27, 0.34], [1, -1, -0.2]));
       const turn = (t) => ({ spine: [0, t * 0.45, 0], chest: [0, t * 0.55, 0] });
@@ -360,16 +360,16 @@ export const CORE = {
       if (!band) return { keys, effort: lift(0.25), camera: CAM.front, props: [SEAT] };
       const F = fk(mk(0));
       const sh = F.pos.upperarm_L.clone().add(F.pos.upperarm_R).multiplyScalar(0.5);
-      // Direk solda omuz hizasında, omuzların 0,95 m önünde (gövde sola dönük başlarken lastiğe bakar). Eskiden 0,35 m öndeydi: sağa
-      // dönünce lastik sola-geriye çekiyor, sol ön kolun 2,8 cm içinden geçiyordu (çarpışma taraması 2026-12-19).
+      // Post on the left at shoulder height, 0.95 m in front of the shoulders (the torso starts turned left, facing the band). It used to be 0.35 m ahead: when
+      // turning right the band pulled left-back and went 2.8 cm through the left forearm (collision scan 2026-12-19).
       const anchor = [sh.x + 1.1, sh.y, sh.z + 0.95].map((v) => Math.round(v * 1e3) / 1e3);
       return { keys, effort: lift(0.25), camera: CAM.front, props: [{ type: 'band', attach: 'hands', anchor }] };
     }
     if (id === 'pallof_press') {
       const mk = (a) => stand({ legs: legs(8, -4, 'wide'), arms: bothArms(a) });
-      // Başlangıçta sap göğsün önünde, avuçlar ve sap (avuçtaki cep; D sapın çerçevesi ve kabloya giden halatlar avuçtan PALLOF_HANDLE
-      // öteye uzanır) göğse yalnız değer: hedefin öne uzaklığı vücut
-      // zarfından çözülür (zarf.js). Eskiden sabit 17 cm'ydi: sap göğsün 8 cm, eller 5 cm içindeydi (çarpışma taraması 2026-12-18).
+      // At the start the handle is in front of the chest; palms and handle (palm pocket; the D-handle frame and the ropes to the cable extend
+      // PALLOF_HANDLE beyond the palm) only touch the chest: the forward distance of the target is solved from the body
+      // hull (envelope.js). It used to be a fixed 17 cm: the handle was 8 cm and the hands 5 cm inside the chest (collision scan 2026-12-18).
       const near = (z) => reach([0.05, 0.17, z], [1, -1, -0.2]);
       const inChest = (z) => {
         const F = fk(mk(near(z))), pts = [];
@@ -377,20 +377,20 @@ export const CORE = {
           for (const p of handPoints(F, s)) pts.push({ p });
           pts.push({ p: gripPoint(F, s, new THREE.Vector3()), r: PALLOF_HANDLE });
         }
-        return zarfWorst(F, pts, ['chest', 'spine']).d - 0.005;
+        return envelopeWorst(F, pts, ['chest', 'spine']).d - 0.005;
       };
       return {
-        // Avuçlar sapın iki yanında (5 cm): eski hedefler (x 0,03–0,04) avuçları üst üste koyuyor, ara pozlarda eller çaprazlanıyordu.
+        // Palms on both sides of the handle (5 cm): the old targets (x 0.03–0.04) stacked the palms and the hands crossed in in-between poses.
         keys: [mk(near(inChest(0.17) > 0 ? solve(inChest, 0.17, 0.45) : 0.17)), mk(reach([0.05, 0.2, 0.6], [1, -1, 0]))],
-        // Makara göğüs hizasında, uzanmış ellerle göğsün arasında (z 0,5): eskiden göğüs ekleminin hizasındaydı (z 0,15), kablo yana
-        // giderken göğsün ve sağ ön kolun içinden geçiyordu.
+        // Pulley at chest height, between the outstretched hands and the chest (z 0.5): it used to be level with the chest joint (z 0.15), and the cable
+        // passed through the chest and right forearm on its way sideways.
         effort: lift(0.3, 0.35), camera: CAM.front, props: [{ type: 'cable', attach: 'hands', anchor: [-1.2, 1.25, 0.5] }],
       };
     }
-    // Woodchopper: tek sap iki elde, kollar hep uzun (dirsek hafif bükük); eller sağ üstte makaraya doğru uzanmışken gövde dönerek
-    // sol kalçanın önüne çapraz iner. Eskiden başlangıçta dirsekler 90° bükük, eller başın üstündeydi (lat pulldown gibi).
-    // Yüksek makara sağ omzun dışında, 55 cm önde: altta kablo sol kalçadan sağ ön kolun önünden geçer (makara 20 cm öndeyken sağ ön
-    // kolun 1,3 cm içinden geçiyordu; çarpışma taraması 2026-12-19).
+    // Woodchopper: one handle in both hands, arms long throughout (elbows slightly bent); with the hands reaching up right toward the pulley, the torso rotates
+    // and they come diagonally down in front of the left hip. It used to start with elbows bent 90°, hands above the head (like a lat pulldown).
+    // High pulley outside the right shoulder, 55 cm ahead: at the bottom the cable goes from the left hip past the front of the right forearm (with the pulley 20 cm ahead it went
+    // 1.3 cm through the right forearm; collision scan 2026-12-19).
     const body = (t, a) => stand({ legs: legs(10, -4, 'wide'), axial: { spine: [0, t * 0.6, 0], chest: [0, t, 0] }, arms: a });
     const mk = (t, mid, pole) => body(t, clasp((a) => body(t, a), mid, { L: pole, R: pole }));
     return {
@@ -410,28 +410,28 @@ export const CORE = {
       const b = quadruped({ arms: pair(armFwd, armDown), legs: { L: down('L'), R: back('R') } });
       return {
         keys: [neutral, a, neutral, b], effort: (p) => 0.35 + 0.35 * Math.abs(Math.sin(2 * Math.PI * p)), camera: CAM.floor, props: [],
-        // İlk yarıda sol bacak + sağ kol kalkar, ikinci yarıda sağ bacak + sol kol (kas boyaması o yarıda öbür yanı karartır).
+        // First half: left leg + right arm lift; second half: right leg + left arm (muscle colouring dims the other side in that half).
         work: { phases: [{ from: 0, to: 0.5, legs: 'L', arms: 'R' }, { from: 0.5, to: 1, legs: 'R', arms: 'L' }] },
       };
     }
-    // 45° sehpa: minder uylukların ön yüzünde, üst kenarı kalça ekleminin hemen altında (gövde minderin kenarından öne
-    // katlanır); gövde aşağıdan bacaklarla aynı çizgiye kalkar. Minder uyluğa paralel (42°), yüzü uyluk ekseninden 7,5 cm.
-    // Eskiden minder 25° yatık ve kalçanın 16 cm önündeydi: altta karın minderin içine giriyor, tepede uyluklar havada kalıyordu.
+    // 45° bench: pad on the front of the thighs, top edge just below the hip joint (torso folds forward over the pad edge);
+    // the torso rises from below into line with the legs. Pad parallel to the thigh (42°), its face 7.5 cm from the thigh axis.
+    // The pad used to be tilted 25° and 16 cm in front of the hips: at the bottom the belly went into the pad, at the top the thighs were in the air.
     const l = (side) => ({ ...straightLeg(dir(-45, 5, side)), footLocal: [-10, 0, 0] });
-    // Eller başın arkasında, dirsekler yanda (Wu ve ark. EMG ölçümündeki kol duruşu). Kollar göğüste çaprazken üst kol kendi ekseninde
-    // ~90° içe dönüyordu (avuç karşı omuza ancak böyle varır; dirsek yönüyle en az 86°): doğrusal deri bu dönmeyi deltoidde topluyor,
-    // omuz "burgu gibi" görünüyordu (denetim back_extension #3). Bu duruşta üst kol neredeyse dönmeden (≤ 5°) kalkar.
+    // Hands behind the head, elbows out (arm position in the Wu et al. EMG measurement). With arms crossed on the chest the upper arm rotated
+    // ~90° internally about its own axis (the palm only reaches the opposite shoulder that way; at least 86° with any elbow direction): linear skinning piled that twist in the deltoid,
+    // and the shoulder looked "wrung" (review back_extension #3). In this position the upper arm rises with almost no rotation (≤ 5°).
     const arms = bothArms(reach([0.06, 0.42, -0.05], [1, 0, 0]));
     const mk = (flex) => place(buildPose({ root: { rot: [45, 0, 0] }, axial: { pelvis: [flex, 0, 0], neck: [-10, 0, 0] }, arms, legs: { L: l('L'), R: l('R') } }), { at: ['thigh_L', 'thigh_R'], y: 0.95, z: 0 });
     return {
-      // Altta gövde minderin kenarından aşağı sarkar: kalça bacak çizgisinden ~92° bükülü (eskiden 67°: gövde yataya yalnız 24° eğikti).
+      // At the bottom the torso hangs down past the pad edge: hip flexed ~92° from the leg line (was 67°: torso only 24° from horizontal).
       keys: [mk(97), mk(0)], effort: lift(0.45), camera: CAM.side,
       props: [{ type: 'hyper', attach: 'fixed', pos: [0, 0, -0.099], padY: 0.74, tilt: 42, ankle: [-0.62, 0.34] }, { type: 'roller', attach: 'ankles', side: 'back' }],
     };
   },
 
   carry(params = {}, id = '') {
-    // Yürüyüş: adımlar sırayla; kollar yanda yükü taşır.
+    // Walking: steps in turn; arms carry the load at the sides.
     const step = (a, b) => ({ [a]: leg(22, -2, a), [b]: leg(-18, -30, b, { foot: [25, 0, 0] }) });
     const arms = bothArms(ARMS.side);
     if (id === 'plate_pinch') {
@@ -441,30 +441,30 @@ export const CORE = {
     const lean = params.unilateral ? { pelvis: [2, 0, 4], chest: [0, 0, 3] } : { pelvis: [2, 0, 0] };
     const mk = (a, b) => buildPose({ axial: lean, arms, legs: step(a, b) });
     const props = params.unilateral ? [{ type: 'dumbbell', attach: 'hand_R' }] : [{ type: 'dumbbell', attach: 'hand_L' }, { type: 'dumbbell', attach: 'hand_R' }];
-    // Nötr tutuş: avuçlar gövdeye bakar, dambılın sapı öne doğru (yana değil).
+    // Neutral grip: palms face the torso, dumbbell handle points forward (not sideways).
     return { keys: [mk('L', 'R'), mk('R', 'L')], effort: hold(0.7), camera: CAM.side, props, palmDir: [[-1, 0, 0]] };
   },
 
   neck(params = {}, id = '') {
-    // Boyun hareketleri gerçekteki gibi: sehpada yatarken minder omuzda biter, baş ve boyun boşta kalır; 5 kg'lık plaka
-    // havluyla alına (öne bükme), enseye (arkaya açma) ya da şakağa (yana bükme) yaslanır ve elle tutulur.
-    // Ayakta koşumda plaka başı saran kayıştan zincirle sarkar; eller dizlerde, sırt düz.
+    // Neck exercises as in real life: lying on a bench the pad ends at the shoulders, head and neck are free; a 5 kg plate wrapped in a
+    // towel rests on the forehead (flexion), back of the head (extension) or temple (lateral flexion) and is held by hand.
+    // In the standing harness the plate hangs by a chain from a strap around the head; hands on the knees, back flat.
     const neckBend = (x, z = 0) => ({ neck: [x * 0.6, 0, z * 0.6], head: [x * 0.4, 0, z * 0.4] });
     if (id === 'band_neck_rotation') {
       const handsOnThighs = bothArms(reach([0.2, -0.28, 0.3], [1, 0, 0]));
       const mk = (t) => seated({ arms: handsOnThighs, axial: { neck: [0, t * 0.6, 0], head: [0, t * 0.4, 0] } });
-      // Lastik yanda, alın hizasında bir direğe bağlı; baş lastiğin çektiği yandan öbür yana döner.
+      // Band tied to a post at the side, forehead height; the head turns away from the side the band pulls toward.
       const F = fk(mk(0));
       const strap = headPoint(F, STRAP.center);
       const anchor = [strap[0] + 0.85, strap[1], strap[2] + 0.1].map((v) => Math.round(v * 1e3) / 1e3);
       return { keys: [mk(30), mk(-40)], effort: lift(0.25), camera: { ...NECK_CAM, azimuth: 20, height: 1.0 }, props: [SEAT, { type: 'band', attach: 'head', anchor }] };
     }
     if (id === 'lateral_neck_flexion') {
-      // Sağ yanına yatmış: sol el plakayı sol şakakta tutar, sağ kol sehpanın önünden aşağı sarkar.
+      // Lying on the right side: left hand holds the plate on the left temple, right arm hangs down in front of the bench.
       const legsSide = { L: { ...straightLeg([1, 0.02, 0.05]), footLocal: [10, 0, 0] }, R: { ...straightLeg([1, -0.02, 0.05]), footLocal: [10, 0, 0] } };
       const body = (z, arms) => place(sideLying('R', { arms, legs: legsSide, axial: neckBend(0, z), rhythm: false }), { at: ['pelvis', 'chest'], y: 0.62, z: 0 });
       const lower = reach([0.12, 0.05, 0.55], [1, -1, 0]);
-      // Sol avuç plakanın dış yüzünde, üst yarısında (başın tepesine yakın): dirsek fazla kapanmaz.
+      // Left palm on the outer face of the plate, upper half (near the crown): the elbow does not close too much.
       const g = HEAD_GEAR.side.pos;
       const onPlate = [g[0] + HEAD_PLATE.t / 2 + 0.012, g[1] + 0.06, g[2]];
       const mk = (z) => {
@@ -474,20 +474,20 @@ export const CORE = {
       return {
         keys: [mk(15), mk(-35)], effort: lift(0.25), camera: { azimuth: 10, elevation: 16, distance: 2.8, height: 0.6 },
         props: [{ type: 'plate', attach: 'head', at: 'side' }, { type: 'pad', attach: 'under', side: 'right', end: 'shoulders' }],
-        // Sol avuç başa (plakaya) bakar, baş eğildikçe onunla döner (orientPalm 'head'). Eskiden el yalnız konumlanıyordu (reach), avuç
-        // yönü kolun kendi dönüşünde kalıyor, parmaklar plakanın 3,1 cm içine giriyordu (çarpışma taraması 2026-12-19).
+        // Left palm faces the head (plate) and turns with it as the head tilts (orientPalm 'head'). The hand used to be only positioned (reach), palm
+        // direction stayed at the arm's own rotation and the fingers went 3.1 cm into the plate (collision scan 2026-12-19).
         hands: { L: { palm: [-1, 0, 0], frame: 'head' } },
       };
     }
-    // Plakayı iki elle tutma: avuçlar plakanın iki yanında, dış yüzünde; dirsekler yana açık. Omuz kuşağı ritmi kapalı
-    // (rhythm: false): ritim omzu kaldırınca avuç plakadan 10 cm kayıyordu.
+    // Holding the plate with both hands: palms on both sides of the plate, on its outer face; elbows flared. Shoulder girdle rhythm off
+    // (rhythm: false): the rhythm raised the shoulder and slid the palm 10 cm off the plate.
     const holdPlate = (body, at) => {
       const g = HEAD_GEAR[at].pos, out = at === 'front' ? 1 : -1, x = HEAD_PLATE.r - 0.025, z = g[2] + out * (HEAD_PLATE.t / 2 + 0.012);
       const pole = at === 'front' ? [1, 0, 0] : [1, 0.5, 0.5];
       return handsOn(body, (F) => ({ L: headWorld(F, [g[0] + x, g[1], z]), R: headWorld(F, [g[0] - x, g[1], z]) }), { L: pole, R: pole });
     };
     if (params.body === 'prone') {
-      // Yüzüstü, minder omuzda biter: baş aşağı sarkar (öne bükük) ve enseden kalkar.
+      // Prone, pad ends at the shoulders: head hangs down (flexed) and lifts from the nape.
       const body = (f, arms) => place(prone({ legs: bodyLegs([20, 0, 0]), arms, axial: neckBend(f), rhythm: false }), { at: ['pelvis', 'chest'], y: 0.6, z: 0 });
       const mk = (f) => body(f, holdPlate((a) => body(f, a), 'back'));
       return {
@@ -496,7 +496,7 @@ export const CORE = {
       };
     }
     if (params.body === 'supine') {
-      // Sırtüstü, minder omuzda biter, ayaklar sehpada: baş geriye sarkar ve çene göğse gelir.
+      // Supine, pad ends at the shoulders, feet on the bench: head drops back and the chin comes to the chest.
       const feetUp = legs(130, -15, 'narrow');
       const body = (f, arms) => supineBench({ legs: feetUp, arms, axial: neckBend(f), rhythm: false });
       const mk = (f) => body(f, holdPlate((a) => body(f, a), 'front'));
@@ -505,9 +505,9 @@ export const CORE = {
         props: [{ type: 'plate', attach: 'head', at: 'front' }, { type: 'pad', attach: 'under', side: 'back', end: 'shoulders' }],
       };
     }
-    // Ayakta, boyun koşumu: dizler hafif bükük, kalçadan 45° öne eğik, sırt düz; eller dizlerin üstünde.
+    // Standing, neck harness: knees slightly bent, hinged 45° forward at the hips, back flat; hands on the knees.
     const body = (f, arms) => buildPose({ legs: legs(22, -10, 'shoulder'), arms, axial: { pelvis: [45, 0, 0], ...neckBend(f) } });
-    // Avuçlar diz kapağının hemen üstünde, uyluğun önünde.
+    // Palms just above the kneecap, on the front of the thigh.
     const onKnee = (F, s) => F.pos[`shin_${s}`].clone().lerp(F.pos[`thigh_${s}`], 0.15).add(new THREE.Vector3(0, 0.04, 0.07));
     const mk = (f) => body(f, handsOn((a) => body(f, a), (F) => ({ L: onKnee(F, 'L'), R: onKnee(F, 'R') }), { L: [1, 0, -0.4], R: [1, 0, -0.4] }));
     return { keys: [mk(30), mk(-40)], effort: lift(0.25), camera: NECK_CAM, props: [{ type: 'harness', attach: 'head' }] };

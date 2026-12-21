@@ -1,5 +1,5 @@
-// Sağ ve sol kalça kasları birbirinin içine girmez: leğen kemiğinin orta düzlemini (sagital) karşı tarafa geçen köşe
-// olmaz. Deri ağırlıkları en yakın kemikten verildiğinde karşı uyluğa bağlı köşeler squat'ta öbür yana kayıyordu.
+// Right and left glute muscles do not enter each other: no vertex crosses the mid (sagittal) plane of the pelvis bone
+// to the other side. When skin weights came from the nearest bone, vertices bound to the opposite thigh slid to the other side in the squat.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -18,7 +18,7 @@ describe('left and right glutes never cross the midline', async () => {
   const seg = boneSegments(BIND_POS);
   const glutes = meshes.filter((m) => /^gluteus_(maximus|medius|minimus)$/.test(m.key)).map((m) => {
     const c = { ...m, skinIndex: m.skinIndex.slice(), skinWeight: m.skinWeight.slice() };
-    // Sahnedeki ağırlık düzeltmelerinin aynısı (scene.js fixHipWeights).
+    // Same weight corrections as the scene (scene.js fixHipWeights).
     thighOwnsBelowHip(c.positions, c.skinIndex, c.skinWeight, jointOf, BIND_POS.thigh_L[1], c.side);
     ownSideLeg(c.skinIndex, c.skinWeight, jointOf, c.side);
     restrictWeights(c.positions, c.skinIndex, c.skinWeight, jointOf, allowedJoints(c.key, c.side), seg);
@@ -32,7 +32,7 @@ describe('left and right glutes never cross the midline', async () => {
       for (let i = 0; i < 24; i += 2) {
         const F = fk(samplePose(m.keys, i / 24));
         const mats = skinMatrices(F, jointOf);
-        // Leğenin yan ekseni ve merkezi.
+        // Pelvis side axis and centre.
         const lat = new THREE.Vector3(1, 0, 0).applyQuaternion(F.quat.pelvis), o = F.pos.pelvis;
         for (const g of glutes) {
           const p = skin(g, mats);

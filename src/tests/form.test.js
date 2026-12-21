@@ -1,4 +1,4 @@
-// Hareket biçimi: antrenör kaynaklarındaki form kurallarından ölçülebilenler (plan A3/A5).
+// Movement form: the measurable form rules from coaching sources (plan A3/A5).
 import { describe, it, expect } from 'vitest';
 import { CRATE_RUBBER } from '../motion/props.js';
 import * as THREE from 'three';
@@ -43,7 +43,7 @@ describe('plank: a still hold on the forearms', () => {
   });
 });
 
-/** Ayağın burun yönünün dışa açısı (derece, + = dışa). */
+/** Outward angle of the foot's toe direction (degrees, + = outward). */
 const footOut = (F, s) => {
   const t = new THREE.Vector3(0, 0, 1).applyQuaternion(F.quat[`foot_${s}`]);
   return Math.atan2(t.x * (s === 'L' ? 1 : -1), t.z) * 180 / Math.PI;
@@ -71,7 +71,7 @@ describe('sprint', () => {
     let seen = 0;
     for (const F of Fs) {
       const s = F.pos.foot_L.y < F.pos.foot_R.y ? 'L' : 'R';
-      if (F.pos[`foot_${s}`].y > 0.1) continue; // havada (uçuş evresi)
+      if (F.pos[`foot_${s}`].y > 0.1) continue; // in the air (flight phase)
       seen++;
       const a = footOut(F, s);
       expect(a, `${s} toe-out`).toBeGreaterThan(3);
@@ -79,8 +79,8 @@ describe('sprint', () => {
     }
     expect(seen).toBeGreaterThan(4);
   });
-  // Sprintte diz sürüşü yüksek: öndeki uyluk yataya yakın (dikeyden 75–100°); eskiden ~51°, koşu gibi görünüyordu (denetim sprint #1).
-  // Gövde dikeyden 10–20° önde (#2; eskiden ~8°).
+  // High knee drive in the sprint: the front thigh is close to horizontal (75–100° from vertical); it used to be ~51° and looked like jogging (visual review sprint #1).
+  // Torso 10–20° forward of vertical (#2; used to be ~8°).
   it('high knee drive: the front thigh comes up near horizontal; trunk leans forward 10–20°', () => {
     let top = 0;
     for (const F of Fs) for (const s of SIDES) {
@@ -108,7 +108,7 @@ describe('banded lateral walk', () => {
   const Fs = frames(id, 12);
   it('hands rest on the hips: palm on the waist, at the iliac crest', () => {
     for (const F of Fs) for (const s of SIDES) {
-      // Gövde yana yürür: el leğene göre ölçülür.
+      // The torso walks sideways: the hand is measured relative to the pelvis.
       const g = F.pos[`hand_${s}`].clone().sub(F.pos.pelvis).add(F.pos.pelvis.clone().setX(0));
       const sx = s === 'L' ? 1 : -1;
       expect(g.x * sx, `${s} hand at the side of the waist`).toBeGreaterThan(0.12);
@@ -118,21 +118,21 @@ describe('banded lateral walk', () => {
     }
   });
   it('side steps: one foot steps out while the other stays planted, then the other follows; the feet never come together', () => {
-    // Denetim banded_lateral_walk #1 (2026-12-19): iki ayak simetrik açılıp kapanıyordu, yürüme yoktu; evre 0'da ayaklar bitişikti.
+    // Visual review banded_lateral_walk #1 (2026-12-19): the two feet opened and closed symmetrically, there was no walking; at phase 0 the feet were together.
     const D = frames(id, 48);
     const gap = D.map((F) => F.pos.foot_L.x - F.pos.foot_R.x);
     expect(Math.min(...gap), 'feet stay apart (band taut)').toBeGreaterThan(0.26);
     expect(Math.max(...gap) - Math.min(...gap), 'the stance widens and narrows').toBeGreaterThan(0.15);
-    // Yana yer değiştirme: leğen bir yöne en az 20 cm gider.
+    // Lateral displacement: the pelvis travels at least 20 cm in one direction.
     const px = D.map((F) => F.pos.pelvis.x);
     expect(Math.max(...px) - Math.min(...px), 'the body travels sideways').toBeGreaterThan(0.2);
-    // Her anda en az bir ayak yerde ve kımıldamıyor (adım atan ayak havada, öbürü basar).
+    // At every moment at least one foot is on the floor and not moving (the stepping foot is in the air, the other one supports).
     for (let i = 0; i < D.length; i++) {
       const a = D[i], b = D[(i + 1) % D.length];
       const still = SIDES.some((s) => a.pos[`foot_${s}`].distanceTo(b.pos[`foot_${s}`]) < 0.012 && a.pos[`foot_${s}`].y < 0.075);
       expect(still, `${i}: a planted foot`).toBe(true);
     }
-    // Adım atan ayak yerden kalkar.
+    // The stepping foot lifts off the floor.
     for (const s of SIDES) expect(Math.max(...D.map((F) => F.pos[`foot_${s}`].y)), `${s} foot lifts`).toBeGreaterThan(0.09);
   });
   it('half squat: knees bent 55–90°, hips flexed, every phase', () => {
@@ -154,7 +154,7 @@ describe('banded lateral walk', () => {
       placeProp(obj, { pos: (j, out) => out.copy(F.pos[j]), quat: (j, out) => out.copy(F.quat[j]) });
       const p = loop.geometry.attributes.position;
       const box = new THREE.Box3().setFromBufferAttribute(p);
-      // Halka iki bacağın dışından geçer: iki dizin x'ini kapsar, diz hizasının biraz üstünde.
+      // The loop goes around the outside of both legs: it covers both knees' x, slightly above knee level.
       for (const s of SIDES) {
         const k = F.pos[`shin_${s}`];
         expect(box.min.x, s).toBeLessThan(k.x);
@@ -201,8 +201,8 @@ describe('side plank and Copenhagen plank', () => {
   });
 });
 
-// Rack pull: bar diz altında desteğe (blok) oturmuş başlar, orta ayağın üstünde dik çıkar. Eskiden destek yoktu (bar havada), bar
-// orta ayağın ~20 cm önünde başlayıp kalkarken 10 cm geri kayıyordu, dizler fazla bükük, kalça alçaktı (denetim rack_pull #1, #2, #4).
+// Rack pull: the bar starts resting on a support (block) below the knee and rises vertically over mid-foot. There used to be no support (bar in the air), the bar
+// started ~20 cm in front of mid-foot and slid back 10 cm while rising, the knees were too bent, the hips low (visual review rack_pull #1, #2, #4).
 describe('rack pull: the bar starts on blocks just below the knees and rises straight over the mid-foot', () => {
   const m = motionOf('rack_pull');
   const barOf = (F) => gripPoint(F, 'L', v()).add(gripPoint(F, 'R', v())).multiplyScalar(0.5);
@@ -235,8 +235,8 @@ describe('barbell pulls from the floor: the bar travels in front of the knees, c
         const bar = gripPoint(F, 'L', v()).add(gripPoint(F, 'R', v())).multiplyScalar(0.5);
         for (const s of SIDES) {
           const knee = F.pos[`shin_${s}`], ankle = F.pos[`foot_${s}`];
-          if (bar.y > knee.y + 0.12 || bar.y < ankle.y) continue; // bar dizin hizasında ya da altında
-          // Kaval kemiğinin ön yüzü (eklem merkezinden ~5 cm önde) bar hizasında; bar (yarıçap 1,4 cm) onun önünde.
+          if (bar.y > knee.y + 0.12 || bar.y < ankle.y) continue; // bar at or below knee level
+          // The front face of the shin bone (~5 cm in front of the joint centre) is at the bar; the bar (radius 1.4 cm) is in front of it.
           const t = (bar.y - ankle.y) / (knee.y - ankle.y);
           const shinZ = ankle.z + Math.min(1, Math.max(0, t)) * (knee.z - ankle.z);
           expect(bar.z - shinZ, `${id} ${s} bar in front of the shin/knee at y=${bar.y.toFixed(2)}`).toBeGreaterThan(0.065);
@@ -248,8 +248,8 @@ describe('barbell pulls from the floor: the bar travels in front of the knees, c
 });
 
 describe('stomach vacuum', () => {
-  // Denetim stomach_vacuum (2026-12-19): #1 üç evre aynı görünüyordu; #2 baş-boyun öne sarkıktı. Karın duvarının içe çekilmesi modelde
-  // gösterilemiyor (karında kemik yok: model sınırı); görünen kısım gövde pozu: göğüs kafesi kalkar, sırt hafif yuvarlanır.
+  // Visual review stomach_vacuum (2026-12-19): #1 the three phases looked the same; #2 head and neck drooped forward. Drawing in of the abdominal wall cannot
+  // be shown in the model (no bone in the abdomen: model limit); what shows is the torso pose: the rib cage rises, the back rounds slightly.
   const Fs = frames('stomach_vacuum', 16);
   it('the rib cage visibly lifts when the belly is drawn in (≥ 3 cm)', () => {
     const ys = Fs.map((F) => F.pos.chest.y);

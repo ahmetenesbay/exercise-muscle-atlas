@@ -8,7 +8,7 @@ const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
 const N = 48;
 const frames = (m) => Array.from({ length: N }, (_, i) => fk(samplePose(m.keys, i / N)));
 const toe = (F, s) => F.pos[`foot_${s}`].clone().add(F.pos[`foot_${s}`].clone().set(0, -0.05, 0.14).applyQuaternion(F.quat[`foot_${s}`]));
-/** Nokta kutunun içinde mi (kenarlardan `pad` içeride). */
+/** Is the point inside the box (`pad` in from the edges). */
 const inside = (p, box, pad = 0.01) => {
   const [cx, , cz] = box.pos, [w, h, d] = box.size;
   return Math.abs(p.x - cx) < w / 2 - pad && p.y < h - pad && Math.abs(p.z - cz) < d / 2 - pad;
@@ -42,7 +42,7 @@ describe('feet stay put and legs stay out of the box', () => {
       expect(f.pos.foot_L.distanceTo(p0)).toBeLessThan(0.035);
       for (const p of [...along(f.pos.shin_R, f.pos.foot_R), toe(f, 'R'), ...along(f.pos.thigh_R, f.pos.shin_R)]) expect(inside(p, box)).toBe(false);
     }
-    // Altta arka ayak yerde, üstte kutunun üstünde.
+    // Back foot on the floor at the bottom, on top of the box at the top.
     expect(F[0].pos.foot_R.y).toBeLessThan(0.08);
     expect(F[N / 2].pos.foot_R.y).toBeGreaterThan(box.size[1]);
   });

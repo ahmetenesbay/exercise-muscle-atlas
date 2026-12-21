@@ -1,4 +1,4 @@
-// Testler için: pozlanmış vücudun bütün köşelerini (kas, tendon, kemik) en ağır bağlı eklemleriyle birlikte gezer.
+// For tests: walks all vertices of the posed body (muscle, tendon, bone) with their most heavily bound joints.
 import { loadBody, skinMatrices, skin } from './body-model.js';
 import { fixMuscleWeights } from '../../skin-weights.js';
 
@@ -11,7 +11,7 @@ async function body() {
     fixMuscleWeights(c.name, c.positions, c.skinIndex, c.skinWeight, b.jointOf);
     return c;
   });
-  // Köşenin en ağır bağlı eklemi (ör. el / ön kol köşelerini ayırmak için).
+  // The vertex's most heavily bound joint (e.g. to separate hand / forearm vertices).
   const main = meshes.map((m) => {
     const out = new Array(m.positions.length / 3);
     for (let i = 0; i < out.length; i++) {
@@ -25,8 +25,8 @@ async function body() {
 }
 
 /**
- * Pozdaki bütün köşeler: her köşe için cb(x, y, z, mesh, eklem).
- * @param {{ pos: object, quat: object }} F fk çıktısı
+ * All vertices in the pose: cb(x, y, z, mesh, joint) for each vertex.
+ * @param {{ pos: object, quat: object }} F fk output
  * @param {(x: number, y: number, z: number, mesh: { name: string }, joint: string) => void} cb
  */
 export async function eachVertex(F, cb) {

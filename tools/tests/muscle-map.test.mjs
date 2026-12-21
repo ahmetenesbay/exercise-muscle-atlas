@@ -56,7 +56,7 @@ describe('classifyTendon', () => {
   it('maps the Achilles tendon and IT band to non-clickable tendon keys', () => {
     expect(classifyTendon('Calcaneal_tendonl')).toEqual({ key: 'calcaneal_tendon', side: 'L' });
     expect(classifyTendon('Iliotibial_tractr')).toEqual({ key: 'iliotibial_tract', side: 'R' });
-    // Avuç ve taban zarı el/ayak kaslarını örten opak bir levha gibi görünüyor: alınmaz.
+    // Palmar and plantar aponeuroses look like an opaque sheet covering the hand/foot muscles: not taken.
     expect(classifyTendon('Palmar_aponeurosisl')).toBeNull();
     expect(classifyTendon('Biceps_brachii_muscle')).toBeNull();
     expect(TENDONS.map((t) => t.key)).toEqual(['calcaneal_tendon', 'iliotibial_tract']);

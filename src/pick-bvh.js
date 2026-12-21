@@ -1,16 +1,16 @@
-// Hızlı ışın testi: üçgenleri sınır kutusu ağacına (BVH) dizer. Bağlama duruşunda üzerine gelme
-// her fare hareketinde 1,6 milyon üçgeni tek tek denemesin diye.
+// Fast ray test: puts the triangles in a bounding volume hierarchy (BVH), so that hovering in the bind pose does not
+// test 1.6 million triangles one by one on every mouse move.
 
 const LEAF = 8;
 
 /**
- * @param {Float32Array} pos köşe konumları (x,y,z ...)
- * @param {ArrayLike<number>|null} index üçgen köşe indeksleri (yoksa ardışık üçlüler)
+ * @param {Float32Array} pos vertex positions (x,y,z ...)
+ * @param {ArrayLike<number>|null} index triangle vertex indices (consecutive triples if absent)
  * @returns {{ min: number[], max: number[], nodes: Float32Array, meta: Int32Array, tris: Float32Array }}
  */
 export function buildBvh(pos, index) {
   const n = index ? Math.floor(index.length / 3) : Math.floor(pos.length / 9);
-  // Üçgen köşeleri düz dizide: [ax ay az bx by bz cx cy cz]
+  // Triangle vertices in a flat array: [ax ay az bx by bz cx cy cz]
   const tri = new Float32Array(n * 9);
   for (let t = 0; t < n; t++) {
     for (let k = 0; k < 3; k++) {
@@ -27,7 +27,7 @@ export function buildBvh(pos, index) {
   const order = new Uint32Array(n);
   for (let i = 0; i < n; i++) order[i] = i;
 
-  // Düğüm: kutu (6 float) + meta [sol çocuk ya da -1, başlangıç, sayı]
+  // Node: box (6 floats) + meta [left child or -1, start, count]
   const boxes = [];
   const metas = [];
   function bounds(start, count) {
@@ -43,7 +43,7 @@ export function buildBvh(pos, index) {
     return b;
   }
   function select(start, end, kth, axis) {
-    // Quickselect: order[start..end) içinde kth elemanı ağırlık merkezine göre yerine koy.
+    // Quickselect: put the kth element of order[start..end) in place by centroid.
     let lo = start, hi = end - 1;
     while (lo < hi) {
       const pv = cen[order[(lo + hi) >> 1] * 3 + axis];
@@ -74,11 +74,11 @@ export function buildBvh(pos, index) {
     const r = build(start + half, count - half);
     metas[id * 3] = l;
     metas[id * 3 + 1] = r;
-    metas[id * 3 + 2] = 0; // iç düğüm
+    metas[id * 3 + 2] = 0; // inner node
     return id;
   }
   if (n > 0) build(0, n);
-  // Üçgenleri ağaç sırasına göre yeniden diz: yaprak [start, start+count) doğrudan okunur.
+  // Reorder the triangles in tree order: leaf [start, start+count) is read directly.
   const tris = new Float32Array(n * 9);
   for (let i = 0; i < n; i++) tris.set(tri.subarray(order[i] * 9, order[i] * 9 + 9), i * 9);
   const nodes = new Float32Array(boxes);
@@ -86,7 +86,7 @@ export function buildBvh(pos, index) {
   return { min: all.slice(0, 3), max: all.slice(3), nodes, meta: new Int32Array(metas), tris };
 }
 
-/** Işın ile kutu: giriş mesafesi ya da Infinity. */
+/** Ray vs box: entry distance or Infinity. */
 function boxHit(nodes, i, ox, oy, oz, ix, iy, iz, best) {
   const b = i * 6;
   let t1 = (nodes[b] - ox) * ix, t2 = (nodes[b + 3] - ox) * ix;
@@ -100,7 +100,7 @@ function boxHit(nodes, i, ox, oy, oz, ix, iy, iz, best) {
 }
 
 /**
- * En yakın pozitif vuruş mesafesi (d birim vektörse metre), yoksa Infinity. Çift yüzlü.
+ * Nearest positive hit distance (metres if d is a unit vector), otherwise Infinity. Double-sided.
  * @param {ReturnType<typeof buildBvh>} bvh
  * @param {number[]} o @param {number[]} d
  */
@@ -140,7 +140,7 @@ export function rayBvh(bvh, o, d) {
     const l = meta[m], r = meta[m + 1];
     const tl = boxHit(nodes, l, ox, oy, oz, ix, iy, iz, best);
     const tr = boxHit(nodes, r, ox, oy, oz, ix, iy, iz, best);
-    // Yakın olan önce açılsın (yığının üstüne en son konur).
+    // Open the nearer one first (pushed onto the stack last).
     if (tl <= tr) { if (tr !== Infinity) stack.push(r); if (tl !== Infinity) stack.push(l); }
     else { if (tl !== Infinity) stack.push(l); if (tr !== Infinity) stack.push(r); }
   }
@@ -148,8 +148,8 @@ export function rayBvh(bvh, o, d) {
 }
 
 /**
- * Işının `maxT`'den yakın bütün kesişmeleri (mesafeler, sırasız; d birim vektörse metre). Çift yüzlü. Örtme tablosu (cover.js)
- * ışın boyunca katmanları sayar: en yakın vuruş yetmez.
+ * All intersections of the ray closer than `maxT` (distances, unsorted; metres if d is a unit vector). Double-sided. The cover table (cover.js)
+ * counts layers along the ray: the nearest hit is not enough.
  * @param {ReturnType<typeof buildBvh>} bvh
  * @param {number[]} o @param {number[]} d @param {number} maxT
  * @param {number[]} [out]

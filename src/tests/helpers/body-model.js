@@ -1,6 +1,6 @@
-// Testler için: yayımlanan modeli (public/model/body.glb) Node'da okur ve kas mesh'lerini bağlama
-// duruşunda metre cinsinden köşeler, üçgenler ve deri ağırlıklarıyla verir. Pozlanmış köşeler
-// sahnedeki gibi doğrusal deri (linear blend skinning) ile hesaplanır.
+// For tests: reads the published model (public/model/body.glb) in Node and returns the muscle meshes in the bind
+// pose as vertices in metres, triangles and skin weights. Posed vertices are computed with linear blend skinning
+// as in the scene.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
@@ -27,7 +27,7 @@ export async function loadBody() {
     jointOf ??= joints.map((j) => j.getName().replace(/^j__/, ''));
     const ibm = skin.getInverseBindMatrices();
     const m0 = new THREE.Matrix4().fromArray(ibm.getElement(0, []));
-    // Bağlama duruşunda eklem dünya matrisi = öteleme(eklem merkezi); köşe(m) = J0 · IBM0 · köşe.
+    // In the bind pose the joint world matrix = translation(joint centre); vertex(m) = J0 · IBM0 · vertex.
     const toWorld = new THREE.Matrix4().makeTranslation(...BIND_POS[jointOf[0]]).multiply(m0);
     for (const prim of node.getMesh().listPrimitives()) {
       const P = prim.getAttribute('POSITION'), J = prim.getAttribute('JOINTS_0'), Wt = prim.getAttribute('WEIGHTS_0');
@@ -47,14 +47,14 @@ export async function loadBody() {
       meshes.push({ name, kind: { m: 'muscle', t: 'tendon', b: 'bone' }[mm?.[1]] ?? 'bone', key: mm?.[2] ?? null, side: mm?.[3] ?? null, positions, index, skinIndex, skinWeight });
     }
   }
-  // Sahnenin iskeleti gibi: üst kol yardımcı kemikleri (twist-bones.js) eklem listesinin sonunda.
+  // Like the scene's skeleton: upper arm helper bones (twist-bones.js) at the end of the joint list.
   jointOf = [...jointOf, ...TWIST_JOINTS];
   cache = { jointOf, meshes };
   return cache;
 }
 
 /**
- * Eklem dünya dönüşümlerinden (fk; üst kol yardımcı kemikleri withTwist ile) deri matrisleri: köşe' = R_j (köşe − bağ_j) + konum_j.
+ * Skin matrices from the joint world transforms (fk; upper arm helper bones via withTwist): vertex' = R_j (vertex − bind_j) + pos_j.
  * @param {{ pos: Record<string, THREE.Vector3>, quat: Record<string, THREE.Quaternion> }} F
  * @param {string[]} jointOf
  * @returns {THREE.Matrix4[]}
@@ -65,7 +65,7 @@ export function skinMatrices(F, jointOf) {
     .multiply(new THREE.Matrix4().makeTranslation(-b[0], -b[1], -b[2])); });
 }
 
-/** Doğrusal deri: pozlanmış köşeler. */
+/** Linear skinning: posed vertices. */
 export function skin(mesh, mats, out = new Float32Array(mesh.positions.length)) {
   const { positions: p, skinIndex: si, skinWeight: sw } = mesh;
   const e = mats.map((m) => m.elements);
@@ -85,7 +85,7 @@ export function skin(mesh, mats, out = new Float32Array(mesh.positions.length)) 
   return out;
 }
 
-/** Kapalı yüzeyin işaretli hacmi (açık yüzeyde yaklaşık; oran için yeterli). */
+/** Signed volume of a closed surface (approximate on an open surface; good enough for a ratio). */
 export function volume(pos, index) {
   let v = 0;
   for (let t = 0; t < index.length; t += 3) {
@@ -97,7 +97,7 @@ export function volume(pos, index) {
   return v / 6;
 }
 
-/** Yüzey alanı (açık yüzeyde de anlamlı). */
+/** Surface area (meaningful on an open surface too). */
 export function area(pos, index) {
   let s = 0;
   for (let t = 0; t < index.length; t += 3) {
@@ -109,7 +109,7 @@ export function area(pos, index) {
   return s / 2;
 }
 
-/** Mesh'in benzersiz kenarları (köşe çiftleri). */
+/** The mesh's unique edges (vertex pairs). */
 export function edges(index) {
   const seen = new Set(), out = [];
   for (let t = 0; t < index.length; t += 3) for (let k = 0; k < 3; k++) {
@@ -121,7 +121,7 @@ export function edges(index) {
   return Uint32Array.from(out);
 }
 
-/** Uzunluğu `limit` katından fazla değişen (uzayan ya da kısalan) kenarların oranı. */
+/** Fraction of edges whose length changes by more than the factor `limit` (stretched or shortened). */
 export function stretch(p0, p1, E, limit = 1.6) {
   let bad = 0;
   const hi = limit * limit, lo = 1 / hi;

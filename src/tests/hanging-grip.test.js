@@ -1,5 +1,5 @@
-// Bara asılan hareketler (body: hanging): tutuş noktaları dünyada sabit, gövde ellerin altında hareket eder; bar iskeletin
-// kirişinde / dip barlarının üstünde durur. Eskiden hanging leg raise'de bar ellerle birlikte öne kayıp kirişten ayrılıyordu (17 cm).
+// Movements hanging from a bar (body: hanging): the grip points are fixed in the world, the torso moves below the hands; the bar rests on the
+// frame beam / on top of the dip bars. In the hanging leg raise the bar used to slide forward with the hands and leave the beam (17 cm).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';

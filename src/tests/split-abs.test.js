@@ -6,7 +6,7 @@ import catalog from '../data/exercises.json';
 import { allowedJoints } from '../muscle-joints.js';
 
 describe('splitIndexByHeight', () => {
-  // İki üçgen: biri y=0..0.1'de, biri y=0.5..0.6'da.
+  // Two triangles: one at y=0..0.1, one at y=0.5..0.6.
   const pos = new Float32Array([0, 0, 0, 1, 0, 0, 0, 0.1, 0, 0, 0.5, 0, 1, 0.5, 0, 0, 0.6, 0]);
   const index = new Uint32Array([0, 1, 2, 3, 4, 5]);
   it('puts each triangle on the side of the cut its centre lies on', () => {
@@ -31,7 +31,7 @@ describe('upper and lower rectus abdominis', async () => {
       const { upper, lower } = splitIndexByHeight(m.index, m.positions, cut, (x, y) => y);
       expect(upper.length + lower.length).toBe(m.index.length);
       expect(upper.length / m.index.length).toBeGreaterThan(0.35);
-      // Alt yarı daha kısa ve mesh orada seyrek: üçgenlerin ~%18'i.
+      // The lower half is shorter and its mesh sparse: ~18% of the triangles.
       expect(lower.length / m.index.length).toBeGreaterThan(0.12);
     }
   });
@@ -54,7 +54,7 @@ describe('data uses the two halves', () => {
     expect(catalog.sit_up.emg.rectus_abdominis_lower.pct).toBe(44);
   });
   it('a lower-only measurement stays on the lower half (ab wheel)', () => {
-    // Alt karın değeri üst karına kopyalanmaz; üst karının değeri (varsa) başka bir ölçümden gelir.
+    // The lower abs value is not copied to the upper abs; the upper abs value (if any) comes from another measurement.
     const { rectus_abdominis_lower: low, rectus_abdominis_upper: up } = catalog.ab_wheel_rollout.emg;
     expect(low.pct).toBe(140);
     if (up) expect(up.src === low.src && up.pct === low.pct).toBe(false);

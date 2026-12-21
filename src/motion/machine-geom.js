@@ -1,46 +1,46 @@
-// Kızaklı makinelerin sabit geometrisi: hareket pozu (patterns) ile makine (equipment.js / machines.js) aynı değerleri kullanır.
-// Eskiden kızak yönü hareketin ayak / kalça yolundan türetiliyordu: aynı leg press iki harekette 53° ve 40°, hack squat'ın kızağı
-// 59° ve ters yönde (öne doğru yükselen) çıkıyordu (denetim makine kıyası B, M1). Gerçek makinelerde kızak açısı sabittir.
+// Fixed geometry of the sled machines: the movement pose (patterns) and the machine (equipment.js / machines.js) use the same values.
+// The sled direction used to be derived from the movement's foot / hip path: the same leg press came out at 53° and 40° in two exercises, and the
+// hack squat sled at 59° and reversed (rising toward the front) (visual review, machine comparison B, M1). On real machines the sled angle is fixed.
 
 const S = Math.SQRT1_2;
-/** 45° leg press: kızak öne-yukarı 45° (sırt pedine dik: kişi kızak doğrultusunda iter). */
+/** 45° leg press: sled goes forward-up at 45° (perpendicular to the back pad: the person pushes along the sled). */
 export const LEG_PRESS_RAIL = Object.freeze([0, S, S]);
 /**
- * 45° hack squat (Hammer Strength "45-degree pressing angle"): kızak kişinin arkasına doğru yükselir; sırt pedi kızağa paralel,
- * gövde pede yaslı (sabit 45° geride). İnişte kalça kızak boyunca aşağı-öne iner, dizler öne çıkar; ayaklar öndeki eğimli platformda.
+ * 45° hack squat (Hammer Strength "45-degree pressing angle"): the sled rises toward the back of the person; the back pad is parallel to the sled,
+ * the torso rests on the pad (fixed 45° back). On the way down the hips move down-forward along the sled, knees come forward; feet on the angled platform in front.
  */
 export const HACK = Object.freeze({
-  /** Kızak yönü (yukarı uç): yukarı ve geriye. */
+  /** Sled direction (upper end): up and back. */
   rail: Object.freeze([0, S, -S]),
-  /** Gövdenin dikeyden geriye yatıklığı (°): kızakla aynı. */
+  /** Torso lean back from vertical (°): same as the sled. */
   lean: 45,
-  /** Ayak platformunun eğimi (°): parmak ucu tarafı yukarıda (Hammer 8° ayarlı). */
+  /** Foot platform tilt (°): toe side up (Hammer, set to 8°). */
   plate: 8,
-  /** Platformun topuk kenarının yerden yüksekliği (m). */
+  /** Height of the platform's heel edge above the floor (m). */
   plateY: 0.1,
-  /** Leğenin kızak boyunca inişi (m): tepede diz ~20°, altta ~105° bükük. */
+  /** Pelvis travel along the sled (m): knee bent ~20° at the top, ~105° at the bottom. */
   travel: 0.3,
 });
 
 /**
- * Oturarak calf makinesinin basamağı: ayağın ön tabanı (metatars başları) basamakta, topuk basamağın arka kenarının gerisinde boşta
- * sarkar (eskiden yerde düz alçak plaka: topuk inemiyordu).
+ * Seated calf machine step: the balls of the feet (metatarsal heads) are on the step, the heels hang free behind the
+ * step's back edge (it used to be a flat low plate on the floor: the heel could not drop).
  */
 export const CALF_STEP = Object.freeze({
-  /** Basamağın üst yüzünün yerden yüksekliği (m). */
+  /** Height of the step's top face above the floor (m). */
   top: 0.1,
-  /** Basamağın arka kenarı: ayağın yerel z'sinde (bilekten öne, m) tabanın bu noktasının 1 cm gerisi. */
+  /** Back edge of the step: in the foot's local z (m forward of the ankle), 1 cm behind this point of the sole. */
   edge: 0.08,
 });
 
 /**
- * Oturarak tibialis makinesinin topuk plakası: çerçeve 3 cm + kauçuk 0,8 cm; topuklar bu yüzde durur, ön ayak kalkar (eskiden topuk
- * zemindeydi, plaka ayağın içinden geçiyordu: denetim seated_tibialis_raise #1).
+ * Heel plate of the seated tibialis machine: 3 cm frame + 0.8 cm rubber; the heels rest on this face and the forefoot lifts (the heel used to be
+ * on the floor and the plate went through the foot: visual review, seated_tibialis_raise #1).
  */
 export const TIB_HEEL_Y = 0.036;
 
 /**
- * Dips istasyonu: barlar arası 0,55 m (ProsourceFit 0,50–0,67 m; ev / ticari dips barları 0,50–0,60 m). Eller barlara göre konur;
- * eskiden barlar elin x'inden türüyordu (0,29 m, omuzların içinde: kollar gövdeye yapışık, ayaklar arka dikmelere giriyordu).
+ * Dip station: 0.55 m between the bars (ProsourceFit 0.50–0.67 m; home / commercial dip bars 0.50–0.60 m). The hands are placed to fit the bars;
+ * the bars used to be derived from the hand's x (0.29 m, inside the shoulders: arms stuck to the torso, feet went into the rear uprights).
  */
 export const DIP_BAR_HALF = 0.275;

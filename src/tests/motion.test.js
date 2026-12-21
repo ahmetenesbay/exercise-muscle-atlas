@@ -7,12 +7,12 @@ import { createPlayer, BLEND_SECONDS } from '../motion/player.js';
 import { createState } from '../state.js';
 
 const rad = THREE.MathUtils.degToRad, deg = THREE.MathUtils.radToDeg;
-/** Eklemin yerel açısıyla döndürülmüş "aşağı" (segment) yönü. */
+/** "Down" (segment) direction rotated by the joint's local angle. */
 const seg = (e) => new THREE.Vector3(0, -1, 0).applyEuler(new THREE.Euler(rad(e[0]), rad(e[1]), rad(e[2]), EULER_ORDER));
-/** Sagital düzlemde öne doğru açı (derece): + = segment öne (+z) gider. */
+/** Forward angle in the sagittal plane (degrees): + = the segment goes forward (+z). */
 const forward = (e) => { const v = seg(e); return deg(Math.atan2(v.z, -v.y)); };
 const elevation = (e) => deg(Math.acos(-seg(e).y));
-/** Kolun göğse göre yönü: köprücük (skapulohumeral ritim) ile omuz ekleminin bileşkesi. */
+/** Arm direction relative to the chest: clavicle (scapulohumeral rhythm) combined with the shoulder joint. */
 const armSeg = (p, s) => new THREE.Vector3(0, -1, 0).applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(...(p.joints[`clavicle_${s}`] ?? [0, 0, 0]).map(rad), EULER_ORDER))
   .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...p.joints[`upperarm_${s}`].map(rad), EULER_ORDER))));
 const armElevation = (p, s) => deg(Math.acos(-armSeg(p, s).y));
@@ -81,8 +81,8 @@ describe('overhead press', () => {
   it('starts with shoulder flexion ≤ 30', () => {
     expect(forward(op.keys[0].joints.upperarm_L)).toBeLessThanOrEqual(30);
   });
-  // Bar sabit genişlikte tutulur (rigid.js, ~50 cm); modelin kolu bağlama duruşunda ~9° dışa kantlı olduğundan
-  // kilitlenmede kemik ekseni dikeyden ~20° açıktır (omuz genişliğinin dışında tutuş). Eşik 155°.
+  // The bar is held at a fixed width (rigid.js, ~50 cm); the model's arm is angled ~9° outward in the bind pose, so
+  // at lockout the bone axis is ~20° off vertical (grip wider than the shoulders). Threshold 155°.
   it('reaches shoulder flexion ≥ 155 at the top', () => {
     expect(armElevation(top, 'L')).toBeGreaterThanOrEqual(155);
     expect(armElevation(top, 'R')).toBeGreaterThanOrEqual(155);
@@ -186,7 +186,7 @@ describe('state playback', () => {
   });
 });
 
-// ---- Bütün katalog ----
+// ---- Whole catalog ----
 import catalog from '../data/exercises.json';
 import { PATTERN_IDS } from '../catalog.js';
 import { FOREARM } from '../motion/patterns.js';
@@ -195,8 +195,8 @@ import { fk } from '../motion/fk.js';
 const SIDE_JOINTS = ['clavicle_L', 'upperarm_L', 'forearm_L', 'hand_L'];
 const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
 /**
- * Göğüs çerçevesinde sol avucun konumu: modelin ileri kinematiği, avuç bilekten ön kol doğrultusunda 7,5 cm (kit.js reach ile aynı).
- * Eskiden kemikler düz sayılıyordu (omuz + kol yönleri × uzunluk); modelin kol kemikleri eğik olduğundan bu 10–15 cm yanılıyordu.
+ * Position of the left palm in the chest frame: the model's forward kinematics, palm 7.5 cm from the wrist along the forearm (same as kit.js reach).
+ * Bones used to be taken as straight (shoulder + arm directions × length); the model's arm bones are slanted, so this was off by 10–15 cm.
  */
 function palmL(pose) {
   const F = fk(pose);
@@ -227,13 +227,13 @@ describe('every catalogue exercise animates', () => {
       expect(Array.isArray(m.props)).toBe(true);
     });
   }
-  // Koşar gibi sallanan ya da gövde eğilirken yere doğru sarkan boştaki kol hariç.
+  // Excluding the free arm that swings as in running or hangs towards the floor as the torso bends.
   const ARM_SWING = new Set(['cable_knee_drive', 'single_leg_romanian_deadlift', 'dumbbell_side_bend']);
   it('unilateral exercises keep the resting (left) arm still', () => {
     for (const [id, e] of Object.entries(catalog)) {
-      if (!e.params.unilateral || ARM_SWING.has(id)) continue; // koşar gibi kol sallanan hareketler hariç
+      if (!e.params.unilateral || ARM_SWING.has(id)) continue; // movements where the arm swings as in running are excluded
       const m = motionOf(id), keys = m.keys;
-      // Dinlenen kol çalışan kolun öbürü (side_lying_internal_rotation: alttaki sol kol çalışır, sağ dinlenir).
+      // The resting arm is the other one from the working arm (side_lying_internal_rotation: the bottom left arm works, the right rests).
       const rest = m.work?.arms === 'L' ? 'R' : 'L';
       for (const j of SIDE_JOINTS.map((x) => x.replace(/_L$/, `_${rest}`))) for (const k of keys) {
         const a = keys[0].joints[j] ?? [0, 0, 0], b = k.joints[j] ?? [0, 0, 0];
@@ -257,8 +257,8 @@ describe('pattern sanity', () => {
       expect(b.f.distanceTo(a.f), `heel ${i}`).toBeLessThan(0.03);
     }
   });
-  // Eskiden "eller her anda başın üstünde" (göğüs ekleminin 0,45 m üstü) isteniyordu: bu, tepede çenenin barın 10 cm altında
-  // kalmasını şart koşuyordu. Doğru tepede bar çene hizasında, avuç omzun ~10 cm üstünde (back-pull.test.js); altta kollar tam yukarıda.
+  // It used to require "hands above the head at all times" (0.45 m above the chest joint): that forced the chin to stay 10 cm below the bar
+  // at the top. At a correct top the bar is at chin level, the palm ~10 cm above the shoulder (back-pull.test.js); at the bottom the arms are fully overhead.
   it('pull-up keeps the hands above the shoulders throughout, overhead in the hang', () => {
     const keys = motionOf('pull_up').keys;
     for (const k of keys) expect(palmL(k).y).toBeGreaterThan(0.3);
@@ -285,7 +285,7 @@ describe('pattern sanity', () => {
 
 describe('limb twist', () => {
   it('a nearly straight leg is not twisted about its own axis', () => {
-    // Bug: ayakta duruşta uyluk 90° kendi ekseninde dönüyordu (diz yana bükülüyordu).
+    // Bug: in the standing pose the thigh was rotated 90° about its own axis (the knee bent sideways).
     for (const k of PATTERNS.squat({ load: 'barbell' }).keys) {
       expect(Math.abs(k.joints.thigh_L[1])).toBeLessThan(25);
       expect(Math.abs(k.joints.thigh_R[1])).toBeLessThan(25);
@@ -343,7 +343,7 @@ describe('bar props stay horizontal in the hands', () => {
     bar.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(bar);
     const size = box.getSize(new THREE.Vector3());
-    expect(size.x).toBeGreaterThan(1.0); // yatay (x boyunca) 1.3 m
+    expect(size.x).toBeGreaterThan(1.0); // 1.3 m horizontally (along x)
     expect(size.y).toBeLessThan(0.1);
   });
 });
@@ -379,8 +379,8 @@ describe('blend continuity', () => {
 });
 
 describe('switching exercises never teleports a limb', () => {
-  // Hızlı ama düzgün bir geçiş adımları çan eğrisi gibi büyütüp küçültür; sıçrama ise bir karede
-  // adımın aniden büyümesidir. İkisini ayırmak için ardışık iki adımın farkına bakılır.
+  // A fast but smooth transition grows and shrinks the steps like a bell curve; a jump is a step suddenly growing
+  // within one frame. To tell them apart, the difference between two consecutive steps is checked.
   it('per-frame step of every joint changes smoothly across many A→B switches', async () => {
     const { fk } = await import('../motion/fk.js');
     const ids = Object.keys(catalog);

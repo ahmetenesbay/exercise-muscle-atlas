@@ -1,5 +1,5 @@
-// İki elle tutulan plaka (russian twist) iki yan kenarından kavranır (denetim russian_twist #1, 2026-12-19: eller plakanın ön yüzünün
-// ortasında, parmaklar birbirine geçmiş, ön kol plakanın içinden geçiyor görünüyordu; #2: plaka göğüs hizasında, gövdeden kopuk).
+// A plate held with both hands (russian twist) is gripped by its two side rims (visual review russian_twist #1, 2026-12-19: hands in the middle of the plate's
+// front face, fingers interlocked, forearm appearing to pass through the plate; #2: plate at chest height, detached from the torso).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';

@@ -1,7 +1,7 @@
-// Çakışma: vücut kemik başına kapsüllerle temsil edilir. Her hareketin 24 evresinde
-//  - bar (iki elle tutulan düz alet) bacak ve gövde kapsüllerine girmez,
-//  - ön kol / el gövdenin içine girmez (yüzeye değebilir).
-// Yarıçaplar modelin kas yüzeyinden ölçülen en küçük kalınlıklardır (gerçekte yumuşak doku biraz ezilir).
+// Collision: the body is represented by one capsule per bone. In 24 phases of every movement
+//  - the bar (a straight implement held with both hands) does not enter the leg and torso capsules,
+//  - the forearm / hand does not go into the torso (it may touch the surface).
+// The radii are the smallest thicknesses measured from the model's muscle surface (real soft tissue compresses a little).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -14,7 +14,7 @@ import { gripPoint } from '../motion/hands.js';
 const ids = Object.keys(catalog);
 const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
 
-/** İki doğru parçası arasındaki en kısa uzaklık. */
+/** Shortest distance between two line segments. */
 export function segSeg(p1, q1, p2, q2) {
   const d1 = q1.clone().sub(p1), d2 = q2.clone().sub(p2), r = p1.clone().sub(p2);
   const a = d1.dot(d1), e = d2.dot(d2), f = d2.dot(r);
@@ -48,11 +48,11 @@ const capsules = (F) => {
   out.push(['belly', F.pos.pelvis, F.pos.spine, TORSO]);
   return out;
 };
-/** İki elle tutulan düz, sert çubuklar: halter, EZ bar, kablo barı, barfiks barı. */
+/** Straight, rigid bars held with both hands: barbell, EZ bar, cable bar, pull-up bar. */
 const BARS = ['barbell', 'ez_bar', 'handle_bar', 'pullup_bar'];
 
 describe('a held bar never passes through the legs or the trunk', () => {
-  // Kablo barı da (wide_grip_seated_cable_row'da çekiş sonunda bar karnın içinden geçiyordu) ve bel (leğen → bel omuru) de sayılır.
+  // The cable bar counts too (in wide_grip_seated_cable_row the bar went through the belly at the end of the pull), as does the waist (pelvis → lumbar vertebra).
   const barred = ids.filter((id) => motionOf(id).props.some((p) => p.attach === 'hands' && BARS.includes(p.type)));
   it('finds the bar exercises', () => expect(barred.length).toBeGreaterThan(25));
   for (const id of barred) {
@@ -61,7 +61,7 @@ describe('a held bar never passes through the legs or the trunk', () => {
       for (let i = 0; i < 24; i++) {
         const F = fk(samplePose(m.keys, i / 24));
         const a = gripPoint(F, 'L', new THREE.Vector3()), b = gripPoint(F, 'R', new THREE.Vector3());
-        // Bar avuçlar arasında (dışarıdaki kısım plakaya kadar vücuttan uzakta).
+        // Bar between the palms (the part outside is away from the body up to the plate).
         for (const [name, p, q, r] of capsules(F)) {
           expect(segSeg(a, b, p, q), `${id} phase ${i}: bar inside ${name}`).toBeGreaterThan(r + BAR_R - 0.005);
         }
@@ -70,9 +70,9 @@ describe('a held bar never passes through the legs or the trunk', () => {
   }
 });
 
-// Gövdenin ön yüzü kapsülden derindedir (karın omurganın ~14 cm önünde): bar eksene göre dışarıda görünüp karnın içinde kalabilir.
-// Ön yüz modelden okunur (bağlama duruşu, orta hattın ±8 cm'si, 2 cm'lik yükseklik dilimlerinde en öndeki kas köşesi). Barın ortası
-// en yakın gövde kemiğinin (leğen/bel/göğüs) çerçevesinde bağlama duruşuna taşınır ve o yükseklikteki ön yüzle karşılaştırılır.
+// The front of the torso is deeper than the capsule (the belly is ~14 cm in front of the spine): a bar can look outside relative to the axis and still be inside the belly.
+// The front surface is read from the model (bind pose, most anterior muscle vertex in 2 cm height slices within ±8 cm of the midline). The middle of the bar
+// is carried into the bind pose in the frame of the nearest torso bone (pelvis/waist/chest) and compared with the front surface at that height.
 describe('a bar held in both hands never sinks into the front of the trunk', async () => {
   const { meshes } = await loadBody();
   const front = new Map();
@@ -85,7 +85,7 @@ describe('a bar held in both hands never sinks into the front of the trunk', asy
       if (p[i + 2] > (front.get(b) ?? -1)) front.set(b, p[i + 2]);
     }
   }
-  /** Barın ortasının gövde ön yüzünden önde kaldığı mesafe (m; eksi: gövdenin içinde), gövdenin önünde değilse null. */
+  /** How far the middle of the bar is in front of the torso's front surface (m; negative: inside the torso), null if not in front of the torso. */
   const gapOf = (F, M) => {
     let j = 'pelvis';
     for (const k of ['spine', 'chest']) if (M.clone().sub(F.pos[k]).applyQuaternion(F.quat[k].clone().invert()).y >= 0) j = k;
@@ -95,7 +95,7 @@ describe('a bar held in both hands never sinks into the front of the trunk', asy
   };
   const barMid = (F) => gripPoint(F, 'L', new THREE.Vector3()).add(gripPoint(F, 'R', new THREE.Vector3())).multiplyScalar(0.5);
   for (const id of ids.filter((x) => motionOf(x).props.some((p) => p.attach === 'hands' && BARS.includes(p.type)))) {
-    // Bar göğse/karına değebilir (bench'te göğse iner, inverted row'da göğüs bara gelir): yumuşak doku ≤ 1 cm ezilir.
+    // The bar may touch the chest/belly (it comes down to the chest in the bench, the chest comes to the bar in the inverted row): soft tissue compresses ≤ 1 cm.
     it(id, () => {
       const m = motionOf(id);
       for (let i = 0; i < 24; i++) {

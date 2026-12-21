@@ -1,21 +1,21 @@
-// Hareket kalıplarının ortak araçları: yönler, kol ters kinematiği, hazır vücut duruşları, zorlanma eğrileri.
+// Shared tools for movement patterns: directions, arm inverse kinematics, preset body poses, effort curves.
 import * as THREE from 'three';
 import { buildPose, quat, euler } from './pose.js';
 import { place, fk } from './fk.js';
 import { FLAT_HAND_DEPTH, FOOT_HULL as SOLE_HULL, hullLow as soleLow } from './hulls.js';
-import { zarfLowest } from './zarf.js';
+import { envelopeLowest } from './envelope.js';
 
 export { buildPose, place };
 
 /**
- * İki taban aynı düzlemde (ayak plakası: leg press): her ayak, tabanının normali (ayağın yerel +y'si) iki normalin leğen yanına dik
- * ortalamasına çakışacak en küçük açıyla döner. Dizler dışa açık bükülünce kaval yana yatar ve sabit ayak açısıyla iki taban
- * ~22° "V" çiziyordu; plaka tek ayağa göre dönünce öbür tabanın parmakları plakanın içinden çıkıyordu (denetim leg_press #1).
+ * Both soles in one plane (footplate: leg press): each foot turns by the smallest angle that makes its sole normal (foot local +y) match
+ * the average of the two normals, perpendicular to the pelvis side axis. With knees flared, the shin tilts sideways and with a fixed foot angle the two soles
+ * made a ~22° "V"; when the plate turned to one foot, the other sole's toes stuck out through the plate (review leg_press #1).
  */
 /**
- * Tek ayak düz zeminde / kutuda durur: taban normali (ayağın yerel +y'si) dünya yukarısına en küçük açıyla döner, poz dikeyde ve
- * ileri-geri kayarak tabanın en alçak noktası `y`'ye, ayak bileği `z`'ye gelir (plant null). Eskiden step up'ta kutudaki ayak bilek
- * yüksekliğiyle konuyordu: diz büküldükçe taban eğiliyor, ayak kutunun 4 cm içine giriyordu (çarpışma taraması 2026-12-18).
+ * One foot on flat ground / a box: the sole normal (foot local +y) turns to world up by the smallest angle, and the pose slides vertically and
+ * fore-aft so the lowest point of the sole lands at `y` and the ankle at `z` (plant null). Before, in step up the foot on the box was placed by
+ * ankle height: as the knee bent the sole tilted and the foot went 4 cm into the box (collision scan 2026-12-18).
  */
 export function footOn(pose, s, y, z) {
   const F = fk({ ...pose, plant: null });
@@ -43,20 +43,20 @@ export function flatSoles(pose) {
 const D2R = Math.PI / 180;
 
 /**
- * Aşağıdan başlayıp `fwd` derece öne (+z), `out` derece yana açılan birim yön.
+ * Unit direction starting downward, swung `fwd` degrees forward (+z) and `out` degrees to the side.
  * side: 'L' → +x, 'R' → -x.
  */
 export function dir(fwd, out = 0, side = 'L') {
   const s = side === 'L' ? 1 : -1;
   const f = fwd * D2R, o = out * D2R;
-  // Yana açıklık uyluk öne 90°yi geçince ters dönmesin (eskiden cos f ile çarpılıyordu: dizler içe kapanıp çaprazlanıyordu).
+  // Abduction must not reverse when the thigh passes 90° forward (it used to be multiplied by cos f: knees closed in and crossed).
   return [s * Math.sin(o) * Math.abs(Math.cos(f)), -Math.cos(f) * Math.cos(o), Math.sin(f) * Math.cos(o)];
 }
 
 /**
- * Bacak yönü: öne `fwd` derece, yanal kayma sabit (x = sin(out)). dir()'de yana açıklık açısı sabit tutulunca
- * uyluk yataya yaklaştıkça yanal kayma sıfıra iner: çömelirken ayaklar içe kayar. Burada diz ve ayak
- * yatayda sabit kalır (ayak yerinde durur, diz ayağın üstünde).
+ * Leg direction: `fwd` degrees forward, lateral offset constant (x = sin(out)). In dir(), holding the abduction angle fixed
+ * makes the lateral offset shrink to zero as the thigh approaches horizontal: feet slide inward when squatting. Here the knee and foot
+ * stay put horizontally (foot stays in place, knee over the foot).
  */
 export function legDir(fwd, out = 0, side = 'L') {
   const s = side === 'L' ? 1 : -1;
@@ -64,39 +64,39 @@ export function legDir(fwd, out = 0, side = 'L') {
   return [s * x, -Math.cos(f) * k, Math.sin(f) * k];
 }
 
-/** Sol kol tanımını sağ kola aynalar (x ekseni). */
+/** Mirrors a left arm definition to the right arm (x axis). */
 export const mirror = (v) => (v ? [-v[0], v[1], v[2]] : v);
 export const mirrorArm = (a) => ({ ...a, upper: mirror(a.upper), fore: mirror(a.fore), hint: mirror(a.hint) });
 export const bothArms = (L) => ({ L, R: mirrorArm(L) });
-/** İki kol ayrı: ikisi de sol kol gibi yazılır, sağ aynalanır. */
+/** Two separate arms: both are written like the left arm, the right one is mirrored. */
 export const pair = (L, R) => ({ L, R: mirrorArm(R) });
-/** Dünya çerçevesinde kol (yönler doğrudan yere göre). */
+/** Arm in the world frame (directions relative to the floor). */
 export const W = (upper, fore = upper, hint) => ({ upper, fore, hint, frame: 'world' });
 
-/** Çan eğrisi: evre p'de, merkez c, genişlik w. */
+/** Bell curve: at phase p, centre c, width w. */
 export const bell = (p, c, w) => Math.exp(-(((p - c) / w) ** 2));
 
 const STANCE_OUT = { narrow: 3, seat: 6, shoulder: 8, wide: 16, sumo: 24 };
 const FOOT_YAW = { narrow: 5, seat: 12, shoulder: 15, wide: 25, sumo: 35 };
 
-/** Simetrik bacaklar: uyluk ve kaval yönleri (derece, dünya çerçevesi). */
+/** Symmetric legs: thigh and shin directions (degrees, world frame). */
 export function legs(thighFwd, shinFwd, stance = 'shoulder', kneeOut = 0) {
   const out = STANCE_OUT[stance] ?? 8;
   const yaw = FOOT_YAW[stance] ?? 15;
   const leg = (side) => ({ thigh: legDir(thighFwd, out + kneeOut, side), shin: legDir(shinFwd, out * 0.4, side), footYaw: yaw });
   return { L: leg('L'), R: leg('R') };
 }
-/** Tek bacak (yana açıklık 8°). */
+/** Single leg (abduction 8°). */
 export const leg = (thighFwd, shinFwd, side, extra = {}) => ({ thigh: legDir(thighFwd, 8, side), shin: legDir(shinFwd, 3, side), footYaw: 12, ...extra });
-/** Düz bacak, verilen dünya yönünde. */
+/** Straight leg in the given world direction. */
 export const straightLeg = (d, extra = {}) => ({ thigh: d, shin: d, ...extra });
 
-// ---- Kollar: avuç hedefinden iki kemikli ters kinematik ----
-// Ölçüler modelden (metre, göğüs ekleminin çerçevesinde; sol taraf).
+// ---- Arms: two-bone inverse kinematics from a palm target ----
+// Dimensions from the model (metres, in the chest joint frame; left side).
 export const SHOULDER_L = [0.165, 0.275, 0.017];
 export const UPPER_ARM = 0.302;
-export const FOREARM = 0.253 + 0.075; // dirsekten avuca (aletler avuca takılır)
-/** Barın sırttaki yeri (trapez üstü), göğüs çerçevesinde. props.js 'back' ile aynı nokta. */
+export const FOREARM = 0.253 + 0.075; // elbow to palm (equipment attaches to the palm)
+/** Position of the bar on the back (top of trapezius), chest frame. Same point as props.js 'back'. */
 export const BACK_BAR = [0, 0.293, -0.072];
 
 const sub = (a, b) => a.map((v, i) => v - b[i]);
@@ -107,8 +107,8 @@ const len = (a) => Math.sqrt(dot(a, a));
 const unit = (a) => scale(a, 1 / len(a));
 
 /**
- * Kapalı formlu iki kemikli çözüm: kemikleri omuz→dirsek→avuç doğrusu sayar. Modelin kemikleri eğik olduğundan avuç hedefin
- * 10–15 cm uzağına düşer; yalnız reach() içinde ilk tahmin olarak kullanılır.
+ * Closed-form two-bone solution: treats the bones as the shoulder→elbow→palm line. The model's bones are angled, so the palm lands
+ * 10–15 cm from the target; used only as the first guess inside reach().
  */
 function reachLine(palm, pole) {
   const t = sub(palm, SHOULDER_L);
@@ -120,12 +120,12 @@ function reachLine(palm, pole) {
   const sinA = Math.sqrt(Math.max(0, 1 - cosA ** 2));
   const upper = add(scale(tu, cosA), scale(n, sinA));
   const elbow = scale(upper, UPPER_ARM);
-  // hint: ön kolun büküldüğü yön (dirsek kutbunun tersi); kol neredeyse düzken düzlemi o belirler.
+  // hint: direction the forearm bends toward (opposite of the elbow pole); when the arm is nearly straight it defines the plane.
   return { upper, fore: unit(sub(scale(tu, d), elbow)), hint: scale(n, -1) };
 }
 /**
- * Sol avucun (bilek + ön kol yönünde 7,5 cm) ve omuz ekleminin göğüs çerçevesindeki gerçek yeri: kol modelin kemikleriyle kurulup
- * ölçülür. Omuz sabit değil: kol kalktıkça köprücük de kalkar (buildPose omuz ritmi), baş üstünde omuz ~1 cm yükselir.
+ * Real position of the left palm (wrist + 7.5 cm along the forearm) and shoulder joint in the chest frame: the arm is built with the model's bones
+ * and measured. The shoulder is not fixed: as the arm rises the clavicle rises too (buildPose shoulder rhythm), overhead the shoulder rises ~1 cm.
  */
 function armOf(arm) {
   const F = fk(buildPose({ arms: { L: arm } }));
@@ -134,7 +134,7 @@ function armOf(arm) {
   return { palm: toChest(F.pos.hand_L.clone().addScaledVector(f, FOREARM - 0.253)), shoulder: toChest(F.pos.upperarm_L.clone()) };
 }
 let ARM_REACH = 0;
-/** Kol düzken avucun omuzdan uzaklığı (eğik kemiklerle ~0,625 m), 4 mm pay bırakılarak: dirsek ~6° yumuşak bükük kalır (tam kilitte anahtarlar arası ara pozlar dirseği ters büküyordu). */
+/** Palm distance from the shoulder with a straight arm (~0.625 m with angled bones), minus a 4 mm margin: the elbow stays softly bent ~6° (at full lockout in-between poses bent the elbow backward). */
 function armReach() {
   if (!ARM_REACH) {
     const a = armOf({ upper: [0, -1, 0], fore: [0, -1, 0], hint: [0, 0, 1] });
@@ -144,18 +144,18 @@ function armReach() {
 }
 
 /**
- * Sol avucu göğüs çerçevesinde `palm` noktasına götüren kol yönleri; dirsek `pole` yönüne itilir. Avuç hedefe ≤ 1 mm oturur
- * (varılamayan hedefte kol düz, hedefe doğru uzanır).
- * Kapalı form (reachLine) kemikleri omuz→dirsek→avuç doğrusu sayar; modelin kol kemikleri bağlama duruşunda eğik (omuz→dirsek 9°,
- * dirsek→bilek 12° dışa) ve bu eğiklik üst kolun kendi ekseninde dönmesiyle her yöne savrulur: avuç 10–15 cm ıskalıyordu (sehpada bar
- * köprücüğe iniyordu; katalogun 83 hareketinde aynı sapma). Burada kapalı formun hedefi, gerçek kolda ölçülen ıskalamaya göre
- * yinelenerek düzeltilir (göğüs çerçevesinde; kök ve gövde duruşu sonucu değiştirmez). Kural testi: reach-palm.test.js.
- * @returns {{ upper: number[], fore: number[], hint: number[] }} hint: ön kolun büküldüğü yön.
+ * Arm directions that bring the left palm to point `palm` in the chest frame; the elbow is pushed toward `pole`. The palm lands within 1 mm
+ * of the target (if unreachable the arm is straight, pointing at the target).
+ * The closed form (reachLine) treats the bones as the shoulder→elbow→palm line; the model's arm bones are angled in bind pose (shoulder→elbow 9°,
+ * elbow→wrist 12° outward), and this angle swings any way as the upper arm rotates about its own axis: the palm missed by 10–15 cm (on the bench the bar
+ * came down to the clavicle; same deviation in 83 exercises of the catalog). Here the closed-form target is corrected iteratively by the miss measured on the real
+ * arm (in the chest frame; root and torso pose do not change the result). Rule test: reach-palm.test.js.
+ * @returns {{ upper: number[], fore: number[], hint: number[] }} hint: direction the forearm bends toward.
  */
 export function reach(palm, pole = [1, -1, 0]) {
-  // Yön ve dirsek açısı ayrı düzeltilir. Uzaklık dirsek açısıyla düzeltilir (kiriş yöntemi): gerçek kolda avucun omuza uzaklığı açıyla
-  // doğrusal kısalır (ön kol eğik; düzde ~0,7 mm/°), kapalı formdaki uzaklık ise düze yakın neredeyse değişmez; tek vektörle düzeltme
-  // kol düze yakınken salınıyordu. Varılamayan hedef kolun erimine çekilir (o anki omuz ekleminden).
+  // Direction and elbow angle are corrected separately. Distance is corrected via the elbow angle (secant method): on the real arm the palm–shoulder distance shortens
+  // linearly with the angle (angled forearm; ~0.7 mm/° when straight), while the closed-form distance barely changes near straight; correcting with a single vector
+  // oscillated when the arm was nearly straight. An unreachable target is pulled to the arm's reach (from the current shoulder joint).
   const U = UPPER_ARM, Fo = FOREARM, R = armReach();
   const dOf = (th) => Math.sqrt(U * U + Fo * Fo + 2 * U * Fo * Math.cos(th));
   const d0 = Math.min(len(sub(palm, SHOULDER_L)), R);
@@ -169,7 +169,7 @@ export function reach(palm, pole = [1, -1, 0]) {
     const err = len(sub(q, scale(w, want)));
     if (!best || err < best.err) best = { r, err };
     if (err < 5e-4) break;
-    // dA/dθ < 0 (bükülen kol kısalır); kiriş ölçülemezse ya da tutarsızsa düzdeki eğim (~ -0,04 m/rad).
+    // dA/dθ < 0 (a bending arm gets shorter); if the secant cannot be measured or is inconsistent, use the slope at straight (~ -0.04 m/rad).
     let s = prev && Math.abs(th - prev.th) > 1e-5 ? (A - prev.A) / (th - prev.th) : -U * Fo * Math.sin(th) / dOf(th);
     if (!(s < -0.01)) s = -0.04;
     prev = { th, A };
@@ -178,7 +178,7 @@ export function reach(palm, pole = [1, -1, 0]) {
   }
   return best.r;
 }
-/** v'yi a'yı b'ye çeviren dönmeyle döndürür (Rodrigues). */
+/** Rotates v by the rotation that takes a to b (Rodrigues). */
 function rotateBy(v, a, b) {
   const k = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const s = len(k), c = dot(a, b);
@@ -189,8 +189,8 @@ function rotateBy(v, a, b) {
 }
 
 /**
- * Üst kol `upper` yönünde, ön kol `toward` yönüne `deg` derece bükük kol (göğüs çerçevesi). Dirsek açısı tam `deg` olur (iki anahtar
- * aynı açıyı taşırsa ara pozlarda da sabit kalır: fly, pullover).
+ * Arm with the upper arm along `upper`, forearm bent `deg` degrees toward `toward` (chest frame). The elbow angle is exactly `deg` (if two keys
+ * carry the same angle it stays constant in between too: fly, pullover).
  */
 export function bentArm(upper, toward, deg) {
   const u = unit(upper);
@@ -200,15 +200,15 @@ export function bentArm(upper, toward, deg) {
 }
 
 /**
- * Dirseği dayalı kol (dünya çerçevesi): `side` kolunun dirsek eklemi `elbow` noktasına (dünya) oturur, ön kol üst kolla `toward`
- * (dünya yönü) düzleminde bükülür. Döndürülen işlev bükülme açısını (derece) kol tanımına çevirir; bütün açılarda üst kol ve bükülme
- * düzlemi aynıdır, dirsek anahtarlarda da ara pozlarda da yerinde kalır. Üst kol yönü pozda ölçülerek düzeltilir: kemik eğik
- * (omuz→dirsek 9°), yönü verilen kolun dirseği hedeften 4–5 cm sapıyordu. Dirsek omuzdan üst kol boyundan uzaksa hedef doğrultusunda kalır.
- * Concentration curl: dirseğin arka yüzü iç uyluğa dayanır (kural testi braced-elbow.test.js).
- * @param {object} spec buildPose tanımı (bu kol hariç)
+ * Braced-elbow arm (world frame): the elbow joint of arm `side` sits at point `elbow` (world), the forearm bends in the plane of the upper arm and `toward`
+ * (world direction). The returned function turns a bend angle (degrees) into an arm definition; upper arm and bend
+ * plane are the same at all angles, so the elbow stays put in keys and in-between poses. The upper arm direction is corrected by measuring in the pose: the bone is angled
+ * (shoulder→elbow 9°), and the elbow of an arm given by direction was 4–5 cm off target. If the elbow is farther from the shoulder than the upper arm, it stays along the target line.
+ * Concentration curl: the back of the elbow braces on the inner thigh (rule test braced-elbow.test.js).
+ * @param {object} spec buildPose spec (without this arm)
  * @param {'L'|'R'} side
- * @param {number[]} elbow dirsek ekleminin dünyadaki yeri
- * @param {number[]} toward ön kolun büküldüğü dünya yönü (üst kolun ön yüzü)
+ * @param {number[]} elbow world position of the elbow joint
+ * @param {number[]} toward world direction the forearm bends toward (front of the upper arm)
  * @returns {(deg: number) => { upper: number[], fore: number[], hint: number[], frame: 'world' }}
  */
 export function bracedArm(spec, side, elbow, toward) {
@@ -228,11 +228,11 @@ export function bracedArm(spec, side, elbow, toward) {
 }
 
 /**
- * Ön kolu dayalı kol (dünya çerçevesi): dirsek eklemi `elbow` noktasında, ön kol kemiği (dirsek → bilek eklemi) tam `along`
- * yönünde (bracedArm + bükülme açısı; ön kol yönü pozda ölçülerek düzeltilir). Bilek curl'lerinde ön kol uyluğun üstüne yaslanır,
- * yalnız el hareket eder (kural testi braced-forearm.test.js).
- * @param {object} spec buildPose tanımı (bu kol hariç) @param {'L'|'R'} side
- * @param {number[]} elbow dirsek ekleminin dünyadaki yeri @param {number[]} along ön kolun dünya yönü
+ * Braced-forearm arm (world frame): elbow joint at `elbow`, forearm bone (elbow → wrist joint) exactly along `along`
+ * (bracedArm + bend angle; the forearm direction is corrected by measuring in the pose). In wrist curls the forearm rests on the thigh and
+ * only the hand moves (rule test braced-forearm.test.js).
+ * @param {object} spec buildPose spec (without this arm) @param {'L'|'R'} side
+ * @param {number[]} elbow world position of the elbow joint @param {number[]} along world direction of the forearm
  */
 export function bracedForearm(spec, side, elbow, along) {
   const want = new THREE.Vector3(...along).normalize();
@@ -250,101 +250,101 @@ export function bracedForearm(spec, side, elbow, along) {
 }
 
 /**
- * Avuç `palm`da, ön kol `up` yönünde (göğüs çerçevesi; varsayılan dikey): dirsek kutbu avucun bir ön kol boyu altındaki nokta. Avuç
- * hedefi tek başına dirseği belirlemez; omuz preslerinin alt pozunda dirsek omuzun arkasına düşüyordu (2026-12-18 omuz denetimi).
+ * Palm at `palm`, forearm along `up` (chest frame; default vertical): the elbow pole is the point one forearm length below the palm. A palm
+ * target alone does not determine the elbow; in the bottom pose of shoulder presses the elbow fell behind the shoulder (2026-12-18 shoulder review).
  */
 export const forearmUp = (palm, up = [0, 1, 0]) => reach(palm, sub(sub(palm, scale(unit(up), FOREARM)), SHOULDER_L));
 
-/** Omuzdan `d` yönünde neredeyse düz kol (dirsek hafif bükük), göğüs çerçevesinde. */
+/** Nearly straight arm (elbow slightly bent) from the shoulder along `d`, chest frame. */
 export const straight = (d, pole = [0, -1, 0], k = 0.6) => reach(add(SHOULDER_L, scale(unit(d), k)), pole);
 
-/** Hazır kollar (sol kol; sağ aynalanır). */
+/** Preset arms (left arm; right is mirrored). */
 export const ARMS = {
   /**
-   * Bar sırtta: üst kol geriye-aşağı, hafif dışa; ön kol yukarı-öne bara döner (dirsek bileğin altında ve gerisinde: bilek yana
-   * sapmaz). rigid.js holdBackBar tutma ceplerini bara çözer, el bara üstten oturur (hands.js onBackBar). Eskiden avuç hedefiyle
-   * kuruluydu: dirsek omzun içine düşüyor, ön kol dışa açılıyordu (bilek 50° yana sapacaktı).
+   * Bar on the back: upper arm back-down, slightly out; forearm turns up-forward to the bar (elbow below and behind the wrist: wrist does not
+   * deviate). rigid.js holdBackBar solves the grip pockets to the bar, the hand sits on the bar from above (hands.js onBackBar). It used to be built from a
+   * palm target: the elbow fell inside the shoulder and the forearm flared out (the wrist would have deviated 50°).
    */
   backRack: bentArm([0.3, -0.4, -0.87], [0, 1, 1], 110),
-  /** Good morning: tutuş squat'takinden geniş, dirsekler aşağı-geriye. */
+  /** Good morning: grip wider than in the squat, elbows down-back. */
   backRackWide: bentArm([0.4, -0.4, -0.8], [0, 1, 1], 110),
-  /** Tek dambıl / kettlebell iki elle: kollar aşağı sarkar, avuçlar orta hatta kalçanın önünde buluşur (alet bacakların arasına sarkar). */
+  /** One dumbbell / kettlebell in both hands: arms hang down, palms meet at the midline in front of the hips (the weight hangs between the legs). */
   hang: reach([0.035, -0.3, 0.2], [1, -0.3, 0.2]),
-  /** Kollar yanda düz sarkık (dünya çerçevesi): dambıl / bar yanlarda. */
+  /** Arms hanging straight at the sides (world frame): dumbbell / bar at the sides. */
   side: W([0.1, -1, 0.02], [0.08, -1, 0.05]),
-  /** Denge için kollar öne uzanır (dünya çerçevesi). */
+  /** Arms extended forward for balance (world frame). */
   reach: W([0.08, 0.05, 1], [0.02, 0.05, 1]),
   /**
-   * Ön raf (front squat): üst kol dümdüz öne, göğüs çerçevesinde yataydan 4° yukarı (dipte gövde ~20° öne eğilince dünyada ~16° aşağı);
-   * dirsek 152° bükük, ön kol omza geri-yukarı döner. Omuzlar öne alınır (RACK.clav): bar ön deltoidlerin rafında, köprücüklerin önünde
-   * oturur. Eskiden avuç hedefiyle kuruluydu: dirsekler 42–52° aşağı-yana sarkıyor, bar köprücüğün 14 cm altında, göğsün önünde havada
-   * yalnız elde duruyordu (denetim front_squat #1, #2). Kural testi: front-rack.test.js.
+   * Front rack (front squat): upper arm straight forward, 4° above horizontal in the chest frame (~16° down in the world when the torso leans ~20° at the bottom);
+   * elbow bent 152°, forearm turns back-up to the shoulder. Shoulders are brought forward (RACK.clav): the bar sits on the front deltoid shelf, in front of the
+   * clavicles. It used to be built from a palm target: elbows hung 42–52° down and out, the bar stayed 14 cm below the clavicle, held in the air in front of the chest
+   * by the hands alone (review front_squat #1, #2). Rule test: front-rack.test.js.
    */
   frontRack: bentArm([0, Math.sin(4 * D2R), Math.cos(4 * D2R)], [0, 0.3, -1], 152),
   /**
-   * Hack squat / ayakta calf makinesi: eller omuz pedlerinin önünde-dışında, öne uzanan tutamaklarda (nötr tutuş, başparmak geriye);
-   * ön kol öne-yukarı eğik, dirsek altta, gövdenin yanında. Eskiden ön raf koluyla dirsekler yana açıktı, tutamak eli izleyen yüzen
-   * bir saptı (denetim hack_squat #1).
+   * Hack squat / standing calf machine: hands on the handles extending forward, in front of and outside the shoulder pads (neutral grip, thumb back);
+   * forearm angled forward-up, elbow low, beside the torso. With the front-rack arm the elbows used to flare out and the handle was a floating
+   * grip that followed the hand (review hack_squat #1).
    */
   padGrip: forearmUp([0.25, 0.32, 0.22], [0, 1, 0.5]),
-  /** Barlı omuz presinin başı: bar köprücüklerin önünde, ön kollar dikeye yakın, dirsekler barın altında ve önde. */
+  /** Start of the barbell overhead press: bar in front of the clavicles, forearms near vertical, elbows under and in front of the bar. */
   pressRack: forearmUp([0.24, 0.33, 0.2]),
   /**
-   * Dambıl presinin ortası: dambıllar yolun yarısında (alt ile kilit arası yükseklik), hâlâ omuzların dışında; yol dikeye yakın, kilide
-   * doğru içe toplanır. Eskiden ortadaki avuç kulak hizasında (y 0,47, alttan yalnız 4 cm yukarıda) ve içerideydi (x 0,24): itişin ilk
-   * çeyreğinde dambıllar önce içe kayıp şakağın 3,5 cm yanından geçiyordu (gerçekte ~10 cm). Kural testi: tool-head.test.js.
+   * Middle of the dumbbell press: dumbbells halfway (height between bottom and lockout), still outside the shoulders; path near vertical, converging
+   * toward lockout. The middle palm used to be at ear level (y 0.47, only 4 cm above the bottom) and inward (x 0.24): in the first quarter of the press
+   * the dumbbells slid in and passed 3.5 cm beside the temple (in reality ~10 cm). Rule test: tool-head.test.js.
    */
   pressMid: reach([0.3, 0.68, 0.09], [0.5, -1, 0.3]),
-  /** Kilit: bar başın üstünde, omuz ekleminin dikey hizasına yakın (z 0,04). Eski hedef z 0,17 kapalı formun ıskalamasına göre yazılmıştı. */
+  /** Lockout: bar above the head, near the vertical of the shoulder joint (z 0.04). The old target z 0.17 was written for the closed form's miss. */
   pressTop: reach([0.22, 0.93, 0.04], [0.4, -1, 0.1]),
   /**
-   * Dambıl presinin başı: dambıllar kulak hizasında, omuzun dışında ve hafif önünde; ön kol dikey, dirsek omuzun altında-yanında,
-   * hafif önde (kürek düzlemi). Eskiden yalnız avuç hedefi vardı ([0.36, 0.31, 0.04]); avuç tam oturunca dirsek omuzun arkasına düştü.
+   * Start of the dumbbell press: dumbbells at ear level, outside and slightly in front of the shoulder; forearm vertical, elbow below and beside the shoulder,
+   * slightly forward (scapular plane). There used to be only a palm target ([0.36, 0.31, 0.04]); once the palm landed exactly the elbow fell behind the shoulder.
    */
   dbBottom: forearmUp([0.37, 0.43, 0.15]),
   /**
-   * Arnold presinin başı: dambıllar çenenin önünde, dirsekler gövdenin önünde, ön kollar dikey (avuçlar yüze, bkz. patterns.js). Ön kol
-   * hedefte 11° dışa: modelin eğik ön kolu ve bileği parmakları içe yatırıp sapı 20° eğiyordu. Dambıllar çenenin ~8 cm önünde, eller
-   * arası ~50 cm: eskiden (avuç [0.24, 0.38, 0.2]) iç plaka çenenin yanına 6,4 cm geliyordu (gerçekte ~10 cm; tool-head.test.js). Daha
-   * öne alınca avuç yüze dönemiyor (ön kol dönüş sınırı; shoulder-press-start "palms face the face").
+   * Start of the Arnold press: dumbbells in front of the chin, elbows in front of the torso, forearms vertical (palms toward the face, see patterns.js). The forearm
+   * target is 11° out: the model's angled forearm and wrist leaned the fingers inward and tilted the handle 20°. Dumbbells ~8 cm in front of the chin, hands
+   * ~50 cm apart: before (palm [0.24, 0.38, 0.2]) the inner plate came 6.4 cm beside the chin (in reality ~10 cm; tool-head.test.js). Moved
+   * further forward the palm cannot face the face (forearm rotation limit; shoulder-press-start "palms face the face").
    */
   arnoldBottom: forearmUp([0.26, 0.4, 0.22], [0.2, 1, 0]),
   /**
-   * Dambıl presinin kilidi: dambıllar omuzların üstünde (avuç omuz ekleminin ~3 cm dışında), kollar dikeye yakın. Eski hedef (x 0,3)
-   * bilekleri omuz ekleminin 1,9 katı açıyordu, kollar dikeyden 15° dışa "V" çiziyordu (2026-12-18 omuz denetimi D3).
+   * Lockout of the dumbbell press: dumbbells above the shoulders (palm ~3 cm outside the shoulder joint), arms near vertical. The old target (x 0.3)
+   * spread the wrists 1.9x the shoulder joint width, arms made a "V" 15° out from vertical (2026-12-18 shoulder review D3).
    */
   dbTop: reach([0.195, 0.94, 0.0], [1, 0, 0]),
-  /** Eller kalçada (dinlenen kol). */
+  /** Hand on the hip (resting arm). */
   hip: reach([0.2, -0.17, 0.05], [1, 0, -0.6]),
-  /** Tek kollu hareketlerde boştaki kol: yanda serbest sarkar, dirsek hafif bükük, avuç uyluğa bakar. */
+  /** Free arm in one-arm exercises: hangs loose at the side, elbow slightly bent, palm to the thigh. */
   rest: W([0.08, -1, 0.03], [0.05, -1, 0.07]),
-  /** Eller başın yanında (crunch). */
+  /** Hands beside the head (crunch). */
   ears: reach([0.1, 0.42, 0.01], [1, 0, 0.2]),
-  /** Kollar göğüste çapraz (alttaki kol; iki kol için CROSSED_ARMS). */
+  /** Arms crossed on the chest (lower arm; CROSSED_ARMS for both). */
   crossed: reach([-0.08, 0.2, 0.17], [1, -0.5, 0.3]),
-  // Dünya yönüyle yazılan kolda yön kemiğin yerel eksenidir; modelin kolu bağlama duruşunda dışa eğik (omuz→dirsek 9°, dirsek→bilek
-  // 12°). Sırtüstü kollarda verilen dışa pay bununla toplanıp kolları 16–18° açıyordu (dead bug, lying leg raise, glute bridge);
-  // aşağıdaki içe pay eğikliği karşılar.
-  /** Sırtüstü yerde: kollar gövdenin yanında yerde, avuçlar aşağı, eller kalçanın yanında (omuz→bilek ~6° dışa; ayaklar +z). */
+  // For an arm written as a world direction, the direction is the bone's local axis; the model's arm is angled out in bind pose (shoulder→elbow 9°, elbow→wrist
+  // 12°). In supine arms the outward component given added to this and spread the arms 16–18° (dead bug, lying leg raise, glute bridge);
+  // the inward component below compensates for the angle.
+  /** Supine on the floor: arms on the floor beside the torso, palms down, hands beside the hips (shoulder→wrist ~6° out; feet +z). */
   floor: W([-0.06, -0.1, 1]),
-  /** Sırtüstü yerde: kollar tavana dik, paralel (omuz→bilek ~4° dışa). */
+  /** Supine on the floor: arms vertical to the ceiling, parallel (shoulder→wrist ~4° out). */
   ceiling: W([-0.12, 1, 0.05]),
 };
 /**
- * Göğüste çapraz kollar: sağ ön kol solun üstünde, göğüsten 6 cm daha önde; kollar bilerek simetrik değil (kalıp motion.crossedArms koyar, anatomy.js simetri sınaması kolları atlar). Eskiden iki kol birbirinin aynasıydı, ön kollar aynı
- * derinlikte kesişiyordu (ön kol ön kolun 2,6 cm içinde; çarpışma taraması 2026-12-18).
+ * Arms crossed on the chest: right forearm on top of the left, 6 cm further from the chest; deliberately not symmetric (the pattern sets motion.crossedArms, the anatomy.js symmetry test skips the arms). Before, the two arms were mirror images and the forearms crossed at the same
+ * depth (forearm 2.6 cm inside forearm; collision scan 2026-12-18).
  */
 export const CROSSED_ARMS = pair(ARMS.crossed, reach([-0.08, 0.2, 0.23], [1, -0.5, 0.3]));
 
 /**
- * Ön raf (ARMS.frontRack ile): wrist, bileğin tutuşun kendi açılmasına (hands.js GRIP_EXTENSION) eklenen geriye açılması (derece; anatomy.js
- * ile ölçülen bilek ekstansiyonu ~69°, ROM sınırı 95): avuç yukarı-öne bakar, bar avuç–parmak cebinde (modelin parmakları tek eklem: parmak ucu tutuşu yerine cep).
- * clav: köprücüğün protraksiyonu ve elevasyonu (derece): kürek kemiği öne kayar, ön deltoidler barın oturduğu rafı yapar; omuzlar öne
- * alınmadan bar ya deltoidden uzak kalıyor ya da boğazın içinden geçiyordu.
+ * Front rack (with ARMS.frontRack): wrist is the extra backward extension (degrees) added to the grip's own extension (hands.js GRIP_EXTENSION; wrist extension measured with anatomy.js
+ * ~69°, ROM limit 95): palm faces up-forward, bar in the palm–finger pocket (the model's fingers have a single joint: a pocket instead of a fingertip grip).
+ * clav: clavicle protraction and elevation (degrees): the shoulder blade slides forward, the front deltoids make the shelf the bar sits on; without bringing
+ * the shoulders forward the bar either stayed away from the deltoid or passed through the throat.
  */
 export const RACK = Object.freeze({ wrist: 48, clav: [32, 0] });
 
-/** f(x) = 0 olan x (ikiye bölme; f lo..hi arasında işaret değiştirmeli, yoksa yakın uç). */
+/** x with f(x) = 0 (bisection; f must change sign between lo..hi, otherwise the nearer end). */
 export function solve(f, lo, hi, iters = 32) {
   let a = lo, b = hi, fa = f(a);
   if (Math.sign(fa) === Math.sign(f(b))) return Math.abs(fa) < Math.abs(f(b)) ? a : b;
@@ -355,23 +355,23 @@ export function solve(f, lo, hi, iters = 32) {
   return (a + b) / 2;
 }
 /**
- * Ayak ucunun alt yüzü, ayak ekleminin çerçevesinde (bağlama duruşundan; modelin ayak kaslarının en önündeki alt köşeleri). Ayak tek
- * parça (parmaklar bükülmez): plank / şınavda yere değen nokta. Yerde destekli hareketlerde gövde eğimi bu noktadan çözülür.
+ * Underside of the toe tip, in the foot joint frame (from bind pose; the frontmost lower vertices of the model's foot muscles). The foot is one
+ * piece (toes do not bend): the point that touches the floor in plank / push-up. In floor-supported exercises the torso tilt is solved from this point.
  */
 export const TOE_TIP = [0, -0.053, 0.17];
-/** Ayak ucunun (ve diz üstü duruşta dizin) mattaki yüksekliği: minderin üst yüzü (1 cm) + 0,5 cm. */
+/** Height of the toe tip (and of the knee when kneeling) on the mat: top of the mat (1 cm) + 0.5 cm. */
 export const TOE_Y = 0.015;
-/** Ayak ucunun dünyadaki yeri. */
+/** World position of the toe tip. */
 export const toeTip = (F, s) => new THREE.Vector3(...TOE_TIP).applyQuaternion(F.quat[`foot_${s}`]).add(F.pos[`foot_${s}`]);
 /**
- * Diz üstünde dururken yere değen nokta (kaval kemiğinin üst ucu, dizkapağının hemen altı), kaval ekleminin çerçevesinde; modelin diz
- * çevresindeki en alçak kas köşesi (diz 30–100° bükükken aynı nokta). Diz üstü ve dört ayak duruşları bu noktadan yerleşir.
+ * Point touching the floor when kneeling (top end of the shin bone, just below the kneecap), in the shin joint frame; the lowest muscle vertex
+ * around the model's knee (same point with the knee bent 30–100°). Kneeling and quadruped poses are placed from this point.
  */
 export const KNEE_PAD = [0, -0.037, 0.04];
 export const kneePad = (F, s) => new THREE.Vector3(...KNEE_PAD).applyQuaternion(F.quat[`shin_${s}`]).add(F.pos[`shin_${s}`]);
 /**
- * Diz üstü: dizler (KNEE_PAD) matta (ya da `top` yüksekliğinde), iki diz ortası z = 0'da. Eskiden diz eklemi 7 cm'ye konuyordu: diz kapağının altı matın 2 cm
- * üstünde kalıyordu (ab wheel, cable crunch, nordic). Ara pozlarda da dizler yerinde: plant.js keepKnees. Kural testi floor-support.test.js.
+ * Kneeling: knees (KNEE_PAD) on the mat (or at height `top`), midpoint of the knees at z = 0. The knee joint used to be placed at 7 cm: the bottom of the kneecap
+ * stayed 2 cm above the mat (ab wheel, cable crunch, nordic). Knees stay put in in-between poses too: plant.js keepKnees. Rule test floor-support.test.js.
  * @param {import('./pose.js').Pose} p
  */
 export function onKnees(p, top = TOE_Y) {
@@ -380,37 +380,37 @@ export function onKnees(p, top = TOE_Y) {
   return place(p, { at: ['shin_L', 'shin_R'], y: sh - low + top, z: 0 });
 }
 /**
- * Nordic istasyonunun diz minderinin kalınlığı (m; yere oturur, props.js nordicRoller). Dizler minderin üstünde durur (onKnees'e
- * NORDIC_PAD + 0,5 cm): eskiden mat yüksekliğinde (1,5 cm) konuyordu, kaval kemikleri 2,5 cm'lik minderin 1,8 cm içindeydi
- * (çarpışma taraması 2026-12-19).
+ * Thickness of the Nordic station's knee pad (m; sits on the floor, props.js nordicRoller). The knees rest on top of the pad (onKnees gets
+ * NORDIC_PAD + 0.5 cm): they used to be at mat height (1.5 cm), shins 1.8 cm inside the 2.5 cm pad
+ * (collision scan 2026-12-19).
  */
 export const NORDIC_PAD = 0.025;
-/** Ayak bileği yerden yüksekliği (bağlama duruşundaki gibi 0.057 m). */
+/** Ankle height above the floor (0.057 m as in bind pose). */
 export const ANKLE_Y = 0.057;
 
-// Dış kabuklar (el ve ayağın yere / yüzeye değen noktaları): hulls.js.
+// Outer hulls (points of the hands and feet that touch floor / surfaces): hulls.js.
 export { FOOT_HULL, HAND_HULL, FINGER_HULL, hullLow } from './hulls.js';
-/** Yere düz basan avucun bilek ekleminin yüksekliği: avuç matta (mat üstü + 0,5 cm, TOE_Y gibi); hands.js flatten ile. */
+/** Height of the wrist joint for a palm flat on the floor: palm on the mat (mat top + 0.5 cm, like TOE_Y); with hands.js flatten. */
 export const HAND_Y = TOE_Y + FLAT_HAND_DEPTH;
 
-// ---- Zorlanma eğrileri ----
-// İki anahtarlı döngüde [başlangıç, bitiş]: 0→0.5 kaldırma (kasılma), 0.5→1 indirme. peak = en zor anın evresi (kasın parlaklığı
-// buradan gelir, strain-profile.js loadCurve). Dış yükün moment kolu çekişin sonunda en büyük olanlar (row, reverse fly, face pull,
-// lateral/front raise, hip thrust, back extension, hanging leg raise): 0.45. Dipte/gerilmiş başlangıçta en büyük olanlar (bench,
-// şınav, dip, fly, pullover, deadlift/RDL, lunge, split squat, step-up, leg press): 0.08. Ortada en büyük olanlar (curl): 0.2–0.25.
+// ---- Effort curves ----
+// In a two-key loop [start, end]: 0→0.5 lift (contraction), 0.5→1 lower. peak = phase of the hardest moment (muscle brightness
+// comes from this, strain-profile.js loadCurve). Where the external load's moment arm is largest at the end of the pull (row, reverse fly, face pull,
+// lateral/front raise, hip thrust, back extension, hanging leg raise): 0.45. Largest at the bottom / stretched start (bench,
+// push-up, dip, fly, pullover, deadlift/RDL, lunge, split squat, step-up, leg press): 0.08. Largest in the middle (curl): 0.2–0.25.
 export const lift = (peak = 0.25, base = 0.15) => (p) =>
   Math.min(1, Math.max(base + 0.3 * Math.sin(Math.PI * p), base + (1 - base) * bell(p, peak, 0.15)));
-/** Durarak tutma (plank, taşıma): sabit. Yük profili (strain-profile.js loadCurve) sabit eğriyi baştan sona 1 sayar: çalışan kaslar
- *  hareket boyunca tepe değerinde parlar. level yalnız oynatıcının zorlanma değeri. */
+/** Static hold (plank, carry): constant. The load profile (strain-profile.js loadCurve) counts a constant curve as 1 throughout: working muscles
+ *  glow at peak for the whole movement. level is only the player's effort value. */
 export const hold = (level = 0.65) => () => level;
 
-// ---- Kameralar ----
-/** Barfiks barının yüksekliği (dünya y, m). */
+// ---- Cameras ----
+/** Height of the pull-up bar (world y, m). */
 export const BAR_HEIGHT = 2.15;
 
 /**
- * Bara asılı gövde: iki el barın hizasına (y BAR_HEIGHT, z 0) oturtulur, gövde ellerin altında sallanır. Bütün asılı hareketler
- * bununla yerleşir; yalnız y verilip z serbest bırakılınca bacak kalkarken eller (ve bar) 17 cm öne kayıyordu (hanging leg raise).
+ * Body hanging from the bar: both hands are seated at the bar (y BAR_HEIGHT, z 0), the body swings below the hands. All hanging exercises are placed
+ * with this; with only y given and z free, lifting the legs slid the hands (and bar) 17 cm forward (hanging leg raise).
  */
 export const hangFrom = (pose) => place(pose, { at: ['hand_L', 'hand_R'], y: BAR_HEIGHT, z: 0 });
 
@@ -423,25 +423,25 @@ export const CAM = {
   hang: { azimuth: 40, elevation: 2, distance: 4.0, height: 1.35 },
 };
 
-// ---- Hazır vücut duruşları ----
-/** Ayakta (ayaklar yerde sabit). */
+// ---- Preset body poses ----
+/** Standing (feet fixed on the floor). */
 export function stand(spec = {}) {
   return buildPose({ legs: legs(0, 0, 'shoulder'), ...spec, axial: { pelvis: [2, 0, 0], ...spec.axial } });
 }
-/** Kalçadan menteşe: gövde öne eğik, dizler hafif bükük. */
+/** Hip hinge: torso leaning forward, knees slightly bent. */
 export function hinge(deg, spec = {}) {
   return buildPose({ legs: legs(14, -6, 'shoulder'), ...spec, axial: { pelvis: [deg, 0, 0], spine: [6, 0, 0], neck: [-14, 0, 0], head: [-10, 0, 0], ...spec.axial } });
 }
-/** Sehpada oturuş (ayaklar yerde). */
+/** Seated on a bench (feet on the floor). */
 export function seated(spec = {}) {
   return buildPose({ legs: legs(88, 0, 'seat'), ...spec, axial: { pelvis: [-4, 0, 0], ...spec.axial } });
 }
 /**
- * Sehpada sırtüstü; incline: sırt açısı (derece, + baş yukarı, - baş aşağı). Ayaklar yerde, omuzdan biraz geniş (bilekler
- * omuz genişliğinin ~1,1 katı), ayak uçları 15° dışa (eskiden 'wide': 1,4 kat ve 25°; denetimde bacaklar fazla açık görünüyordu).
- * Decline (incline < 0): kalça yüksek uçta; uyluklar yükselen uyluk minderinde yukarı-öne uzanır (sırttan ~10° bükük), dizler
- * minderin ucundan aşağı bükülür, kaval kemikleri aşağı-öne sarkar ve bilekler sehpanın bacak tutucusundaki silindirin altına
- * kilitlenir (bkz. props.js 'under' legHold). Bacaklar dar: iki bilek tek silindirin döşemesinde kalır.
+ * Supine on a bench; incline: back angle (degrees, + head up, - head down). Feet on the floor, slightly wider than the shoulders (ankles
+ * ~1.1x shoulder width), toes 15° out (was 'wide': 1.4x and 25°; in review the legs looked too spread).
+ * Decline (incline < 0): hips at the high end; thighs run up-forward on the rising thigh pad (~10° bent from the back), knees
+ * bend down over the end of the pad, shins hang down-forward and the ankles
+ * lock under the roller of the bench's leg holder (see props.js 'under' legHold). Legs narrow: both ankles stay on one roller's padding.
  */
 export function supineBench(spec = {}, incline = 0) {
   const decline = incline < 0;
@@ -453,39 +453,39 @@ export function supineBench(spec = {}, incline = 0) {
   });
   return place(p, { at: ['pelvis'], y: decline ? 0.72 : 0.56, z: 0 });
 }
-/** Sırtüstü yerde dizler bükülü, ayak tabanları yerde, kalça genişliğinde (eskiden omuz genişliği: dizler "V" açılıyordu). */
+/** Supine on the floor, knees bent, soles on the floor, hip width (was shoulder width: knees opened in a "V"). */
 export const KNEES_UP = legs(140, 15, 'narrow');
-/** Yerde yatan / oturan vücut: gövde ve bacaklar (ayaklar plant.js clearFloor'da, kollar kalıpta yerleşir). */
+/** Body lying / sitting on the floor: torso and legs (feet placed in plant.js clearFloor, arms in the pattern). */
 export const FLOOR_TRUNK = ['pelvis', 'spine', 'chest', 'head', 'thigh_L', 'thigh_R', 'shin_L', 'shin_R'];
 /**
- * Yerde yatan / oturan gövdenin en alçak zarf noktasının yüksekliği (m): matın üst yüzü (1 cm) − 0,5 cm (deri biraz ezilir; zarf
- * deriden ~0,4 cm alçak).
+ * Height of the lowest hull point of a torso lying / sitting on the floor (m): top of the mat (1 cm) − 0.5 cm (skin compresses a bit; the hull
+ * is ~0.4 cm below the skin).
  */
 export const FLOOR_REST = 0.005;
 /**
- * Pozu dikeyde kaydırır: gövdenin (zarf.js) en alçak noktası `y`'de. lift: yalnız yukarı (zemine girmişse). Eskiden yerdeki gövde
- * eklem yükseklikleriyle konuyordu: mekik ve russian twist'te kalça eti matın 1,5–1,9 cm içindeydi, mekikte gövde kalkınca kalça
- * 3,6 cm iniyordu (çarpışma taraması 2026-12-18).
+ * Shifts the pose vertically: lowest point of the torso (envelope.js) at `y`. lift: only upward (if it went into the floor). The torso on the floor used to be
+ * placed by joint heights: in sit-up and russian twist the buttocks were 1.5–1.9 cm inside the mat, and in sit-up the hips dropped 3.6 cm as the torso rose
+ * (collision scan 2026-12-18).
  */
 export function restOn(pose, { y = FLOOR_REST, bones = FLOOR_TRUNK, lift = false } = {}) {
-  const dy = y - zarfLowest(fk({ ...pose, plant: null }), bones);
+  const dy = y - envelopeLowest(fk({ ...pose, plant: null }), bones);
   if (lift && dy <= 0) return pose;
   const r = pose.root.pos;
   return { ...pose, root: { ...pose.root, pos: [r[0], r[1] + dy, r[2]] }, plant: null };
 }
-/** Yerde sırtüstü; dizler bükülü, ayak tabanı yerde. Gövde en alçak noktasıyla matta. */
+/** Supine on the floor; knees bent, soles on the floor. Torso on the mat at its lowest point. */
 export function supineFloor(spec = {}) {
   const p = buildPose({ legs: KNEES_UP, ...spec, root: { rot: [-90, 0, 0], ...spec.root } });
   return restOn(place(p, { at: ['thigh_L', 'thigh_R', 'chest'], y: 0.1, z: 0 }));
 }
-/** Yerde yüzüstü; incline: gövdenin yerle açısı (şınav için ~15). */
+/** Prone on the floor; incline: torso angle to the floor (~15 for push-up). */
 export function prone(spec = {}, incline = 0) {
   return buildPose({ ...spec, root: { rot: [90 - incline, 0, 0] } });
 }
-/** Yan yatış. side: altta kalan taraf ('R' → sol taraf yukarıda). */
+/** Side-lying. side: the bottom side ('R' → left side up). */
 /**
- * Yan yatışta gövdenin merkezi yerden bu kadar yukarıda: alttaki omuz ve kalça matın (1 cm) üstüne değer. Eskiden 0,19: matın kalınlığı
- * sayılmamıştı, alttaki omuz 2,4 cm, başın altındaki el 2,8 cm, alttaki ayak 1,8 cm matın içindeydi (çarpışma taraması).
+ * In side-lying the body centre is this far above the floor: the bottom shoulder and hip touch the top of the mat (1 cm). It used to be 0.19: the mat thickness
+ * was not counted; the bottom shoulder was 2.4 cm, the hand under the head 2.8 cm, the bottom foot 1.8 cm inside the mat (collision scan).
  */
 export const SIDE_Y = 0.205;
 export function sideLying(side, spec = {}, tilt = 0) {

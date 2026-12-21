@@ -1,12 +1,12 @@
-// Hareket oynarken sağ üstte: çalışan kasların yayımlanmış EMG değeri (%MVIC, kaynağıyla). Sayı makaleden gelir;
-// hareketin evresine göre değiştirilmez. Ölçümü olmayan harekette liste boştur.
+// Top right while an exercise plays: the published EMG values of the working muscles (%MVIC, with source). The number is from the
+// paper; it does not change with the exercise phase. For an exercise without measurements the list is empty.
 
-/** Listede en çok bu kadar kas (seçili kas ayrıca eklenir). */
+/** At most this many muscles in the list (the selected muscle is added on top). */
 export const READOUT_LIMIT = 6;
 
 /**
- * @param {Map<string, import('./strain-profile.js').MuscleProfile> | null} profile mesh kimliği (key__yan) → profil
- * @param {{ emg?: Record<string, { pct: number, sd?: number, approx?: boolean, src: number, what: string }>, sources?: { short: string }[] }} ex katalog kaydı
+ * @param {Map<string, import('./strain-profile.js').MuscleProfile> | null} profile mesh id (key__side) → profile
+ * @param {{ emg?: Record<string, { pct: number, sd?: number, approx?: boolean, src: number, what: string }>, sources?: { short: string }[] }} ex catalog entry
  * @param {(key: string) => string} nameOf
  * @returns {{ key: string, name: string, ids: string[], selected: boolean, pct: number, sd: number|null, approx: boolean, what: string, source: string }[]}
  */
@@ -30,11 +30,11 @@ export function readoutRows(profile, ex, nameOf, { limit = READOUT_LIMIT, select
   return rows;
 }
 
-/** Ana çalışan kaslar: katalogdaki hedeflerin ilk bu kadarı. */
+/** Primary working muscles: the first this many of the catalog targets. */
 export const MAIN_MOVERS = 6;
 
 /**
- * Hareketin ana çalışan kaslarından hiçbir çalışmanın ölçmediği kaslar (kutuda "ölçülmedi", modelde gri).
+ * Primary muscles of the exercise that no study measured ("not measured" in the box, grey on the model).
  * @param {{ targets?: string[], emg?: Record<string, unknown> }} ex
  * @param {(key: string) => string} nameOf
  * @returns {{ key: string, name: string }[]}

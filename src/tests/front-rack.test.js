@@ -1,7 +1,7 @@
-// Ön raf (front rack): ön squat'ta bar omuzların önünde, ön deltoidlerin üstünde, köprücüğe yakın oturur; dirsekler öne-yukarı (üst kol
-// yataya yakın), eller omuz genişliğinin biraz dışında, avuçlar yukarı bakar (temiz tutuş: bilek geriye açık, bar parmaklarda).
-// Eskiden bar köprücüğün ~14 cm altında ve göğsün ~6 cm önünde havada, yalnız elle tutuluyordu; dirsekler 42–52° aşağı-yana sarkıyordu
-// (denetim front_squat #1, #2).
+// Front rack: in the front squat the bar sits in front of the shoulders, on the front deltoids, close to the clavicle; elbows forward and up (upper arm
+// near horizontal), hands slightly wider than the shoulders, palms facing up (clean grip: wrist bent back, bar on the fingers).
+// The bar used to be in the air ~14 cm below the clavicle and ~6 cm in front of the chest, held only by the hands; the elbows hung 42–52° down and to the side
+// (visual review front_squat #1, #2).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';

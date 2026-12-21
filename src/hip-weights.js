@@ -1,26 +1,26 @@
-// Kalçanın altındaki kas köşeleri uyluğa aittir. Model kurulurken ağırlıklar "en yakın kemik"ten aktarıldı;
-// oturak kemiği (ischium) uyluk kaslarının içine sarktığı için hamstring, adduktor ve gracilis'in üst
-// kısmı kalça ekleminin ~17 cm altına kadar leğen kemiğine bağlı kaldı. Gövde öne eğilince (dört ayak,
-// deadlift, good morning) o parça gövdeyle dönüp kalçanın arkasından dışarı taşıyordu.
+// Muscle vertices below the hip belong to the thigh. When the model was built, weights were transferred from the "nearest bone";
+// the ischium hangs into the thigh muscles, so the upper part of the hamstrings, adductors and gracilis stayed bound to the pelvis
+// down to ~17 cm below the hip joint. When the torso leaned forward (quadruped, deadlift, good morning) that part rotated with
+// the torso and stuck out behind the hip.
 
-/** Kalça ekleminin bu kadar altına (oturak kemiğinin alt ucu) kadar leğen kemiği ağırlığı korunur (m). */
+/** Pelvis weight is kept down to this far below the hip joint (lower end of the ischium) (m). */
 export const PELVIS_REACH = 0.07;
-/** Sonrasında leğen ağırlığı bu mesafe boyunca yumuşakça uyluğa geçer (m). */
+/** Below that, pelvis weight blends smoothly into the thigh over this distance (m). */
 export const PELVIS_FADE = 0.05;
-/** Yanı bilinmeyen mesh'te orta hattaki (pelvis tabanı) köşelere dokunulmaz (|x|, m). */
+/** On a mesh of unknown side, midline vertices (pelvic floor) are left alone (|x|, m). */
 const MIDLINE = 0.03;
 
 const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 /**
- * Köşe ağırlıklarını yerinde düzeltir.
- * @param {ArrayLike<number>} positions köşeler (bağlama duruşu, metre), xyz
- * @param {Uint16Array|number[]} skinIndex köşe başına 4 kemik indeksi (değiştirilir)
- * @param {Float32Array|number[]} skinWeight köşe başına 4 ağırlık (değiştirilir)
- * @param {(string|null)[]} jointOf kemik indeksi → eklem adı
- * @param {number} hipY kalça ekleminin yüksekliği (bağlama duruşu)
- * @param {'L'|'R'} [side] mesh'in yanı (bilinirse orta hatta yakın iç uyluk köşeleri de o yana gider)
- * @returns {number} değişen köşe sayısı
+ * Fixes the vertex weights in place.
+ * @param {ArrayLike<number>} positions vertices (bind pose, metres), xyz
+ * @param {Uint16Array|number[]} skinIndex 4 bone indices per vertex (modified)
+ * @param {Float32Array|number[]} skinWeight 4 weights per vertex (modified)
+ * @param {(string|null)[]} jointOf bone index → joint name
+ * @param {number} hipY height of the hip joint (bind pose)
+ * @param {'L'|'R'} [side] side of the mesh (if known, inner thigh vertices near the midline also go to that side)
+ * @returns {number} number of changed vertices
  */
 export function thighOwnsBelowHip(positions, skinIndex, skinWeight, jointOf, hipY, side) {
   const pelvis = jointOf.indexOf('pelvis');
@@ -32,7 +32,7 @@ export function thighOwnsBelowHip(positions, skinIndex, skinWeight, jointOf, hip
     if (!side && Math.abs(x) < MIDLINE) continue;
     const move = smooth((hipY - y - PELVIS_REACH) / PELVIS_FADE);
     if (move === 0) continue;
-    const t = thigh[side ?? (x > 0 ? 'L' : 'R')]; // +x vücudun solu
+    const t = thigh[side ?? (x > 0 ? 'L' : 'R')]; // +x is the body's left
     if (t < 0) continue;
     let pc = -1, tc = -1;
     for (let c = 0; c < 4; c++) {
@@ -43,18 +43,18 @@ export function thighOwnsBelowHip(positions, skinIndex, skinWeight, jointOf, hip
     if (pc < 0) continue;
     const shift = skinWeight[v * 4 + pc] * move;
     if (move === 1) {
-      // Leğen yuvası tamamen uyluğa döner (uyluk yuvası varsa ona eklenir).
+      // The pelvis slot turns entirely into thigh (added to the thigh slot if there is one).
       if (tc >= 0) { skinWeight[v * 4 + tc] += shift; skinWeight[v * 4 + pc] = 0; }
       else skinIndex[v * 4 + pc] = t;
     } else {
       skinWeight[v * 4 + pc] -= shift;
       if (tc < 0) {
-        // Uyluk yuvası yoksa en hafif (ya da boş) yuvaya yaz.
+        // Without a thigh slot, write into the lightest (or empty) slot.
         tc = [0, 1, 2, 3].filter((c) => c !== pc).reduce((a, b) => (skinWeight[v * 4 + b] < skinWeight[v * 4 + a] ? b : a));
         const lost = skinWeight[v * 4 + tc];
         skinIndex[v * 4 + tc] = t;
         skinWeight[v * 4 + tc] = 0;
-        skinWeight[v * 4 + pc] += lost; // atılan küçük ağırlık leğene geri: toplam 1 kalır
+        skinWeight[v * 4 + pc] += lost; // the dropped small weight goes back to the pelvis: the total stays 1
       }
       skinWeight[v * 4 + tc] += shift;
     }
@@ -66,20 +66,20 @@ export function thighOwnsBelowHip(positions, skinIndex, skinWeight, jointOf, hip
 const LEG = /^(thigh|shin|foot|toes?)_([LR])$/;
 
 /**
- * Yanı bilinen kasın karşı bacağa verilmiş ağırlıklarını kendi bacağına taşır (yerinde değiştirir).
- * İki uyluğun iç yüzü birbirine çok yakın olduğundan "en yakın kemik" aktarımı iç uyluk kaslarını
- * (gracilis, semimembranosus, adduktorlar) kısmen öbür uyluğa bağlamıştı: tek diz kalkınca öbür bacak
- * o köşeleri aşağı çekip uyluğun altında şişlik yapıyordu.
+ * Moves weights that a muscle of known side gave to the opposite leg onto its own leg (modifies in place).
+ * The inner faces of the two thighs are very close, so the "nearest bone" transfer had partly bound the inner thigh muscles
+ * (gracilis, semimembranosus, adductors) to the other thigh: when one knee was raised, the other leg pulled those vertices
+ * down and made a bulge under the thigh.
  * @param {Uint16Array|number[]} skinIndex
  * @param {Float32Array|number[]} skinWeight
  * @param {(string|null)[]} jointOf
  * @param {'L'|'R'|undefined} side
- * @returns {number} değişen köşe sayısı
+ * @returns {number} number of changed vertices
  */
 export function ownSideLeg(skinIndex, skinWeight, jointOf, side) {
   if (side !== 'L' && side !== 'R') return 0;
   const other = side === 'L' ? 'R' : 'L';
-  /** karşı bacak kemiği indeksi → kendi yanındaki eşi */
+  /** opposite-leg bone index → its counterpart on the own side */
   const swap = new Map();
   jointOf.forEach((name, i) => {
     const m = name && LEG.exec(name);

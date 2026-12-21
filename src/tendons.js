@@ -1,24 +1,24 @@
-// Tendonlar tıklanamaz; ait oldukları kasların hepsi gizlenince onlar da gizlenir (havada kalmasınlar).
+// Tendons can't be clicked; when all the muscles they belong to are hidden they are hidden too (so they don't float in mid-air).
 export const TENDON_PARENTS = {
   calcaneal_tendon: ['gastrocnemius_medial', 'gastrocnemius_lateral', 'soleus'],
   iliotibial_tract: ['tensor_fasciae_latae', 'gluteus_maximus'],
 };
 
-/** @param {string} key tendon @param {Set<string>} hidden gizli kaslar */
+/** @param {string} key tendon @param {Set<string>} hidden hidden muscles */
 export function tendonVisible(key, hidden) {
   const parents = TENDON_PARENTS[key];
   return !parents || !parents.every((k) => hidden.has(k));
 }
 
-/** Üzerine gelince çıkan ad: tendon kendi adıyla görünür, kas olmadığı söylenir. */
+/** Name shown on hover: a tendon appears under its own name and is said not to be a muscle. */
 export const TENDON_LABELS = {
   calcaneal_tendon: 'Achilles Tendon · tendon, not a muscle',
   iliotibial_tract: 'Iliotibial Band (IT band) · connective tissue, not a muscle',
 };
 
 /**
- * Işının yakından uzağa çarptıkları → üzerine gelinen ve tıklanan şey. Tendon adıyla görünür ama
- * tıklanınca arkasındaki kas seçilir (tendonun kendi hareket listesi yok). Görünür iskelet ışını durdurur.
+ * What the ray hits, near to far → the thing hovered and clicked. A tendon shows its name but clicking it selects
+ * the muscle behind it (a tendon has no exercise list of its own). The visible skeleton stops the ray.
  * @param {Array<{ kind: 'muscle'|'tendon'|'bone', key?: string }>} hits
  * @returns {{ hover: { kind: 'muscle'|'tendon', key: string } | null, click: string | null }}
  */

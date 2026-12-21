@@ -1,6 +1,6 @@
-// Gövdenin altındaki minder (attach 'under') vücudu kesmez: leğen, kalça, göğüs eklemleri ve uyluk kemiği minder / oturak
-// kutularının içine girmez. Minderin vücuda değmesi (eskiden "sırt yüzeyi eklemden 10 cm" yaklaşığı) pad-contact.test.js'te
-// vücudun ölçülmüş yüzeyiyle (zarf) sınanır: yan yatışta minder kaburgaya değil alttaki omza yaslanır.
+// The pad under the torso (attach 'under') does not cut into the body: pelvis, hip and chest joints and the thigh bone do not go into the pad / seat
+// boxes. That the pad touches the body (the old "back surface 10 cm from the joint" approximation) is tested in pad-contact.test.js
+// with the measured surface of the body (hull): lying on the side the pad rests on the bottom shoulder, not the ribs.
 import { describe, it, expect } from 'vitest';
 import catalog from '../data/exercises.json';
 import { PATTERNS } from '../motion/patterns.js';
@@ -14,7 +14,7 @@ const cases = Object.keys(catalog).flatMap((id) => {
   return m.props.filter((p) => p.type === 'pad' && p.attach === 'under').map((p) => [id, m, p]);
 });
 
-/** p dünya noktası, kutunun (grubun yerel ölçüsü userData.box) içinde mi; 1 cm pay. */
+/** Is world point p inside the box (the group's local size userData.box); 1 cm tolerance. */
 function inside(group, p) {
   const { size, center } = group.userData.box;
   group.updateWorldMatrix(true, false);

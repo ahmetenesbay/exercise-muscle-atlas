@@ -1,9 +1,9 @@
-// Ön kol dönmesi kaplamada (2026-12-18 bilek dönmesi). Gerçekte pronasyon ön kol boyunca dağılır: radius dirsekte yerinde döner,
-// bilek ucu ulnanın üstünden geçer; el radiusla birlikte döner. Modelde ön kol tek kemik ve dönme el ekleminde: ön kol kaslarının
-// bilek ucundaki köşeler (ön kol + el karışık) el 180°'ye yakın dönünce eksene çöküyor (şeker ambalajı), ön kol ise hiç dönmüyordu
-// ("bilek garip kırılmış").
-// Ölçü: aynı poz, elin ön kol dönmesi çıkarılmış hâliyle ("dönmesiz el pozu": bilek bükülmesi ve sapması aynı) karşılaştırılır.
-// Ayrışım burada testin kendi hesabı (önce ön kol ekseninde dönme, sonra bilekte sapma + bükülme): üretim kodundan bağımsız.
+// Forearm rotation in the skin (2026-12-18 wrist rotation). In reality pronation is spread along the forearm: the radius turns in place at the elbow,
+// its wrist end crosses over the ulna; the hand turns with the radius. In the model the forearm is a single bone and the rotation is at the hand joint: the vertices of the forearm muscles
+// at the wrist end (mixed forearm + hand) collapsed onto the axis when the hand turned nearly 180° (candy wrapper), while the forearm did not turn at all
+// (user report: the wrist is broken strangely).
+// Measure: compared with the same pose with the hand's forearm rotation removed ("untwisted hand pose": same wrist flexion and deviation).
+// The decomposition here is the test's own computation (first rotation about the forearm axis, then deviation + flexion at the wrist): independent of production code.
 import { describe, it, expect, beforeAll } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -19,27 +19,27 @@ const AXIS = Object.fromEntries(['L', 'R'].map((s) => [s, new THREE.Vector3(...B
 const BASIS = Object.fromEntries(['L', 'R'].map((s) => [s, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), AXIS[s])]));
 const _e = new THREE.Euler();
 
-/** Elin (ön kola göre) yerel dönüşü → ön kol dönmesi (°, işaretsiz eksen yönünde) ve bilek kalanı (sapma + bükülme). */
+/** Local rotation of the hand (relative to the forearm) → forearm rotation (°, about the unsigned axis) and the wrist remainder (deviation + flexion). */
 function split(e, s) {
   const B = BASIS[s], q = B.clone().invert().multiply(quat(e)).multiply(B);
   _e.setFromQuaternion(q, 'YZX');
   const wrist = B.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(_e.x, 0, _e.z, 'YZX'))).multiply(B.clone().invert());
   return { twist: _e.y * R2D, wrist };
 }
-/** Aynı poz, el yalnız bilekte bükülü (ön kol dönmesi sıfır). */
+/** Same pose, the hand bent only at the wrist (zero forearm rotation). */
 function untwisted(pose) {
   const joints = { ...pose.joints };
   for (const s of ['L', 'R']) joints[`hand_${s}`] = euler(split(pose.joints[`hand_${s}`], s).wrist);
   return { ...pose, joints };
 }
-/** Bağlama duruşundan pronasyon (+ değer = supinasyon; sol/sağ aynı işaret). */
+/** Pronation from the bind pose (+ value = supination; same sign left/right). */
 const pronation = (pose, s) => { let t = split(pose.joints[`hand_${s}`], s).twist * (s === 'L' ? 1 : -1); if (t > 100) t -= 360; return t; };
 
 const LIMIT = { compress: 0.85, volume: 0.92 };
 /**
- * Kenar kısalması ölçütünden ayrık: pronator teres pronasyonun asıl kasıdır, pronasyonda kısalır ve radiusun üstünde açılır. Ölçüm
- * (barbell_shrug, 180° pronasyon): hacim %99,3 korunur, başlangıç–yapışma boyu %3 kısalır, en kısalan kenarlar kas boyuncadır
- * (eksenle |cos| 0,80): kesit çökmesi değil. Hacim ölçütü bu kasta da geçerli.
+ * Separate from the edge shortening criterion: pronator teres is the main muscle of pronation, it shortens in pronation and unwraps over the radius. Measurement
+ * (barbell_shrug, 180° pronation): 99.3% of volume is preserved, origin–insertion length shortens 3%, the most shortened edges run along the muscle
+ * (|cos| with the axis 0.80): not a cross-section collapse. The volume criterion applies to this muscle too.
  */
 const SHORTENS = new Set(['pronator_teres']);
 const q = (arr, p) => { const a = Float64Array.from(arr).sort(); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; };
@@ -48,7 +48,7 @@ let jointOf, fore;
 beforeAll(async () => {
   const body = await loadBody();
   jointOf = body.jointOf;
-  // Ön kol kasları: köşelerinin ortalama ön kol payı ≥ %30 (sahnedeki ağırlıklarla).
+  // Forearm muscles: mean forearm share of their vertices ≥ 30% (with the scene weights).
   fore = body.meshes.filter((m) => m.kind === 'muscle' && (m.side === 'L' || m.side === 'R')).map((m) => {
     const c = { ...m, skinIndex: m.skinIndex.slice(), skinWeight: m.skinWeight.slice() };
     fixMuscleWeights(c.name, c.positions, c.skinIndex, c.skinWeight, jointOf);
@@ -64,7 +64,7 @@ beforeAll(async () => {
       const l0 = Math.hypot(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]);
       if (l0 >= 0.003) keep.push([a, b, l0]);
     }
-    // Köşenin ön kol boyunca yeri (dirsek 0, bilek 1).
+    // position of the vertex along the forearm (elbow 0, wrist 1).
     const e = BIND_POS[`forearm_${c.side}`], A = AXIS[c.side], L = new THREE.Vector3(...BIND_POS[`hand_${c.side}`]).distanceTo(new THREE.Vector3(...e));
     const t = new Float32Array(c.positions.length / 3);
     for (let v = 0; v < t.length; v++) t[v] = ((c.positions[v * 3] - e[0]) * A.x + (c.positions[v * 3 + 1] - e[1]) * A.y + (c.positions[v * 3 + 2] - e[2]) * A.z) / L;
@@ -107,7 +107,7 @@ describe('forearm muscles in pronation', () => {
   }, 300000);
 
   it('the forearm turns with the hand along its length: mid-forearm muscle turns 35–95% of the hand at t = 0.55–0.8', () => {
-    // Güçlü pronasyonlu evreler: deadlift (avuçlar geride), barfiks, bench press.
+    // Phases with strong pronation: deadlift (palms back), pull-up, bench press.
     const cases = [['conventional_deadlift', 0], ['pull_up', 0], ['barbell_bench_press', 0], ['barbell_bent_over_row', 0]];
     for (const [id, t] of cases) {
       const pose = samplePose(motionOf(id).keys, t), pose0 = untwisted(pose);

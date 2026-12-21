@@ -1,29 +1,29 @@
-// Ortam gölgesi (AO) her kareyi pahalılaştırır: yavaş cihazda kendiliğinden kapanır.
+// Ambient occlusion (AO) makes every frame more expensive: it turns itself off on a slow device.
 import * as THREE from 'three';
 
 /**
- * AO yolu (EffectComposer) mu, doğrudan çizim mi. Kas seçiliyken diğerleri yarı saydam: AO onların
- * derinliğinden seçili kasa kirli gölge düşürür; o sırada doğrudan çizilir.
+ * Whether to take the AO path (EffectComposer) or draw directly. With a muscle selected the others are semi-transparent: AO would cast
+ * dirty shadows from their depth onto the selected muscle; draw directly then.
  */
 export function useComposer({ ao, selected, strain }) {
   return ao && !(selected !== null && !strain);
 }
 
-/** Composer'ın çizim hedefi: çoklu örneklemeli (kenarlar tırtıklanmasın), HDR ara tampon. */
+/** The composer's render target: multisampled (no jagged edges), HDR intermediate buffer. */
 export function composerTarget(w, h) {
   return new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
 }
 
 /**
  * @param {{budgetMs?: number, windowFrames?: number}} [opts]
- * Pencere ortalaması bütçeyi iki pencere üst üste aşarsa AO kalıcı olarak kapanır (açılıp kapanıp titremesin).
- * 250 ms'den uzun kareler (yükleme, kısılmış arka plan sekmesi) yavaşlık sayılmaz, hiç hesaba katılmaz.
+ * If the window average exceeds the budget two windows in a row, AO turns off permanently (so it doesn't flicker on and off).
+ * Frames longer than 250 ms (loading, throttled background tab) don't count as slowness and are not included.
  */
 export function createAoGovernor({ budgetMs = 28, windowFrames = 60 } = {}) {
   let sum = 0, count = 0, slowWindows = 0;
   const g = {
     enabled: true,
-    /** @param {number} ms son karenin süresi @returns {boolean} AO açık mı */
+    /** @param {number} ms duration of the last frame @returns {boolean} whether AO is on */
     sample(ms) {
       if (!g.enabled) return false;
       if (ms > 250) return true;

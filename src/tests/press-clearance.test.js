@@ -14,7 +14,7 @@ describe('overhead press', () => {
     for (let i = 0; i < 64; i++) {
       const F = fk(samplePose(m.keys, i / 64));
       const bar = palm(F, 'L').add(palm(F, 'R')).multiplyScalar(0.5);
-      // Kafatası: baş ekleminden biraz yukarıda ve önde ~11 cm yarıçaplı küre (çene ve yüz dahil).
+      // Skull: a sphere of ~11 cm radius slightly above and in front of the head joint (chin and face included).
       const skull = F.pos.head.clone().add(F.pos.head.clone().set(0, 0.06, 0.03).applyQuaternion(F.quat.head));
       worst = Math.min(worst, Math.hypot(bar.y - skull.y, bar.z - skull.z));
     }

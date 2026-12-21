@@ -1,8 +1,8 @@
-// Diz arkası (popliteal çukur), 2026-12-19. Dirsek çukurundaki hatanın (elbow-fossa.test.js) dizdeki karşılığı: kas ağırlıkları modelde
-// kemik noktalarına 6 cm yarıçapta aktarıldığı için diz arkasını geçen kasların uyluk → kaval geçişi eklemin ±4–6 cm'sine yayılmıştı.
-// Diz bükülünce arka-iç yanda (gastrocnemius iç başı ile semitendinosus/semimembranosus arası) femur ve tibia kondilleri kas yüzeyinin
-// 1,2 cm dışına çıkıyordu (90–120°: leg press, hack squat, leg curl'ler, nordic, lunge, bulgarian split squat).
-// Ölçü: bükülmenin içinden (arkadan) diz eksenine yönelen ışın yelpazesi, eksen boyunca dış yandan iç yana kesitler.
+// Back of the knee (popliteal fossa), 2026-12-19. The knee counterpart of the elbow fossa bug (elbow-fossa.test.js): since muscle weights in the model
+// are transferred to bone points within a 6 cm radius, the thigh → shin transition of muscles crossing the back of the knee was spread over ±4–6 cm of the joint.
+// When the knee bent, on the back inner side (between the medial head of gastrocnemius and semitendinosus/semimembranosus) the femur and tibia condyles stuck out
+// 1.2 cm beyond the muscle surface (90–120°: leg press, hack squat, leg curls, nordic, lunge, bulgarian split squat).
+// Measure: a fan of rays from inside the bend (from behind) towards the knee axis, sections along the axis from lateral to medial.
 import { describe, it, expect, beforeAll } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -16,27 +16,27 @@ import { loadBody, skinMatrices, skin } from './helpers/body-model.js';
 import { hits, inside, trisNear } from './helpers/rays.js';
 
 const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
-/** Uyluk ve kaval kasları: diz çevresini bunlar örter. */
+/** Thigh and shin muscles: these cover the area around the knee. */
 const legKey = (k) => { const j = MUSCLE_JOINTS[k]; return !!j && (j.includes('thigh_S') || j.includes('shin_S')); };
 const stand = (fl) => ({ root: { pos: [0, 0, 0], rot: [0, 0, 0] }, joints: fl ? { shin_L: [fl, 0, 0], shin_R: [fl, 0, 0] } : {}, plant: null });
 /**
- * Kesitler: diz merkezinden dış yana (−) ve iç yana (+) uzaklık (m). ±4 cm'de kondillerin yan yüzü ve fibula başı dinlenmede de
- * deri altındadır (gerçekte elle tutulur), sayılmaz.
+ * Sections: distance from the knee centre laterally (−) and medially (+) (m). At ±4 cm the side faces of the condyles and the fibular head are under the skin
+ * even at rest (they can be felt in reality) and are not counted.
  */
 const OFFSETS = [-0.03, -0.02, -0.01, 0, 0.01, 0.02, 0.03];
-/** Kemik bu kadar (m) kas yüzeyinin önündeyse görünür sayılır; daha azı yüzeye teğet (düzeltmeden önce en çok 1,2 cm dışarıdaydı). */
+/** Bone counts as visible if it is this far (m) in front of the muscle surface; less is tangent to the surface (before the fix it was up to 1.2 cm outside). */
 const BONE_TOL = 0.002;
 
 /**
- * Bükülmenin içinden (diz arkasından) bakış: her kesitte diz eksenine yönelen 17 ışın (iç açının %80'i, dinlenmede arkadan ±45°).
- * Sonuç kesit başına: kemiğin kas yüzeyinden BONE_TOL'dan fazla önde olduğu ışın sayısı, ilk görünen yüzeyin eksene en küçük uzaklığı.
+ * View from inside the bend (from behind the knee): in every section 17 rays towards the knee axis (80% of the inner angle, ±45° from behind at rest).
+ * Result per section: number of rays where the bone is more than BONE_TOL in front of the muscle surface, smallest distance of the first visible surface to the axis.
  */
 function backView(F, s, muscles, bone) {
   const E = F.pos[`shin_${s}`], u = F.pos[`thigh_${s}`].clone().sub(E).normalize(), f = F.pos[`foot_${s}`].clone().sub(E).normalize();
   const flex = 180 - (u.angleTo(f) * 180) / Math.PI;
   const q = F.quat[`thigh_${s}`];
   const n = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
-  const med = n.clone().multiplyScalar(s === 'R' ? 1 : -1); // iç yan (öbür bacağa doğru)
+  const med = n.clone().multiplyScalar(s === 'R' ? 1 : -1); // medial side (towards the other leg)
   const c = flex > 40 ? u.clone().add(f) : new THREE.Vector3(0, 0, -1).applyQuaternion(q);
   c.addScaledVector(n, -c.dot(n)).normalize();
   const half = Math.min(45, (0.8 * (180 - flex)) / 2);
@@ -75,7 +75,7 @@ beforeAll(async () => {
   body = await loadBody();
   const legs = body.meshes.filter((m) => m.kind === 'muscle' && (m.side === 'L' || m.side === 'R') && legKey(m.key));
   muscles = legs.map(weigh);
-  // Eski geniş geçiş (karşılaştırma için): diz kuralı kapalı.
+  // The old wide transition (for comparison): knee rule off.
   const reach = KNEE.reach;
   KNEE.reach = 0;
   try { old = legs.map(weigh); } finally { KNEE.reach = reach; }
@@ -84,7 +84,7 @@ beforeAll(async () => {
 
 const cm = (x) => Math.round(x * 1000) / 10;
 
-/** Arka uyluk kaslarıyla baldır kaslarının diz çevresinde (8 cm) birbirine en derin girişi (m), iki yönde. */
+/** Deepest penetration (m) of the hamstrings and calf muscles into each other around the knee (8 cm), in both directions. */
 const UPPER = ['biceps_femoris_long', 'biceps_femoris_short', 'semitendinosus', 'semimembranosus', 'gracilis', 'sartorius'];
 const LOWER = ['gastrocnemius_medial', 'gastrocnemius_lateral', 'plantaris', 'soleus'];
 function penetration(set, pose, s) {
@@ -114,7 +114,7 @@ describe('knee fossa: no bone shows through the back of the bent knee', () => {
   it('looking into the back of the bent knee, no ray finds the femur/tibia in front of the muscles (condyles used to stick out 1.2 cm)', () => {
     for (const [label, pose] of cases) for (const s of ['L', 'R']) {
       const bent = view(muscles, pose, s);
-      if (bent[0].flex < 50) continue; // tek bacakta (lunge, split squat) düz kalan bacak
+      if (bent[0].flex < 50) continue; // leg that stays straight in one-leg movements (lunge, split squat)
       for (const r of bent) expect(r.bones, `${label} ${s} ${cm(r.off)} cm: rays with bone ≥ ${cm(BONE_TOL)} cm outside the muscle (worst ${cm(r.out)} cm)`).toBe(0);
     }
   });
@@ -129,9 +129,9 @@ describe('knee fossa: no bone shows through the back of the bent knee', () => {
     }
   });
   it('hamstrings and calf muscles do not overlap more than 1 cm up to 95°, and never more than 0.3 cm deeper than with the old wide blend', () => {
-    // Ölçüm (sağ bacak, önce → sonra): düz dizde de 0,8 cm (gastrocnemius dış başı biceps femoris kısa başının altında başlar);
-    // 90° 0,8 → 1,0; 110° 1,7 → 1,8; 130° 1,2 → 1,2. 100°'nin üstündeki 1,2–1,8 cm düzeltmeden önce de vardı: derin bükülmede uyluk ve
-    // baldır birbirine bastırır (gerçekte yumuşak doku sıkışır, semimembranosus gastrocnemius iç başının altından geçer).
+    // Measurement (right leg, before → after): 0.8 cm with a straight knee too (the lateral head of gastrocnemius starts under the short head of biceps femoris);
+    // 90° 0.8 → 1.0; 110° 1.7 → 1.8; 130° 1.2 → 1.2. The 1.2–1.8 cm above 100° was there before the fix too: in deep flexion thigh and
+    // calf press into each other (in reality soft tissue compresses, semimembranosus passes under the medial head of gastrocnemius).
     const deep = [['knee 90°', stand(90)], ['knee 130°', stand(130)], ...cases.filter(([l]) => /squat t|seated_leg_curl|leg_press/.test(l))];
     for (const [label, pose] of deep) for (const s of ['L', 'R']) {
       const flex = view(muscles, pose, s)[0].flex;
@@ -140,7 +140,7 @@ describe('knee fossa: no bone shows through the back of the bent knee', () => {
       expect(cm(now.worst - was.worst), `${label} ${s}: ${now.who} ${cm(now.worst)} cm vs old ${cm(was.worst)} cm`).toBeLessThanOrEqual(0.3);
       if (flex <= 95) expect(cm(now.worst), `${label} ${s}: ${now.who} (cm)`).toBeLessThanOrEqual(1);
     }
-  }, 90000); // makine meşgulken (düşük öncelikli başka hesaplar) 20 sn yetmeyebiliyor
+  }, 90000); // 20 s may not be enough while the machine is busy (other low-priority computations)
   it('left and right knees look the same', () => {
     for (const fl of [60, 90, 130]) {
       const L = view(muscles, stand(fl), 'L'), R = view(muscles, stand(fl), 'R');
@@ -164,7 +164,7 @@ describe('kneeWeights (rule)', () => {
   const one = (dx, dy, dz, g) => ({ p: [K[0] + dx, K[1] + dy, K[2] + dz], idx: Uint16Array.from([0, 1, 0, 0]), w: Float32Array.from([1 - g, g, 0, 0]) });
   const run = (v) => { kneeWeights(v.p, v.idx, v.w, jointOf, 'L', BIND_POS); return { g: v.w[1], sum: v.w[0] + v.w[1] }; };
   it('at the back of the knee, tissue mostly on one bone goes fully to that bone; the middle of the old band stays a blend', () => {
-    // Arkada 3 cm: eski geçişin ortası (0,5 ± k) yeni geçiş.
+    // 3 cm behind: the middle of the old transition (0.5 ± k) gives the new transition.
     expect(run(one(0, 0.02, -0.03, 0.5 - KNEE.k)).g).toBeCloseTo(0, 6);
     expect(run(one(0, -0.02, -0.03, 0.5 + KNEE.k)).g).toBeCloseTo(1, 6);
     expect(run(one(0, 0, -0.03, 0.5)).g).toBeCloseTo(0.5, 6);

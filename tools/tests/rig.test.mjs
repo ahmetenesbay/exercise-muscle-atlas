@@ -23,7 +23,7 @@ describe('boneSegment', () => {
     ['Fifth_metacarpal_bonel', 'Bones_of_free_part_of_upper_limbg', 'hand_L'],
     ['Proximal_phalanx_of_second_finger_of_handl', 'Bones_of_free_part_of_upper_limbg', 'fingers_L'],
     ['Distal_phalanx_of_fifth_finger_of_handr', 'Bones_of_free_part_of_upper_limbg', 'fingers_R'],
-    ['Proximal_phalanx_of_first_finger_of_handl', 'Bones_of_free_part_of_upper_limbg', 'hand_L'], // başparmak sarılmaz
+    ['Proximal_phalanx_of_first_finger_of_handl', 'Bones_of_free_part_of_upper_limbg', 'hand_L'], // the thumb does not wrap
     ['Claviclel', 'Bones_of_pectoral_girdleg', 'clavicle_L'],
     ['Fifth_ribr', 'True_ribsg', 'chest'],
     ['Vertebra_C5', 'Cervical_vertebraeg', 'neck'],
@@ -38,7 +38,7 @@ describe('boneSegment', () => {
   it('returns null for an unknown group', () => expect(boneSegment('Something', 'Unknowng')).toBeNull());
 });
 
-/** Kutu yüzeyi yerine kutu içinde düzenli noktalar. */
+/** Regular points inside the box rather than on its surface. */
 function box(x0, y0, z0, x1, y1, z1, n = 6) {
   const out = [];
   for (let i = 0; i <= n; i++) for (let j = 0; j <= n * 4; j++) for (let k = 0; k <= n; k++)
@@ -73,7 +73,7 @@ describe('jointCenters (fingers)', () => {
 });
 
 describe('transferWeights', () => {
-  // Kemik A: x=0 doğrusu, kemik B: x=0.1 doğrusu (y boyunca).
+  // Bone A: line x=0, bone B: line x=0.1 (along y).
   const bonePos = new Float32Array([0, 0, 0, 0, 0.01, 0, 0, 0.02, 0, 0.1, 0, 0, 0.1, 0.01, 0, 0.1, 0.02, 0]);
   const boneJoint = new Uint8Array([3, 3, 3, 7, 7, 7]);
   const w = (x, y = 0.01, z = 0) => transferWeights(new Float32Array([x, y, z]), bonePos, boneJoint, { radius: 0.06 });

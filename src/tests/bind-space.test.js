@@ -7,7 +7,7 @@ describe('dequantMatrix', () => {
     const bone = new THREE.Bone();
     bone.position.set(0.2, 1.1, 0);
     bone.updateMatrixWorld(true);
-    // Köşeler kutuda -1..1; gerçek boyut 0,05 m, merkez (0.25, 0.9, 0.02).
+    // Vertices are -1..1 in the box; real size 0.05 m, centre (0.25, 0.9, 0.02).
     const dequant = new THREE.Matrix4().compose(new THREE.Vector3(0.25, 0.9, 0.02), new THREE.Quaternion(), new THREE.Vector3(0.05, 0.05, 0.05));
     const inv = bone.matrixWorld.clone().invert().multiply(dequant);
     const mesh = new THREE.SkinnedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());

@@ -33,13 +33,13 @@ function loadFbx(file) {
   }
 }
 
-/** Yalnız konum içeren, dünya koordinatlarına taşınmış geometri. */
+/** Position-only geometry, moved to world coordinates. */
 function bakedPositions(mesh) {
   const g = new THREE.BufferGeometry();
   const src = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
   g.setAttribute('position', src.attributes.position.clone());
   g.applyMatrix4(mesh.matrixWorld);
-  // Aynalanmış (negatif ölçekli) mesh'lerde üçgen yönü ters döner; düzelt.
+  // In mirrored (negative scale) meshes the triangle winding is reversed; fix it.
   if (mesh.matrixWorld.determinant() < 0) flipTriangleWinding(g.attributes.position.array);
   return g;
 }
@@ -51,11 +51,11 @@ function mirrorX(geom) {
   return g;
 }
 
-console.log('FBX okunuyor…');
+console.log('Reading FBX…');
 const musclesFbx = loadFbx('MuscularSystem100.fbx');
 const bonesFbx = loadFbx('SkeletalSystem100.fbx');
 
-// 1) Kasları grupla
+// 1) Group the muscles
 const groups = new Map(); // `${key}__${side}` → {key, side, region, geoms, sources}
 musclesFbx.traverse((o) => {
   if (!o.isMesh) return;
@@ -71,7 +71,7 @@ musclesFbx.traverse((o) => {
   groups.get(id).sources.push(o.name);
 });
 
-// Tendon ve zarlar (tıklanamaz)
+// Tendons and sheets (not clickable)
 const tendonGroups = new Map();
 musclesFbx.traverse((o) => {
   if (!o.isMesh) return;
@@ -82,8 +82,8 @@ musclesFbx.traverse((o) => {
   tendonGroups.get(id).geoms.push(bakedPositions(o));
 });
 
-// Karın oblik kaslarının rectus abdominis'in önünü örten zarını (aponevroz) kırp:
-// yoksa six-pack'e tıklayan kullanıcı oblik kası seçer.
+// Trim the sheet (aponeurosis) of the abdominal obliques that covers the front of the rectus abdominis:
+// otherwise a user clicking the six-pack selects the oblique.
 {
   const rect = new THREE.Box3();
   for (const side of ['L', 'R']) for (const g of groups.get(`rectus_abdominis__${side}`)?.geoms ?? []) { g.computeBoundingBox(); rect.union(g.boundingBox); }
@@ -104,10 +104,10 @@ musclesFbx.traverse((o) => {
       });
     }
   }
-  console.log(`oblik aponevrozdan atılan üçgen: ${dropped}`);
+  console.log(`triangles removed from the oblique aponeurosis: ${dropped}`);
 }
 
-// Adductor magnus kaynakta tek parça: adductor kısmı (adductor minimus dahil) ve hamstring kısmı diye ikiye böl.
+// Adductor magnus is a single piece in the source: split it into the adductor part (including adductor minimus) and the hamstring part.
 for (const side of ['L', 'R']) {
   const grp = groups.get(`adductor_magnus__${side}`);
   if (!grp) continue;
@@ -128,18 +128,18 @@ for (const side of ['L', 'R']) {
   }
 }
 
-// Tek tarafı olan kası aynala
+// Mirror muscles that have only one side
 const mirrored = [];
 for (const m of MUSCLES) {
   const L = groups.get(`${m.key}__L`), R = groups.get(`${m.key}__R`), C = groups.get(`${m.key}__C`);
   if (C || (L && R) || (!L && !R)) continue;
   const have = L ?? R, other = L ? 'R' : 'L';
-  groups.set(`${m.key}__${other}`, { ...have, side: other, geoms: have.geoms.map(mirrorX), sources: have.sources.map((s) => s + ' (aynalandı)') });
+  groups.set(`${m.key}__${other}`, { ...have, side: other, geoms: have.geoms.map(mirrorX), sources: have.sources.map((s) => s + ' (mirrored)') });
   mirrored.push(`${m.key}→${other}`);
 }
 
-// 2) Kemikler
-// Her kemik köşesi bağlı olduğu eklemin indeksini `_joint` niteliğinde taşır.
+// 2) Bones
+// Each bone vertex carries the index of the joint it is attached to in the `_joint` attribute.
 const JOINT_INDEX = new Map(JOINTS.map((j, i) => [j.name, i]));
 const boneGeoms = [];
 const boneByName = new Map();
@@ -154,17 +154,17 @@ bonesFbx.traverse((o) => {
   boneByName.set(o.name, g);
 });
 if (unmappedBones.length) {
-  console.error(`İskelet parçası bulunamayan kemikler: ${unmappedBones.join(', ')}`);
+  console.error(`Bones without a skeleton part: ${unmappedBones.join(', ')}`);
   process.exit(3);
 }
 
-// 3) Ölçek ve merkez: cm → m, ayaklar y=0, gövde x=z=0
+// 3) Scale and centre: cm → m, feet at y=0, torso at x=z=0
 const all = new THREE.Box3();
 for (const g of boneGeoms) { g.computeBoundingBox(); all.union(g.boundingBox); }
 const offset = new THREE.Vector3((all.min.x + all.max.x) / 2, all.min.y, (all.min.z + all.max.z) / 2);
 const toMeters = (g) => g.translate(-offset.x, -offset.y, -offset.z).scale(0.01, 0.01, 0.01);
 
-// Eklem merkezleri (metre)
+// Joint centres (metres)
 const centers = jointCenters(new Map([...boneByName].map(([name, g]) => {
   const src = g.attributes.position.array;
   const out = new Float32Array(src.length);
@@ -175,11 +175,11 @@ const centers = jointCenters(new Map([...boneByName].map(([name, g]) => {
 })));
 const missingJoints = JOINTS.filter((j) => !centers.has(j.name)).map((j) => j.name);
 if (missingJoints.length) {
-  console.error(`Merkezi hesaplanamayan eklemler: ${missingJoints.join(', ')}`);
+  console.error(`Joints whose centre could not be computed: ${missingJoints.join(', ')}`);
   process.exit(4);
 }
 
-// 4) glTF belgesi
+// 4) glTF document
 const doc = new Document();
 const buffer = doc.createBuffer();
 const scene = doc.createScene('body');
@@ -210,18 +210,18 @@ for (const t of [...tendonGroups.values()].sort((a, b) => (a.key + a.side).local
 }
 prims.push(addMesh('b__skeleton', boneGeoms, BONE_RATIO));
 
-// 5) Eksik kontrolü
+// 5) Missing-muscle check
 const missing = requiredKeysMissing(new Set(manifestMuscles.keys()));
-// Bölünen kas (adductor_magnus → iki kısım) tabloda tek satır.
+// A split muscle (adductor_magnus → two parts) is a single row in the table.
 const notFound = MUSCLES.filter((m) => !manifestMuscles.has(m.key) && !manifestMuscles.has(`${m.key}_adductor`)).map((m) => m.key);
 
-// 6) Sadeleştir + sıkıştır
+// 6) Simplify + compress
 await MeshoptSimplifier.ready;
 await MeshoptEncoder.ready;
 await doc.transform(weld());
 for (const { prim, ratio } of prims) simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio, error: 0.002 });
 
-// 6b) Deri ağırlıkları: kemikler kendi eklemine %100, kaslar yakın kemiklerden aktarım.
+// 6b) Skin weights: bones 100% to their own joint, muscles transferred from nearby bones.
 const setSkinAttrs = (prim, joints, weights) => {
   prim.setAttribute('JOINTS_0', doc.createAccessor().setType('VEC4').setArray(joints).setBuffer(buffer));
   prim.setAttribute('WEIGHTS_0', doc.createAccessor().setType('VEC4').setArray(weights).setBuffer(buffer));
@@ -243,7 +243,7 @@ const boneJoint = Uint8Array.from(bonePrim.getAttribute('_JOINT').getArray());
   for (const a of arrays) { all.set(a, o); o += a.length; }
   const t0 = Date.now();
   const { joints, weights } = transferWeights(all, bonePos, boneJoint);
-  console.log(`deri ağırlıkları: ${all.length / 3} köşe, ${((Date.now() - t0) / 1000).toFixed(1)} sn`);
+  console.log(`skin weights: ${all.length / 3} vertices, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   let v = 0;
   musclePrims.forEach((pr, i) => {
     const n = arrays[i].length / 3;
@@ -252,7 +252,7 @@ const boneJoint = Uint8Array.from(bonePrim.getAttribute('_JOINT').getArray());
   });
 }
 
-// 6c) İskelet düğümleri + skin (eklemler bağlama duruşunda dönüşsüz)
+// 6c) Skeleton nodes + skin (joints have no rotation in the bind pose)
 const jointNodes = new Map();
 const ibm = new Float32Array(JOINTS.length * 16);
 JOINTS.forEach((j, i) => {
@@ -277,7 +277,7 @@ const glbPath = join(OUT_DIR, 'body.glb');
 await io.write(glbPath, doc);
 const glbBytes = statSync(glbPath).size;
 
-// Yayın için: tamponları base64 olarak gömülü glTF JSON (artifact sunucusu .glb sunmuyor).
+// For publishing: glTF JSON with buffers embedded as base64 (the artifact server does not serve .glb).
 const { json, resources } = await io.writeJSON(doc);
 for (const b of json.buffers ?? []) {
   if (!b.uri) continue;
@@ -297,15 +297,15 @@ const manifest = {
 };
 writeFileSync(join(OUT_DIR, 'manifest.json'), JSON.stringify(manifest, null, 1) + '\n');
 
-console.log(`kas: ${manifest.stats.muscleCount}, kas mesh: ${groups.size}, kemik parça: ${boneGeoms.length}`);
-console.log(`aynalanan: ${mirrored.length ? mirrored.join(', ') : 'yok'}`);
-console.log(`tabloda olup veride bulunmayan: ${notFound.length ? notFound.join(', ') : 'yok'}`);
+console.log(`muscles: ${manifest.stats.muscleCount}, muscle meshes: ${groups.size}, bone parts: ${boneGeoms.length}`);
+console.log(`mirrored: ${mirrored.length ? mirrored.join(', ') : 'none'}`);
+console.log(`in the table but not in the data: ${notFound.length ? notFound.join(', ') : 'none'}`);
 console.log(`body.glb: ${(glbBytes / 1024 / 1024).toFixed(2)} MB, body.gltf.json: ${(jsonBytes / 1024 / 1024).toFixed(2)} MB`);
 if (missing.length) {
-  console.error(`EKSİK GEREKLİ KAS: ${missing.join(', ')}`);
+  console.error(`MISSING REQUIRED MUSCLES: ${missing.join(', ')}`);
   process.exit(1);
 }
 if (jsonBytes > MAX_BYTES) {
-  console.error('body.gltf.json 10 MB sınırını aşıyor');
+  console.error('body.gltf.json exceeds the 10 MB limit');
   process.exit(2);
 }

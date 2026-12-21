@@ -1,68 +1,68 @@
-// Kolun kendi ekseninde dönmesini kemik boyunca dağıtan yardımcı kemikler ("twist" kemikleri): üst kolda omuzdan dirseğe, ön kolda
-// dirsekten bileğe.
+// Helper ("twist") bones that spread the arm's rotation about its own axis along the bone: shoulder to elbow on the upper arm, elbow to
+// wrist on the forearm.
 //
-// Kök neden (2026-12-18 omuz düğümü): doğrusal deride (linear blend skinning) deltoid köşeleri omuz kuşağı (köprücük) ile humerus
-// arasında karışır. Üst kol kendi ekseninde θ dönünce iki kemiğin dönüşü θ farklıdır; yarı yarıya karışan köşe eksene doğru cos(θ/2)
-// oranında çöker (kollar göğüste çapraz ~90°, iki elle sarkan alet ~98°: deltoid hacminin %30'u gider, kas düğüm gibi büzülür).
-// Modelde bu dönmeyi taşıyacak kemik yoktu. Burada her üst kola, köprücüğün çocuğu olarak humerusla aynı yerde duran üç yardımcı
-// kemik eklenir: kol yönünü (swing) tam, eksen dönmesinin (twist) 0, 1/3, 2/3'ünü taşırlar (humerusun kendisi 3/3). Kas köşesinin
-// humerus payı, köşenin humerus boyunca yerine göre bu kemiklere dağılır: omuz ucunda dönme yok, dirseğe doğru artar. Komşu iki
-// kemik arasındaki fark θ/3 olduğundan karışma çöküşü cos(θ/6) (99°'de %4) kalır. Kemik (iskelet mesh'i) humerusla tam döner.
+// Root cause (2026-12-18 shoulder knot): in linear blend skinning deltoid vertices blend between the shoulder girdle (clavicle) and the
+// humerus. When the upper arm rotates by θ about its own axis the two bones' rotations differ by θ; a half-half vertex collapses towards the axis
+// by cos(θ/2) (arms crossed on the chest ~90°, hanging two-hand equipment ~98°: 30% of deltoid volume is lost, the muscle shrivels like a knot).
+// The model had no bone to carry this rotation. Here each upper arm gets three helper bones, children of the clavicle at the same place as
+// the humerus: they carry the arm direction (swing) fully and 0, 1/3, 2/3 of the axial rotation (twist); the humerus itself 3/3. A muscle vertex's
+// humerus share is spread over these bones by the vertex's position along the humerus: no rotation at the shoulder end, growing towards the elbow. As neighbouring
+// bones differ by θ/3, the blend collapse stays at cos(θ/6) (4% at 99°). The bone (skeleton mesh) rotates fully with the humerus.
 //
-// Ön kol (2026-12-18 bilek dönmesi): modelde ön kol tek kemik (ulna gibi menteşe) ve pronasyon el ekleminde; el 180°'ye yakın
-// dönünce ön kol kaslarının bilek ucu (ön kol + el karışık) aynı biçimde çöküyor, ön kol ise hiç dönmüyordu. Gerçekte radius dirsekte
-// yerinde döner, bilek ucu ulnanın üstünden geçer: pronasyon ön kol boyunca artar. Her ön kola, ön kolun çocuğu olarak dirsekte duran
-// altı yardımcı kemik eklenir: elin ön kol eksenindeki dönmesinin (forearmSplit) 1/6 … 6/6'sını taşırlar (ön kol kemiğinin kendisi 0).
-// Bilekteki köşeler (son yardımcı + el) arasında artık yalnız bilek bükülmesi kalır.
+// Forearm (2026-12-18 wrist rotation): the model's forearm is a single bone (a hinge like the ulna) and pronation is at the hand joint; when the hand
+// rotated close to 180° the wrist end of the forearm muscles (forearm + hand mixed) collapsed the same way, and the forearm didn't rotate at all. In reality the radius
+// rotates in place at the elbow and its wrist end crosses over the ulna: pronation increases along the forearm. Each forearm gets six helper bones
+// at the elbow, children of the forearm: they carry 1/6 … 6/6 of the hand's rotation about the forearm axis (forearmSplit) (the forearm bone itself 0).
+// Between the wrist vertices (last helper + hand) only wrist bending remains.
 import * as THREE from 'three';
 import { BIND_POS, PARENT } from './motion/fk.js';
 
-/** Üst kol: yardımcı kemiklerin taşıdığı dönme payları; 1 = humerusun kendisi. */
+/** Upper arm: rotation shares carried by the helper bones; 1 = the humerus itself. */
 export const TWIST_LEVELS = [0, 1 / 3, 2 / 3];
 /**
- * Kol başın üstüne yaklaşınca (kol yönü bağlama eksenine göre bu açılardan fazla dönmüş) eksen dönmesi tanımsızlaşır: humerus ekseni
- * 9° eğik olduğundan saf öne kaldırma bile 160°'de "90° dönme" gibi ayrışır. Bu aralıkta yardımcı kemikler yavaşça humerusa katılır
- * (eski davranış): baş üstü kollarda sıçrama olmaz.
+ * As the arm approaches overhead (arm direction turned more than these angles from the bind axis) the axial rotation becomes undefined: the humerus axis
+ * is tilted 9°, so even a pure forward raise decomposes like a "90° rotation" at 160°. In this range the helper bones slowly join the humerus
+ * (the old behaviour): no jumps with overhead arms.
  */
 export const TWIST_FADE = [130, 160];
 /**
- * Dönmenin humerus boyunca dağıldığı aralık (omuz eklemi 0, dirsek 1): humerus başı hizasında (deltoid ve rotator manşet gövdesi,
- * kürek kemiğine/akromiyona bağlı yumuşak doku) dönme yok, cerrahi boyundan (~6 cm aşağı) dirseğe doğrusal artar. Dağılım omuz
- * ekleminden başlayınca deltoidin dönme payı %45'e çıkıyor, arka deltoid dönmesiz poza göre %30 fazla uzuyordu (ölçüm: 2026-12-18
- * omuz düğümü notu); 0,2'den başlayınca en kötü harekette %11.
+ * Range over which the rotation is spread along the humerus (shoulder joint 0, elbow 1): no rotation at the level of the humeral head (deltoid and rotator cuff bulk,
+ * soft tissue bound to the scapula/acromion), increasing linearly from the surgical neck (~6 cm down) to the elbow. With the spread starting at the shoulder
+ * joint the deltoid's rotation share rose to 45% and the posterior deltoid stretched 30% more than in a pose without rotation (measured: 2026-12-18
+ * shoulder knot note); starting at 0.2 it is 11% in the worst exercise.
  */
 export const TWIST_SPAN = [0.2, 1];
 /**
- * Ön kol: yardımcıların taşıdığı pronasyon payları; 0 = ön kol kemiğinin kendisi (dirsek, ulna), 1 = elin dönmesinin tamamı (bilek).
- * Ön kol bağlama duruşundan (tam supinasyon) 180°'ye kadar döner: komşu düzeyler arası 180/6 = 30°, karışan köşenin çöküşü
- * cos(15°) = %3,4. Üç düzeyde (60° adım) %13'tü: tamamı ön kola bağlı pronator quadratus bile hacminin %15'ini yitiriyordu.
+ * Forearm: pronation shares carried by the helpers; 0 = the forearm bone itself (elbow, ulna), 1 = all of the hand's rotation (wrist).
+ * The forearm turns up to 180° from the bind pose (full supination): 180/6 = 30° between neighbouring levels, a blended vertex collapses
+ * cos(15°) = 3.4%. With three levels (60° steps) it was 13%: even pronator quadratus, bound entirely to the forearm, lost 15% of its volume.
  */
 export const FOREARM_LEVELS = Array.from({ length: 12 }, (_, k) => (k + 1) / 12);
 /**
- * Pronasyonun ön kol boyunca dağıldığı aralık (dirsek 0, bilek 1): radius başı dirsekte yerinde döner, bilek ucu tam döner; arada
- * doğrusal. Dirsek üstünden başlayan kasların (brachioradialis, ECRL/ECRB, supinator, pronator teres, FCU) humerus payı ön kolun ilk
- * dörtte birinde biter (t 0,2'de %4): dönme orada başlar. 0'dan başlayınca bu köşeler dönmeyen humerusla dönen ön kol arasında
- * karışıp çöküyordu (brachioradialis hacmi %81).
+ * Range over which pronation is spread along the forearm (elbow 0, wrist 1): the radial head rotates in place at the elbow, the wrist end fully; linear
+ * in between. The humerus share of muscles starting above the elbow (brachioradialis, ECRL/ECRB, supinator, pronator teres, FCU) ends in the first
+ * quarter of the forearm (4% at t 0.2): rotation starts there. Starting at 0 these vertices blended between the non-rotating humerus and the rotating forearm
+ * and collapsed (brachioradialis volume 81%).
  */
 export const FOREARM_SPAN = [0.25, 1];
-/** Ön kol payının el payıyla birlikte elin dönmesine yaklaşma katsayısı (twistWeights): el payı yarıysa dönmenin kalanının yarısı. */
+/** How far the forearm share approaches the hand's rotation together with the hand share (twistWeights): with half hand share, half of the remaining rotation. */
 const FOLLOW = 1;
 
 /**
- * Dönmesi dağıtılan zincirler (asıl eklem → ayar). end: kemik ekseninin öbür ucu; parent: yardımcıların ebeveyni; own: asıl eklemin
- * köşe payı ölçeğindeki yeri (üst kolda humerus dirsek ucunda 1, ön kolda dirsek ucunda 0); levels: yardımcıların payları; span: dağılım
- * aralığı. self: eklemin kendi eksen dönmesi dağıtılır (üst kol). driver: dönmesi dağıtılan çocuk eklem (ön kol: elin pronasyonu).
+ * Chains whose rotation is spread (main joint → settings). end: other end of the bone axis; parent: parent of the helpers; own: where the main joint
+ * sits on the vertex share scale (upper arm: humerus is 1 at the elbow end, forearm: 0 at the elbow end); levels: helper shares; span: spread
+ * range. self: the joint's own axial rotation is spread (upper arm). driver: child joint whose rotation is spread (forearm: the hand's pronation).
  */
 export const TWIST_CHAINS = Object.fromEntries([
   ...['L', 'R'].map((s) => [`upperarm_${s}`, { side: s, end: `forearm_${s}`, parent: `clavicle_${s}`, own: 1, levels: TWIST_LEVELS, span: TWIST_SPAN, driver: null }]),
   ...['L', 'R'].map((s) => [`forearm_${s}`, { side: s, end: `hand_${s}`, parent: `forearm_${s}`, own: 0, levels: FOREARM_LEVELS, span: FOREARM_SPAN, driver: `hand_${s}` }]),
 ]);
 
-/** Yardımcı kemiğin eklem adı. */
+/** Joint name of a helper bone. */
 export const twistJoint = (base, k) => `${base}_tw${k}`;
-/** Bütün yardımcı eklem adları (iskelete bu sırayla eklenir). */
+/** All helper joint names (added to the skeleton in this order). */
 export const TWIST_JOINTS = Object.entries(TWIST_CHAINS).flatMap(([b, c]) => c.levels.map((_, k) => twistJoint(b, k)));
-/** Yardımcı eklem → asıl eklem (diğer adlar değişmez). */
+/** Helper joint → main joint (other names are unchanged). */
 export const baseJoint = (name) => (name ? name.replace(/_tw\d+$/, '') : name);
 
 const AXIS = Object.fromEntries(Object.entries(TWIST_CHAINS).map(([b, c]) => {
@@ -71,11 +71,11 @@ const AXIS = Object.fromEntries(Object.entries(TWIST_CHAINS).map(([b, c]) => {
   return [b, { a: new THREE.Vector3(...d).divideScalar(L), L }];
 }));
 
-// ---- Ön kol dönmesi: elin ön kola göre dönüşünün anatomik ayrışımı ----
+// ---- Forearm rotation: anatomical decomposition of the hand's rotation relative to the forearm ----
 /**
- * Ön kol ekseninin çerçevesi: yerel -y (parmak yönü) ön kol kemiğinin eksenine (dirsek → bilek, bağlama duruşu) en kısa yoldan çevrilir.
- * Yerel eksenler bağlama duruşunda dünya eksenleri, ön kol kemiği ise ~17° eğik (taşıma açısı): dönme bu eksende olmalı, yoksa bilek
- * dönerken yerinden kayar.
+ * Frame of the forearm axis: local -y (finger direction) is turned to the forearm bone axis (elbow → wrist, bind pose) by the shortest path.
+ * The local axes are the world axes in the bind pose, while the forearm bone is tilted ~17° (carrying angle): rotation must be about this axis, or the wrist
+ * slides out of place when rotating.
  */
 const BASIS = Object.fromEntries(['L', 'R'].map((s) => [s, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), AXIS[`forearm_${s}`].a)]));
 const BASIS_INV = Object.fromEntries(['L', 'R'].map((s) => [s, BASIS[s].clone().invert()]));
@@ -83,15 +83,15 @@ const D2R = Math.PI / 180;
 const _e = new THREE.Euler(), _s = new THREE.Quaternion();
 
 /**
- * Elin ön kola göre yerel dönüşü → ön kol dönmesi + bilek. Bilek kendi ekseninde dönmez (iki serbestlik: sapma, bükülme); elin ön kol
- * ekseni etrafındaki dönmesi radiusun ulna etrafında dönmesidir (pronasyon/supinasyon). Ayrışım: önce ön kol ekseninde dönme, sonra
- * bilekte sapma (avuç ekseni) ve bükülme (başparmak ekseni): ön kol çerçevesinde YZX Euler. Swing-twist ayrışımı bileğin büyük
- * bükülme + sapma bileşkesini dönme sayıyordu (46° + 38°'de 16°). Sapma–bükülme sırası: sapma ±40°'yi geçmez, kilitlenme (±90°)
- * olmaz; bükülme önce olsaydı yere basan elde (bilek 90° açık) dönme ile sapma ayırt edilemezdi.
- * twist, sol/sağ işaretli derece cinsinden bağlama yönünde supinasyon +100°'yi geçmeyecek biçimde sarılır: anatomik aralık [-180, 0]
- * tek parça kalır (tam pronasyonda ±180 sıçraması yok).
- * @param {'L'|'R'} side @param {THREE.Quaternion} q elin ön kola göre yerel dönüşü
- * @returns {{ twist: number, dev: number, flex: number }} radyan; twist ön kol çerçevesinin +y ekseninde (sol elde + = supinasyon)
+ * The hand's local rotation relative to the forearm → forearm rotation + wrist. The wrist does not rotate about its own axis (two degrees of freedom: deviation, flexion); the hand's
+ * rotation about the forearm axis is the radius rotating around the ulna (pronation/supination). Decomposition: first rotation about the forearm axis, then
+ * at the wrist deviation (palm axis) and flexion (thumb axis): YZX Euler in the forearm frame. A swing-twist decomposition counted the wrist's large
+ * flexion + deviation combination as rotation (16° at 46° + 38°). Deviation–flexion order: deviation doesn't exceed ±40°, so no gimbal
+ * lock (±90°); with flexion first, rotation and deviation could not be told apart on a hand pressing the floor (wrist extended 90°).
+ * twist is wrapped, as left/right signed degrees, so that supination in the bind direction doesn't exceed +100°: the anatomical range [-180, 0]
+ * stays in one piece (no ±180 jump in full pronation).
+ * @param {'L'|'R'} side @param {THREE.Quaternion} q the hand's local rotation relative to the forearm
+ * @returns {{ twist: number, dev: number, flex: number }} radians; twist about +y of the forearm frame (on the left hand + = supination)
  */
 export function forearmSplit(side, q, out = { twist: 0, dev: 0, flex: 0 }) {
   _s.copy(BASIS_INV[side]).multiply(q).multiply(BASIS[side]);
@@ -103,16 +103,16 @@ export function forearmSplit(side, q, out = { twist: 0, dev: 0, flex: 0 }) {
   return out;
 }
 const _split = { twist: 0, dev: 0, flex: 0 };
-/** Ön kol ekseninde θ dönüş (elin yerel çerçevesinde; forearmSplit'in twist'iyle aynı yön). */
+/** Rotation by θ about the forearm axis (in the hand's local frame; same direction as forearmSplit's twist). */
 function forearmTurn(side, theta, out) {
   return out.copy(BASIS[side]).multiply(_t.setFromAxisAngle(_Y, theta)).multiply(BASIS_INV[side]);
 }
 const _Y = new THREE.Vector3(0, 1, 0);
 
 /**
- * Köşenin kemik boyunca dönme payı: zincirin aralığının (span) başına kadar 0, sonunda 1, arada doğrusal. Üst kolda aralık humerus
- * başının altından (akromiyon, deltoid başlangıcı, humerus başı: 0) dirseğe, ön kolda dirsekten bileğe.
- * @param {number} x @param {number} y @param {number} z bağlama duruşu, m
+ * A vertex's rotation share along the bone: 0 up to the start of the chain's range (span), 1 at its end, linear in between. Upper arm: from below the humeral
+ * head (acromion, deltoid origin, humeral head: 0) to the elbow; forearm: elbow to wrist.
+ * @param {number} x @param {number} y @param {number} z bind pose, m
  */
 export function twistShare(base, x, y, z) {
   const { a, L } = AXIS[base], p = BIND_POS[base], span = TWIST_CHAINS[base].span;
@@ -121,12 +121,12 @@ export function twistShare(base, x, y, z) {
 }
 
 /**
- * Kas köşelerinin asıl eklem payını (humerus / ön kol) yardımcı kemiklere dağıtır (yerinde). Köşe, dönme payını (twistShare) çevreleyen
- * iki düzeye doğrusal bölünür; köşenin boş yuvası yoksa pay en yakın düzeye gider. Toplam değişmez. jointOf yardımcı eklemleri
- * içermiyorsa (iskelet genişletilmemiş) dokunmaz.
- * @param {ArrayLike<number>} positions bağlama duruşu, m @param {Uint16Array|number[]} skinIndex @param {Float32Array|number[]} skinWeight
+ * Spreads a muscle vertex's main joint share (humerus / forearm) over the helper bones (in place). The vertex is split linearly between the two levels around
+ * its rotation share (twistShare); if the vertex has no empty slot the share goes to the nearest level. The total is unchanged. Does nothing if jointOf
+ * lacks the helper joints (skeleton not extended).
+ * @param {ArrayLike<number>} positions bind pose, m @param {Uint16Array|number[]} skinIndex @param {Float32Array|number[]} skinWeight
  * @param {(string|null)[]} jointOf
- * @returns {number} değişen köşe sayısı
+ * @returns {number} number of changed vertices
  */
 export function twistWeights(positions, skinIndex, skinWeight, jointOf) {
   const chains = ladders(jointOf);
@@ -135,7 +135,7 @@ export function twistWeights(positions, skinIndex, skinWeight, jointOf) {
   const n = skinWeight.length / 4;
   for (let v = 0; v < n; v++) {
     const o = v * 4;
-    // Zincirler sırayla (üst kollar, sonra ön kollar): biri boş yuvayı doldurursa öbürü onu görür.
+    // Chains in order (upper arms, then forearms): if one fills an empty slot the other sees it.
     for (const ch of chains) {
       let slot = -1, free = 0, h = 0;
       for (let c = 0; c < 4; c++) {
@@ -147,8 +147,8 @@ export function twistWeights(positions, skinIndex, skinWeight, jointOf) {
       if (slot < 0) continue;
       const w = skinWeight[o + slot];
       let f = twistShare(ch.base, positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]);
-      // Elle de hareket eden köşe (el payı h): ön kol payı elin tam dönmesine yaklaşır. Kısmen dönmüş düzeyle tam dönmüş el
-      // karışınca köşe eksene çöker (doğrusal karışım; 180° pronasyonda bilek kaslarında hacim %30 gidiyordu).
+      // A vertex that also moves with the hand (hand share h): the forearm share approaches the hand's full rotation. A partly rotated level blended with a fully
+      // rotated hand collapses the vertex towards the axis (linear blend; at 180° pronation the wrist muscles lost 30% of their volume).
       if (h) f += (1 - f) * Math.min(1, (FOLLOW * h) / (h + w));
       const { idx, at } = ch;
       let k = 0;
@@ -168,7 +168,7 @@ export function twistWeights(positions, skinIndex, skinWeight, jointOf) {
   return changed;
 }
 
-/** Zincir başına düzey merdiveni (iskelet dizisi başına bir kez): eklem indisleri ve paylar, pay sırasıyla. */
+/** Level ladder per chain (once per skeleton array): joint indices and shares, in share order. */
 const _ladders = new WeakMap();
 function ladders(jointOf) {
   let out = _ladders.get(jointOf);
@@ -178,7 +178,7 @@ function ladders(jointOf) {
     const J = jointOf.indexOf(base);
     const levels = chain.levels.map((_, k) => jointOf.indexOf(twistJoint(base, k)));
     if (J < 0 || levels.some((i) => i < 0)) continue;
-    // Asıl eklem kendi payında (üst kol 1, ön kol 0).
+    // The main joint at its own share (upper arm 1, forearm 0).
     const ladder = [[J, chain.own], ...chain.levels.map((f, k) => [levels[k], f])].sort((p, q) => p[1] - q[1]);
     out.push({ base, J, D: chain.driver ? jointOf.indexOf(chain.driver) : -2, idx: ladder.map((l) => l[0]), at: ladder.map((l) => l[1]) });
   }
@@ -188,10 +188,10 @@ function ladders(jointOf) {
 
 const _t = new THREE.Quaternion(), _a = new THREE.Vector3();
 /**
- * Yardımcı kemiklerin yerel dönüşleri (ebeveynlerine göre).
- * Üst kol: q asıl eklemin yerel dönüşü (köprücüğe göre); yardımcı = q · R(eksen, (g − 1)·θ), g = düzeyin payı.
- * Ön kol: q elin yerel dönüşü (ön kola göre); yardımcı = ön kol ekseninde g·(elin ön kol dönmesi).
- * @param {string} base @param {THREE.Quaternion} q @param {THREE.Quaternion[]} out zincirin düzey sayısı uzunluğunda
+ * Local rotations of the helper bones (relative to their parents).
+ * Upper arm: q is the main joint's local rotation (relative to the clavicle); helper = q · R(axis, (g − 1)·θ), g = the level's share.
+ * Forearm: q is the hand's local rotation (relative to the forearm); helper = g·(the hand's forearm rotation) about the forearm axis.
+ * @param {string} base @param {THREE.Quaternion} q @param {THREE.Quaternion[]} out length = number of levels in the chain
  */
 export function twistLocals(base, q, out) {
   const chain = TWIST_CHAINS[base];
@@ -214,7 +214,7 @@ export function twistLocals(base, q, out) {
 }
 
 /**
- * fk çıktısına yardımcı kemiklerin dünya konum ve dönüşlerini ekler (yeni nesne; F değişmez).
+ * Adds the helper bones' world positions and rotations to the fk output (new object; F is not modified).
  * @param {{ pos: Record<string, THREE.Vector3>, quat: Record<string, THREE.Quaternion> }} F
  */
 export function withTwist(F) {
@@ -230,9 +230,9 @@ export function withTwist(F) {
 }
 
 /**
- * Sahnedeki iskelete yardımcı kemikleri ekler: üst kolda köprücüğün çocuğu (humerusla aynı yerde), ön kolda ön kolun çocuğu (dirsekte).
- * Her deri mesh'inin iskeleti bu kemiklerle yeniden kurulur; ters bağlama matrisi mesh'in kendi asıl eklem matrisinin kopyası (bağlama
- * duruşunda aynı dünya matrisi, köşe sıkıştırması da o matriste). Model henüz poz almadan çağrılmalı.
+ * Adds the helper bones to the skeleton in the scene: on the upper arm children of the clavicle (at the same place as the humerus), on the forearm children of the forearm (at the elbow).
+ * Each skinned mesh's skeleton is rebuilt with these bones; the inverse bind matrix is a copy of the mesh's own main joint matrix (same world matrix in the bind
+ * pose, vertex compression is in that matrix too). Call before the model has been posed.
  * @param {THREE.Object3D} root @param {THREE.SkinnedMesh[]} meshes
  * @returns {{ base: string, bone: THREE.Bone, driver: THREE.Bone, twist: THREE.Bone[] }[]}
  */
@@ -275,7 +275,7 @@ export function addTwistBones(root, meshes) {
 }
 
 const _locals = Array.from({ length: Math.max(...Object.values(TWIST_CHAINS).map((c) => c.levels.length)) }, () => new THREE.Quaternion());
-/** setPose sonrası: yardımcı kemiklerin yerel dönüşleri asıl eklemden (ön kolda elden). @param {ReturnType<typeof addTwistBones>} chains */
+/** After setPose: local rotations of the helper bones from the main joint (on the forearm from the hand). @param {ReturnType<typeof addTwistBones>} chains */
 export function poseTwistBones(chains) {
   for (const c of chains) {
     twistLocals(c.base, c.driver.quaternion, _locals);

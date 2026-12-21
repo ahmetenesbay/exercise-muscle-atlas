@@ -1,6 +1,6 @@
-// Sert aletler: iki elle tutulan çubuk elde kaymaz (el aralığı sabit), makine kolu sert (pivottan sapa uzaklık sabit).
-// Kalıplar kollarını sabit hedeflerle kurar; ara pozlarda ya da farklı anahtarlarda hedefler farklı genişlikte kalırsa
-// "çubuk uzar-kısalır" gibi görünür. Burada anahtarların avuç hedefleri alete uydurulur ve kollar yeniden çözülür.
+// Rigid equipment: a bar held with two hands does not slide in the hands (fixed hand spacing), a machine arm is rigid (fixed pivot-to-handle distance).
+// The movement patterns build the arms with fixed targets; if the targets have different widths in in-between poses or different keys,
+// the bar seems to "stretch and shrink". Here the keys' palm targets are fitted to the equipment and the arms are re-solved.
 import * as THREE from 'three';
 import { fk } from './fk.js';
 import { gripPoint, thumbAxis, RIM_PLATE } from './hands.js';
@@ -11,15 +11,15 @@ import { GRIP_SPAN, HAND_HALF, backBarAt } from './props.js';
 const HAND_JOINTS = ['hand_L', 'hand_R', 'fingers_L', 'fingers_R'];
 const RIGID_BARS = new Set(['barbell', 'ez_bar', 'pullup_bar', 'handle_bar', 'roller']);
 const SIDES = ['L', 'R'];
-/** Pres kolunun pivotu elin bu kadar (m) dışında: kol ön kolun yanından geçer. */
+/** The press arm's pivot is this far (m) outside the hand: the arm passes beside the forearm. */
 const LEVER_OUTSET = 0.16;
 
-/** Tutma noktaları (dünya). */
+/** Grip points (world). */
 const gripsAt = (pose) => { const F = fk(pose); return { L: gripPoint(F, 'L', new THREE.Vector3()), R: gripPoint(F, 'R', new THREE.Vector3()) }; };
 
 const D2R = Math.PI / 180;
 const _qa = new THREE.Quaternion();
-/** Üst kolun yerel eksenleri etrafında küçük dönüş (0,1,2) ya da dirsek bükülmesi (3): parametre k, miktar a (radyan). */
+/** Small rotation about the upper arm's local axes (0,1,2) or elbow flexion (3): parameter k, amount a (radians). */
 function nudge(pose, s, k, a) {
   const joints = { ...pose.joints };
   if (k < 3) {
@@ -27,13 +27,13 @@ function nudge(pose, s, k, a) {
     e[k] = a / D2R;
     joints[`upperarm_${s}`] = euler(quat(joints[`upperarm_${s}`]).multiply(quat(e, _qa)));
   } else {
-    const f = quat(joints[`forearm_${s}`]).multiply(quat([-a / D2R, 0, 0], _qa)); // dirsek bükülmesi: yerel -x
+    const f = quat(joints[`forearm_${s}`]).multiply(quat([-a / D2R, 0, 0], _qa)); // elbow flexion: local -x
     joints[`forearm_${s}`] = euler(f);
   }
   return { ...pose, joints };
 }
 
-/** n×n doğrusal sistem A x = b (Gauss eleme, kısmi pivot); A, b değişir. */
+/** n×n linear system A x = b (Gaussian elimination, partial pivoting); A and b are modified. */
 function linSolve(A, b) {
   const n = b.length;
   for (let i = 0; i < n; i++) {
@@ -56,23 +56,23 @@ function linSolve(A, b) {
 }
 
 /**
- * Bilek sapmasının (radyal/ulnar) dördüncü artık olarak cezalandırılma ağırlığı (m/rad). Kapalı (0): 0,02–0,12 ile denendi, çözücüyü
- * kararsızlaştırıp dirsek bükülmesini ve ön kol dönmesini bozdu; bar tutan bilekteki 35–55° sapma bu yüzden muafiyet listesinde (motion-sanity.test.js).
+ * Weight for penalizing wrist deviation (radial/ulnar) as a fourth residual (m/rad). Off (0): tried with 0.02–0.12, it destabilized the
+ * solver and broke elbow flexion and forearm rotation; the 35–55° deviation in the bar-holding wrist is therefore on the exemption list (motion-sanity.test.js).
  */
 const DEV_WEIGHT = 0;
 
 /**
- * Kolları (omuz: 3 dönme, dirsek: 1 bükülme) tutma noktaları hedefe gelecek biçimde
- * sayısal çözer. Modelin kolu bağlama duruşunda dikten ~9° eğik ve dirsek-bilek-el çizgisi kırık olduğundan çözümü kapalı
- * formda (reach) kurmak 4–5 cm kaçırıyor; burada gerçek ileri kinematik üzerinde sönümlü en küçük kareler
- * (Levenberg–Marquardt). Sönüm, fazla serbestliği (dirsek yüzme açısı) şimdiki duruşa yakın tutar;
+ * Solves the arms (shoulder: 3 rotations, elbow: 1 flexion) numerically so the grip points
+ * reach the target. The model's arm is ~9° off vertical in the bind pose and the elbow-wrist-hand line is bent, so a closed-form
+ * solution (reach) misses by 4–5 cm; instead, damped least squares (Levenberg–Marquardt) on the real forward
+ * kinematics. The damping keeps the extra freedom (elbow swivel angle) close to the current pose;
 
- * @param {(pose: any) => any} fit pozun el duruşunu kurar (tutma noktası ona bağlı)
+ * @param {(pose: any) => any} fit builds the pose's hand posture (the grip point depends on it)
  * @param {(g: {L: THREE.Vector3, R: THREE.Vector3}) => {L: THREE.Vector3, R: THREE.Vector3}} want
  */
 export function solveArms(pose, fit, want, iters = 10) {
-  // TOL: el başına kalan hata (m). İki el ters yöne kaçınca aralık 2×TOL oynar; sert alette sınır 1 cm (rigid-hold.test.js).
-  // 3 mm'de ön kol dönmesi sınırlayıcısının (hands.js limitForearm) birkaç mm'lik tutma noktası kayması aralığı 1,1 cm oynatıyordu.
+  // TOL: remaining error per hand (m). With the two hands off in opposite directions the spacing varies by 2×TOL; the limit for rigid equipment is 1 cm (rigid-hold.test.js).
+  // At 3 mm, the few-mm grip point shift from the forearm rotation limiter (hands.js limitForearm) made the spacing vary by 1.1 cm.
   const EPS = 0.02, LAMBDA = 0.05, MAXSTEP = 0.35, TOL = 0.0015;
   const state = (p) => {
     const q = fit(p), F = fk(q);
@@ -87,7 +87,7 @@ export function solveArms(pose, fit, want, iters = 10) {
     if (worst < TOL && Math.abs(e.L[3]) + Math.abs(e.R[3]) < 0.01) break;
     let next = p;
     for (const s of SIDES) {
-      // J sütunları: parametre başına artıkların değişimi (4 artık × 4 parametre).
+      // J columns: change in residuals per parameter (4 residuals × 4 parameters).
       const cols = [0, 1, 2, 3].map((k) => {
         const g2 = state(nudge(p, s, k, EPS));
         const v = g2[s].clone().sub(g[s]);
@@ -107,10 +107,10 @@ export function solveArms(pose, fit, want, iters = 10) {
 }
 
 /**
- * Kısıtı (want: tutma noktaları → hedef tutma noktaları) anahtar pozlara ve aralarını örnekleyen yoğun anahtarlara uygular.
- * Yoğun anahtarlar doğrusal örneklenir (pose.js samplePose: keys.dense); böylece tekrarın her anında kısıt geçerlidir
- * ve çalışırken ek hesap yoktur.
- * @param {import('./patterns.js').Motion} raw el duruşu eklenmemiş hareket (bilek/parmak değerleri buradan)
+ * Applies the constraint (want: grip points → target grip points) to the key poses and to dense keys sampling between them.
+ * Dense keys are sampled linearly (pose.js samplePose: keys.dense), so the constraint holds at every moment of the rep
+ * with no extra computation at runtime.
+ * @param {import('./patterns.js').Motion} raw movement without hand posture (wrist/finger values come from here)
  */
 function constrain(motion, raw, fit, want) {
   const handsFromRaw = (pose, phase) => {
@@ -122,8 +122,8 @@ function constrain(motion, raw, fit, want) {
   const solve = (pose, phase) => {
     const f = (q) => fit(handsFromRaw(q, phase));
     const start = handsFromRaw(pose, phase);
-    // want ikinci argüman olarak çözümden önceki tutma noktalarını alır (hedef çözüm sırasında kaymasın diye); üçüncü argüman
-    // pozun gövdesi (kollar dışında çözüm değiştirmez): gövdeye bağlı alet (sırttaki bar) için.
+    // want receives the grip points before solving as its second argument (so the target does not drift during solving); the third argument is
+    // the pose's body (the solve changes nothing but the arms): for equipment attached to the body (bar on the back).
     const g0 = gripsAt(f(start));
     const F0 = fk(start);
     return f(solveArms(start, f, (g) => want(g, g0, F0)));
@@ -133,20 +133,20 @@ function constrain(motion, raw, fit, want) {
   keys.dense = Array.from({ length: DENSE }, (_, i) => solve(samplePose(motion.keys, i / DENSE), i / DENSE));
   return { ...motion, keys };
 }
-/** Yoğun anahtar sayısı: 2,5 s'lik döngüde 104 ms aralık; ara pozlar doğrusal. */
+/** Number of dense keys: 104 ms spacing in a 2.5 s loop; linear in between. */
 const DENSE = 24;
 
 /**
- * İki elin birlikte tuttuğu kısa aletlerde el aralığı (avuç ortaları arası, m): tek dambıl (avuçlar üst plakayı alttan kavrar),
- * kettlebell kulpu (iki avuç yan yana), kablonun iki sapı (row V sapı: nötr tutuş, paralel saplar ~15 cm arayla; pallof: kenetli eller ~10 cm). Eskiden bunlar sert sayılmıyordu:
- * el aralığı tekrar boyunca 6–13 cm oynuyor (dambıl avuçlardan kayıyor, V sapının biçimi evreye göre değişiyordu), baş üstü
- * triceps uzatmasında eller tek dambılı 52–58 cm arayla "tutuyordu".
+ * Hand spacing (between palm centers, m) for short equipment held with both hands: single dumbbell (palms cup the top plate from below),
+ * kettlebell handle (two palms side by side), two handles of a cable (row V-handle: neutral grip, parallel handles ~15 cm apart; pallof: clasped hands ~10 cm). These used not to count as rigid:
+ * the hand spacing varied by 6–13 cm over the rep (the dumbbell slid out of the palms, the V-handle changed shape with the phase), and in the overhead
+ * triceps extension the hands "held" a single dumbbell 52–58 cm apart.
  */
 const HOLD_WIDTH = { dumbbell: [0.05, 0.08], kettlebell: [2 * HAND_HALF, 0.1], plate: [2 * RIM_PLATE.r, 2 * RIM_PLATE.r], v: [0.09, 0.16] };
 
 /**
- * İki elle tutulan sert çubuk: tüm anahtarlarda aynı el aralığı (anahtarların ortalaması). Kısa saplı alette (ab wheel) aralık,
- * elin tamamı sapın tutulabilir bölümüne (props.js GRIP_SPAN) sığacak biçimde sınırlanır.
+ * Rigid bar held with two hands: the same hand spacing in all keys (average of the keys). For short-handled equipment (ab wheel) the spacing
+ * is limited so the whole hand fits on the grippable part of the handle (props.js GRIP_SPAN).
  */
 function fixBarWidth(motion, raw, fit, type) {
   const gs = motion.keys.map(gripsAt);
@@ -155,8 +155,8 @@ function fixBarWidth(motion, raw, fit, type) {
   const span = GRIP_SPAN[type], hold = HOLD_WIDTH[type];
   if (span) w = Math.min(2 * (span[1] - HAND_HALF), Math.max(2 * (span[0] + HAND_HALF), w));
   if (hold) w = Math.min(hold[1], Math.max(hold[0], mean));
-  // Sol el aletin sol ucunda kalır: anahtarlardaki sağ→sol yönünün ortalaması. Eller yan yana olan kısa aletlerde ara pozlar elleri
-  // çaprazlayabiliyordu (pallof); hedef o zaman da çapraz kalıyordu.
+  // The left hand stays at the left end of the equipment: average of the right→left direction in the keys. With short equipment and hands side by side,
+  // in-between poses could cross the hands (pallof); the target then stayed crossed too.
   const side = gs.reduce((a, g) => a.add(g.L.clone().sub(g.R).normalize()), new THREE.Vector3());
   return constrain(motion, raw, fit, (g) => {
     const mid = g.L.clone().add(g.R).multiplyScalar(0.5);
@@ -167,29 +167,29 @@ function fixBarWidth(motion, raw, fit, type) {
 }
 
 /**
- * Dünyada sabit bar (barfiks / chin-up): avuçlar tekrarın her anında aynı yerde (anahtarların ortalaması, sabit el aralığı);
- * kollar buna göre çözülür, gövde anahtarlar arasında kök ötelemesiyle yükselip iner.
+ * Bar fixed in the world (pull-up / chin-up): the palms are in the same place at every moment of the rep (average of the keys, fixed spacing);
+ * the arms are solved for this and the body rises and lowers by root translation between keys.
  */
 function fixBarPlace(motion, raw, fit) {
   const gs = motion.keys.map(gripsAt);
   const avg = (s) => gs.reduce((a, g) => a.add(g[s]), new THREE.Vector3()).divideScalar(gs.length);
   const L = avg('L'), R = avg('R');
   const m = constrain(motion, raw, fit, () => ({ L: L.clone(), R: R.clone() }));
-  // İskelet (dikmeler, üst kiriş) barın son yerinde; üst kiriş tekrarın hiçbir anında başa yaklaşmaz. Eskiden iskelet ilk ham pozdan
-  // kuruluyordu (barın 7 cm gerisinde) ve kiriş barın 8 cm üstündeydi: çene bara çıkınca kafatası kirişe giriyordu (chin_up #2).
+  // The frame (uprights, top beam) is at the bar's final position; the top beam never comes close to the head during the rep. The frame used to be
+  // built from the first raw pose (7 cm behind the bar) with the beam 8 cm above the bar: the skull entered the beam when the chin reached the bar (chin_up #2).
   const c = L.clone().add(R).multiplyScalar(0.5);
-  // Yalnız kafatası kirişin altından geçebilecek kadar (ileri-geri 20 cm içinde) yakınken (inverted row'da baş barın çok gerisinde).
+  // Only while the skull is close enough to pass under the beam (within 20 cm front-back) (in the inverted row the head is far behind the bar).
   const head = Math.max(-Infinity, ...[...m.keys, ...(m.keys.dense ?? [])].map((k) => skullTop(fk(k), c.z)));
   const top = Math.round(Math.max(c.y + 0.08, head + BEAM_CLEAR + 0.025) * 1e4) / 1e4;
   const r = (v) => Math.round(v * 1e4) / 1e4;
   return { ...m, props: m.props.map((p) => (p.type === 'rig' && p.kind === 'pullup' ? { ...p, center: [r(c.x), r(c.y), r(c.z)], top } : p)) };
 }
 
-/** Kafatası, baş ekleminin çerçevesinde elipsoit (modelin iskeletinden: tepe ekleminin 15,5 cm üstünde). */
+/** Skull as an ellipsoid in the head joint's frame (from the model's skeleton: 15.5 cm above the top joint). */
 const SKULL = { center: new THREE.Vector3(0, 0.05, 0.012), axes: [0.077, 0.105, 0.1] };
-/** Barfiks üst kirişinin alt yüzü ile kafatası tepesi arasındaki en az boşluk (m). */
+/** Minimum gap (m) between the underside of the pull-up top beam and the top of the skull. */
 const BEAM_CLEAR = 0.05;
-/** Kafatasının en yüksek noktası (dünya y); kafatası ortası kirişin düşey düzleminden (z) 20 cm'den uzaksa -∞ (kafatası yarı derinliği 10 cm + kiriş + boşluk). */
+/** Highest point of the skull (world y); -∞ if the skull center is more than 20 cm from the beam's vertical plane (z) (skull half depth 10 cm + beam + gap). */
 function skullTop(F, z) {
   const q = F.quat.head;
   const mid = SKULL.center.clone().applyQuaternion(q).add(F.pos.head);
@@ -199,8 +199,8 @@ function skullTop(F, z) {
 }
 
 /**
- * Sırttaki bar: tutma cepleri barın ekseninde (her el kendi yerinde, bar boyunca kaymadan izdüşümüne çekilir). Eskiden kollar
- * yalnız avuç hedefiyle kuruluyordu; el bara üstten oturunca (hands.js onBackBar) cep bardan 4–6 cm uzak kalıyordu.
+ * Bar on the back: the grip pockets are on the bar axis (each hand is pulled to its projection, in place, without sliding along the bar). The arms used
+ * to be built from the palm target only; when the hand sat on the bar from above (hands.js onBackBar) the pocket stayed 4–6 cm off the bar.
  */
 function holdBackBar(motion, raw, fit) {
   return constrain(motion, raw, fit, (g, g0, F) => {
@@ -212,13 +212,13 @@ function holdBackBar(motion, raw, fit) {
   });
 }
 
-/** Lat pulldown üst makarasının yüksekliği (m): makine ~2,25 m (Hammer 2,26, Cybex 2,29 m; eskiden 2,45: makine 2,59 m, denetim makine kıyası C D). */
+/** Height of the lat pulldown's top pulley (m): machine ~2.25 m (Hammer 2.26, Cybex 2.29 m; used to be 2.45: machine 2.59 m, visual review, machine comparison C D). */
 export const PULLEY_Y = 2.15;
 
 /**
- * Lat pulldown: kablo üst makaradan bara dikey iner. Barın ortası tekrar boyunca aynı dikey doğruda (vücudun orta düzleminde,
- * alt pozda göğsün ~20 cm önünde: bar yüzün önünden geçip göğsün üstüne iner); el aralığı sabit. Makara bu doğrunun üstünde;
- * kablonun bağlantı noktası ve makinenin makarası buna göre yazılır.
+ * Lat pulldown: the cable runs vertically from the top pulley to the bar. The bar center stays on the same vertical line over the rep (in the body's mid plane,
+ * ~20 cm in front of the chest at the bottom pose: the bar passes in front of the face and comes down onto the chest); fixed hand spacing. The pulley is above this line;
+ * the cable's attachment point and the machine's pulley are written accordingly.
  */
 function fitPulldown(motion, raw, fit) {
   const gs = motion.keys.map(gripsAt);
@@ -241,13 +241,13 @@ function fitPulldown(motion, raw, fit) {
   };
 }
 
-/** T-bar row: pivot yüksekliği (yerdeki landmine mafsalı), V sapının el aralığı (m). */
+/** T-bar row: pivot height (landmine joint on the floor), hand spacing on the V-handle (m). */
 export const TBAR = { pivotY: 0.04, grip: 0.12 };
 
 /**
- * T-bar row: bar sert, arka ucu yerdeki pivotta döner; avuçların ortası pivottan sabit uzaklıkta (bar boyu) bir yayda,
- * eller V sapında yan yana (sabit dar aralık). Pivot, anahtarlardaki avuç ortalarına eşit uzaklıkta, vücudun orta düzleminde,
- * yerde (gövdenin arkasında) seçilir.
+ * T-bar row: the bar is rigid and its rear end rotates on a pivot on the floor; the midpoint of the palms moves on an arc at a fixed distance from the pivot (bar length),
+ * hands side by side on the V-handle (fixed narrow spacing). The pivot is chosen equidistant from the keys' palm midpoints, in the body's mid plane,
+ * on the floor (behind the torso).
  */
 function fitTBar(motion, raw, fit) {
   const F = fk(motion.keys[0]);
@@ -256,12 +256,12 @@ function fitTBar(motion, raw, fit) {
   const mids = motion.keys.map(gripsAt).map((g) => g.L.clone().add(g.R).multiplyScalar(0.5));
   let a = mids[0], b = mids[0], best = 0;
   for (const p of mids) for (const q of mids) if (p.distanceTo(q) > best) { best = p.distanceTo(q); a = p; b = q; }
-  // Orta düzlem (x = leğen) ve yerde: a ve b'ye eşit uzaklık → fwd doğrultusunda tek bilinmeyen.
+  // Mid plane (x = pelvis) and on the floor: equal distance to a and b → one unknown along fwd.
   const base = F.pos.pelvis.clone().setY(TBAR.pivotY);
   const u = (p) => p.clone().sub(base).dot(fwd), h = (p) => p.y - TBAR.pivotY;
   const ua = u(a), ub = u(b);
   const t = Math.abs(ua - ub) < 1e-3 ? Math.min(ua, ub) - 0.9 : (ua * ua - ub * ub + h(a) ** 2 - h(b) ** 2) / (2 * (ua - ub));
-  // Bar en az ~0,75 m geride pivotlanır (yatık bar: tepede plakalar göğse değmez); avuçlar ortalama boyda yaya çekilir.
+  // The bar pivots at least ~0.75 m behind (flat bar: plates do not touch the chest at the top); the palms are pulled to the arc at the average length.
   const pivot = base.clone().addScaledVector(fwd, Math.min(t, -0.75));
   const len = mids.reduce((s2, m) => s2 + m.distanceTo(pivot), 0) / mids.length;
   const m = constrain(motion, raw, fit, (g, g0) => {
@@ -272,9 +272,9 @@ function fitTBar(motion, raw, fit) {
 }
 
 /**
- * Pres kolu (göğüs / omuz presi): sert kol, pivotun yatay yan ekseni (dünya x) etrafında döner. Her el kendi pivotunun etrafında
- * sagital düzlemde sabit yarıçaplı bir yay çizer; elin yan konumu (x) sabittir. Pivot, elin en uzak iki konumunu birleştiren doğrunun
- * orta dikmesinde (yukarı-geride) seçilir ve elin dışına kaydırılır (kol ön kolun yanından geçer); tutma noktaları bu yaya çekilir.
+ * Press arm (chest / shoulder press): a rigid arm rotating about the pivot's horizontal side axis (world x). Each hand traces a
+ * fixed-radius arc in the sagittal plane around its own pivot; the hand's side position (x) is fixed. The pivot is chosen on the perpendicular bisector
+ * of the line joining the hand's two farthest positions (up and back) and moved outside the hand (the arm passes beside the forearm); grip points are pulled to this arc.
  */
 function fitLever(motion, raw, fit, minR) {
   const gs = motion.keys.map(gripsAt);
@@ -289,7 +289,7 @@ function fitLever(motion, raw, fit, minR) {
     const n = new THREE.Vector3().crossVectors(AX, t.clone().normalize());
     if (n.lengthSq() < 1e-6) n.set(0, 1, 0);
     n.normalize();
-    // Pivot yukarı-geride.
+    // Pivot up and back.
     if (n.dot(new THREE.Vector3(0, 1, -1)) < 0) n.negate();
     radius[s] = Math.max(minR, c * 0.9);
     axial[s] = mid.x;
@@ -306,8 +306,8 @@ function fitLever(motion, raw, fit, minR) {
   const end = {}, handle = {};
   for (const s of SIDES) {
     end[s] = onArc(s, g0[s]).sub(pivots[s]);
-    // Sapın kol üzerindeki yönü: avucun başparmak ekseninin, kolun dinlenme konumuna döndürülmüş ortalaması (açılı sap).
-    // Ön kol yana açıldığında başparmak yan eksene tam oturamaz; sap kolla birlikte döndüğünden her evrede avucun içinden geçer.
+    // Handle direction on the arm: average of the palm's thumb axis rotated back to the arm's rest position (angled handle).
+    // When the forearm flares out the thumb cannot align with the side axis exactly; the handle rotates with the arm, so it passes through the palm in every phase.
     const sum = new THREE.Vector3();
     for (const q of m.keys.dense) {
       const F = fk(q), t = thumbAxis(F, s, new THREE.Vector3());
@@ -322,14 +322,14 @@ function fitLever(motion, raw, fit, minR) {
   return { motion: m, pivots, lever: { axis: [1, 0, 0], style: 'axle', end, handle } };
 }
 
-/** Pres kollarının en küçük yarıçapı (m). */
+/** Smallest radius of the press arms (m). */
 const LEVER_KINDS = { chest_press: 0.5, shoulder_press: 0.55 };
 
 /**
- * Dip barları yerde sabit: tutma noktaları her anda ilk anahtardakinde kalır (iskelet de ilk anahtardan kurulur, bkz. equipment.js
- * rigSpec; kalıp her anahtarı aynı yüksekliğe yerleştirir). Ara pozlarda kök doğrusal iner-çıkar, eklemler küresel karışır;
- * kollar bu sabit noktalara yeniden çözülür (avuç barda kaymaz, bar aralığı değişmez). Yere basan eller de (motion.plantHands:
- * şınav) aynı biçimde yerinde kalır.
+ * Dip bars are fixed to the floor: grip points stay at those of the first key at all times (the frame is also built from the first key, see equipment.js
+ * rigSpec; the pattern places every key at the same height). In in-between poses the root moves down and up linearly and joints blend spherically;
+ * the arms are re-solved to these fixed points (the palm does not slide on the bar, bar spacing does not change). Hands pressing on the floor (motion.plantHands:
+ * push-up) stay in place the same way.
  */
 function fixDipGrips(motion, raw, fit) {
   const t = gripsAt(motion.keys[0]);
@@ -337,24 +337,24 @@ function fixDipGrips(motion, raw, fit) {
 }
 
 /**
- * Pec deck / ters pec deck kolu: omzun üstündeki dikey eksen etrafında dönen sert L kol; ucundaki dikey sap avuçta.
- * Yay omuz merkezlidir (kol şekli sabit kalırken yalnız yatay açı değişir): avuç omuzdan biraz aşağıda, sabit yükseklikte
- * ve pivottan sabit yatay uzaklıkta. Açı: 0 = yana (omuz hizası), 90° = tam öne; açık pozda hafif geride, kapalıda eller göğsün önünde buluşur.
+ * Pec deck / reverse pec deck arm: a rigid L arm rotating about a vertical axis above the shoulder; the vertical handle at its end is in the palm.
+ * The arc is centered on the shoulder (the arm shape stays fixed while only the horizontal angle changes): the palm is a bit below the shoulder, at a fixed height
+ * and a fixed horizontal distance from the pivot. Angle: 0 = out to the side (shoulder line), 90° = straight forward; slightly back in the open pose, hands meet in front of the chest when closed.
  */
 export const DECK = {
-  /** Pivot omuzun bu kadar (m) üstünde ve gerisinde: başın ~35 cm yukarısında, kollar yandan sarkar (gerçek pec deck). Eskiden 0,32:
-   *  pivot baş tepesi hizasındaydı, yatay kol kafanın yanından geçiyordu (denetim makine kıyası M1). */
+  /** The pivot is this far (m) above and behind the shoulder: ~35 cm above the head, the arms hang from the sides (real pec deck). Used to be 0.32:
+   *  the pivot was level with the top of the head and the horizontal arm passed beside the head (visual review, machine comparison M1). */
   rise: 0.7, back: 0.02,
-  /** Avucun (tutma noktası) pivot eksenine yatay uzaklığı ve omuzdan aşağılığı: dirsek ~30° bükük. */
+  /** Horizontal distance of the palm (grip point) from the pivot axis and drop below the shoulder: elbow bent ~30°. */
   radius: 0.6, drop: 0.04,
-  /** Açık / kapalı açı (derece). */
+  /** Open / closed angle (degrees). */
   open: -6, closed: 100,
 };
 
 function fitDeck(motion, raw, fit) {
   const F = fk(motion.keys[0]);
   const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(F.quat.chest).setY(0).normalize();
-  const side = new THREE.Vector3(0, 1, 0).cross(fwd).normalize(); // vücudun solu
+  const side = new THREE.Vector3(0, 1, 0).cross(fwd).normalize(); // left side of the body
   const sg = { L: 1, R: -1 };
   const pivots = {}, height = {};
   for (const s of SIDES) {
@@ -366,7 +366,7 @@ function fitDeck(motion, raw, fit) {
     const d = p.clone().sub(pivots[s]);
     return Math.atan2(d.dot(fwd), d.dot(side) * sg[s]);
   };
-  // Kalıbın avuç açıları (anahtarlar) gerçek pec deck açı aralığına doğrusal eşlenir: hareketin zamanlaması korunur.
+  // The pattern's palm angles (keys) are mapped linearly to the real pec deck angle range: the movement's timing is preserved.
   const gs = motion.keys.map(gripsAt);
   const raw0 = {}, raw1 = {};
   for (const s of SIDES) {
@@ -389,11 +389,11 @@ function fitDeck(motion, raw, fit) {
 }
 
 /**
- * Sert alet düzeltmesi (el duruşları oturduktan sonra): bar genişliği sabit, makine kolu sabit uzunlukta.
- * @param {import('./patterns.js').Motion} motion el duruşlu hareket
- * @param {import('./patterns.js').Motion} raw el duruşsuz hareket
+ * Rigid equipment correction (after hand postures settle): bar width fixed, machine arm at fixed length.
+ * @param {import('./patterns.js').Motion} motion movement with hand posture
+ * @param {import('./patterns.js').Motion} raw movement without hand posture
  * @param {string|undefined} machineKind
- * @param {(pose: any) => any} fit tek pozun el duruşunu kuran işlev (hands.js handFitter)
+ * @param {(pose: any) => any} fit function that builds the hand posture of a single pose (hands.js handFitter)
  */
 export function rigidify(motion, raw, machineKind, fit) {
   if (machineKind === 'pulldown') return fitPulldown(motion, raw, fit);
@@ -401,15 +401,15 @@ export function rigidify(motion, raw, machineKind, fit) {
   if (bar?.fixed) return fixBarPlace(motion, raw, fit);
   if (motion.props.some((p) => p.type === 'barbell' && p.attach === 'back')) return holdBackBar(motion, raw, fit);
   if (bar) return fixBarWidth(motion, raw, fit, bar.type === 'cable' ? 'single' : bar.type);
-  // Kısa alet iki elde (tek dambıl, kettlebell, plaka, kablonun V sapı): o da sert, el aralığı sabit.
+  // Short equipment in two hands (single dumbbell, kettlebell, plate, cable V-handle): also rigid, fixed hand spacing.
   const held = motion.props.find((p) => p.attach === 'hands' && (HOLD_WIDTH[p.type] || (p.type === 'cable' && !p.toBar && !p.grip)));
   if (held) return fixBarWidth(motion, raw, fit, held.type === 'cable' ? 'v' : held.type);
   if (motion.props.some((p) => p.type === 'dip_bars') || motion.plantHands) return fixDipGrips(motion, raw, fit);
   const spec = motion.props.find((p) => p.type === 'machine');
   if (spec?.sideHandles) {
-    // Elleri boşta kalan makine: avuçlar tekrar boyunca yan tutamaklarda sabit (yatarak curl'de benchin önündeki tutamaklarda,
-    // ötekilerde ilk pozdaki yerlerinde); tutamak avucun başparmak ekseni boyunca.
-    // handleFrame 'chest': tutamak gövdeyle birlikte kayan pedde (hack squat, ayakta calf): yeri ve ekseni göğüs çerçevesinde.
+    // Machine with free hands: palms fixed on the side handles over the rep (in the lying curl on the handles in front of the bench,
+    // in the others where they are in the first pose); the handle runs along the palm's thumb axis.
+    // handleFrame 'chest': handle on the pad that slides with the torso (hack squat, standing calf): position and axis are in the chest frame.
     const g0 = gripsAt(motion.keys[0]);
     const chest = spec.handleFrame === 'chest';
     const F0 = fk(motion.keys[0]), inv0 = F0.quat.chest.clone().invert();
@@ -436,7 +436,7 @@ export function rigidify(motion, raw, machineKind, fit) {
     const { motion: m, pivot, len } = fitTBar(motion, raw, fit);
     return { ...m, props: m.props.map((p) => (p.type === 'machine' ? { ...p, barPivot: pivot.toArray(), barLen: len } : p)) };
   }
-  // Elle tutulan makine kolları (equipment.js HANDLED): hepsi sert, sabit pivot ekseni etrafında döner (machines.js rigidLever).
+  // Hand-held machine arms (equipment.js HANDLED): all rigid, rotating about a fixed pivot axis (machines.js rigidLever).
   const fitted = machineKind === 'pec_deck' || machineKind === 'rear_delt' ? fitDeck(motion, raw, fit)
     : LEVER_KINDS[machineKind] ? fitLever(motion, raw, fit, LEVER_KINDS[machineKind]) : null;
   if (fitted) {

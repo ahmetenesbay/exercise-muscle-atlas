@@ -1,10 +1,10 @@
-// İleri kinematik: bir pozda eklemlerin dünya konumları (metre). scene.js'in kemiklere yaptığının
-// aynısını saf matematikle yapar; kalıplar vücudu yere / sehpaya / bara oturtmak için kullanır.
+// Forward kinematics: world positions of the joints in a pose (metres). Does in pure math what scene.js does
+// to the bones; patterns use it to seat the body on the floor / bench / bar.
 import * as THREE from 'three';
 import { JOINT_NAMES, quat } from './pose.js';
 import { FOOT_HULL, hullLow } from './hulls.js';
 
-/** Bağlama duruşunda eklemlerin dünya konumları (public/model/body.gltf.json'dan). */
+/** World positions of the joints in bind pose (from public/model/body.gltf.json). */
 export const BIND_POS = {
   pelvis: [0, 0.8617, -0.019], spine: [0, 0.9595, -0.0429], chest: [0, 1.114, -0.0546],
   neck: [0, 1.4374, -0.0515], head: [0, 1.5409, -0.0254],
@@ -24,14 +24,14 @@ export const PARENT = {
 
 const FEET0 = new THREE.Vector3(...BIND_POS.foot_L).add(new THREE.Vector3(...BIND_POS.foot_R)).multiplyScalar(0.5);
 
-/** Bağlama duruşunda ayakların en alçak noktasının yüksekliği (tabanın altı, ~-0,2 cm). */
+/** Height of the lowest point of the feet in bind pose (bottom of the sole, ~-0.2 cm). */
 export const SOLE_Y = Math.min(...FOOT_HULL.map((p) => p[1])) + BIND_POS.foot_L[1];
 /**
- * Ayak sabitlemesinin kaydırması (fk ve scene.js aynısını kullanır): yatayda iki ayak bileğinin ortası bağlama duruşundaki yerine,
- * düşeyde iki ayağın en alçak noktası (dış kabuk, hulls.js) yere (SOLE_Y) gelir. Eskiden düşeyde de ayak bileklerinin ortası sabitti:
- * topuk kalkınca (sissy squat, ucunda duran arka ayak) ya da bir ayak geride bükülüp öbürü öne basınca (taşıma, yürüyen lunge) ayak ucu
- * 3–12 cm zeminin içine giriyordu (floor-clearance.test.js).
- * @param {{ pos: Record<string, THREE.Vector3>, quat: Record<string, THREE.Quaternion> }} F kaydırılmamış ayak eklemleri
+ * Shift of the foot planting (fk and scene.js use the same): horizontally the midpoint of the two ankles goes to its bind-pose place,
+ * vertically the lowest point of both feet (outer hull, hulls.js) goes to the floor (SOLE_Y). The ankle midpoint used to be fixed vertically too:
+ * when a heel lifted (sissy squat, back foot on its toes) or one foot bent behind while the other stepped forward (carry, walking lunge) the toes
+ * went 3–12 cm into the floor (floor-clearance.test.js).
+ * @param {{ pos: Record<string, THREE.Vector3>, quat: Record<string, THREE.Quaternion> }} F unshifted foot joints
  */
 export function plantShift(F) {
   const mid = F.pos.foot_L.clone().add(F.pos.foot_R).multiplyScalar(0.5);
@@ -55,7 +55,7 @@ export function fk(pose) {
     pos[j] = offset.applyQuaternion(q[p]).add(pos[p]);
     q[j] = q[p].clone().multiply(local);
   }
-  // scene.js ile aynı sıra: önce ayakları yerine oturt (plantShift), sonra kök kaydırmasını ekle.
+  // same order as scene.js: first seat the feet (plantShift), then add the root shift.
   const shift = new THREE.Vector3(...pose.root.pos);
   if (pose.plant === 'feet') shift.add(plantShift({ pos, quat: q }));
   for (const j of JOINT_NAMES) pos[j].add(shift);
@@ -63,8 +63,8 @@ export function fk(pose) {
 }
 
 /**
- * Ayak sabitlemesini kök kaydırmasına çevirir: aynı duruş, plant null. İki pozu karıştırırken
- * ikisi de bu biçimde olmalı; yoksa karışımın ortasında sabitleme açılıp kapanır ve vücut sıçrar.
+ * Turns the foot planting into a root shift: same pose, plant null. When blending two poses
+ * both must be in this form; otherwise planting switches on and off mid-blend and the body jumps.
  * @param {import('./pose.js').Pose} pose
  */
 export function unplant(pose) {
@@ -74,8 +74,8 @@ export function unplant(pose) {
 }
 
 /**
- * Pozu dikey (ve istenirse ileri-geri) kaydırır: `at` eklemlerinin en alçağı y'ye, ortalaması z'ye gelir.
- * Ayak sabitlemesini kapatır; vücut artık kök konumuyla yerleşir.
+ * Shifts the pose vertically (and fore-aft if wanted): the lowest of the `at` joints goes to y, their average to z.
+ * Turns foot planting off; the body is now placed by the root position.
  * @param {import('./pose.js').Pose} pose @param {{ at: string[], y: number, z?: number }} spec
  */
 export function place(pose, { at, y, z }) {

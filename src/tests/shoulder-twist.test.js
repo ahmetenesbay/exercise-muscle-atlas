@@ -1,8 +1,8 @@
-// Omuz "düğümü" (denetim: back_extension D #3, kettlebell_swing #2): üst kol kendi ekseninde büyük dönünce deltoid büzülüp düğüm gibi
-// görünüyordu. Kök: doğrusal deride (linear blend skinning) deltoid köşeleri omuz kuşağı (dönmez) ile humerus (tam döner) arasında
-// karışır; iki dönüş θ kadar farklıysa karışan köşe eksene doğru cos(θ/2) oranında çöker (99°'de %35 içe, şeker ambalajı gibi).
-// Ölçü: aynı poz, üst kolun eksen dönmesi çıkarılmış hâliyle ("dönmesiz kol pozu", aynı kol yönü) karşılaştırılır; fark yalnız
-// eksen dönmesinin deriye maliyetidir. Ayrışım (swing-twist) burada testin kendi hesabı: üretim kodundan bağımsız.
+// Shoulder "knot" (visual review: back_extension D #3, kettlebell_swing #2): when the upper arm rotated far about its own axis the deltoid bunched up like a
+// knot. Root: in linear blend skinning the deltoid vertices are mixed between the shoulder girdle (does not turn) and the humerus (turns fully);
+// if the two rotations differ by θ, a mixed vertex collapses towards the axis by cos(θ/2) (35% inwards at 99°, like a candy wrapper).
+// Measure: compared with the same pose with the upper arm's axial rotation removed ("untwisted arm pose", same arm direction); the difference is only
+// the cost of the axial rotation to the skin. The decomposition (swing-twist) here is the test's own computation: independent of production code.
 import { describe, it, expect, beforeAll } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -13,10 +13,10 @@ import { fixMuscleWeights } from '../skin-weights.js';
 import { loadBody, skinMatrices, skin, edges, volume } from './helpers/body-model.js';
 
 const R2D = 180 / Math.PI;
-/** Humerusun bağlama duruşundaki ekseni (omuz → dirsek). */
+/** Axis of the humerus in the bind pose (shoulder → elbow). */
 const AXIS = Object.fromEntries(['L', 'R'].map((s) => [s, new THREE.Vector3(...BIND_POS[`forearm_${s}`]).sub(new THREE.Vector3(...BIND_POS[`upperarm_${s}`])).normalize()]));
 
-/** Üst kolun (köprücüğe göre) yerel dönüşü → { swing, twist (°), swingDeg }. */
+/** Local rotation of the upper arm (relative to the clavicle) → { swing, twist (°), swingDeg }. */
 function split(e, s) {
   const q = quat(e), a = AXIS[s];
   let d = q.x * a.x + q.y * a.y + q.z * a.z, w = q.w;
@@ -26,20 +26,20 @@ function split(e, s) {
   const swing = q.clone().multiply(t.clone().invert());
   return { swing, twist: 2 * Math.atan2(d, w) * R2D, swingDeg: Math.acos(Math.min(1, a.clone().applyQuaternion(q).dot(a))) * R2D };
 }
-/** Aynı poz, üst kollar yalnız yön değiştirir (eksen dönmesi sıfır). */
+/** Same pose, the upper arms only change direction (zero axial rotation). */
 function untwisted(pose) {
   const joints = { ...pose.joints };
   for (const s of ['L', 'R']) joints[`upperarm_${s}`] = euler(split(pose.joints[`upperarm_${s}`], s).swing);
   return { ...pose, joints };
 }
 
-/** Eksen dönmesinin deltoide maliyeti için sınırlar (dönmesiz kol pozundaki değerin oranı). */
+/** Limits for the cost of axial rotation to the deltoid (ratio to the value in the untwisted arm pose). */
 const LIMIT = {
-  /** Kenarların en kısalan %2'si: dönmesiz pozdakinin en az %85'i kadar uzun. */
+  /** The most shortened 2% of edges: at least 85% as long as in the untwisted pose. */
   compress: 0.85,
-  /** Kenarların en uzayan %2'si: dönmesiz pozdakinden en çok %15 uzun. */
+  /** The most stretched 2% of edges: at most 15% longer than in the untwisted pose. */
   stretch: 1.15,
-  /** Hacim: dönmesiz pozdakinin en az %92'si. */
+  /** Volume: at least 92% of that in the untwisted pose. */
   volume: 0.92,
 };
 const q = (arr, p) => { const s = Float64Array.from(arr).sort(); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
@@ -48,7 +48,7 @@ let jointOf, delts;
 beforeAll(async () => {
   const body = await loadBody();
   jointOf = body.jointOf;
-  // Sahnenin yaptığı gibi düzeltilmiş ağırlıklar (skin-weights.js); kenarlar ≥ 3 mm (daha kısası ölçü gürültüsü).
+  // Corrected weights as the scene does (skin-weights.js); edges ≥ 3 mm (shorter ones are measurement noise).
   delts = body.meshes.filter((m) => m.kind === 'muscle' && /^deltoid_/.test(m.key)).map((m) => {
     const c = { ...m, skinIndex: m.skinIndex.slice(), skinWeight: m.skinWeight.slice() };
     fixMuscleWeights(c.name, c.positions, c.skinIndex, c.skinWeight, jointOf);
@@ -62,12 +62,12 @@ beforeAll(async () => {
   });
 }, 120000);
 
-/** Deltoid parçası için pozun bağlama duruşuna göre kenar kısalması / uzaması (%2 uçlar) ve hacim oranı. */
+/** For a deltoid part: edge shortening / stretching (2% tails) and volume ratio of the pose relative to the bind pose. */
 function shape(m, mats) {
   const p = skin(m, mats), r = m.E.map(([a, b, l0]) => Math.hypot(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]) / l0);
   return { compress: q(r, 0.02), stretch: q(r, 0.98), volume: volume(p, m.index) / m.v0 };
 }
-/** Pozda eksen dönmesinin maliyeti sınırı aşan deltoid parçaları. */
+/** Deltoid parts whose cost of axial rotation in the pose exceeds the limit. */
 function knots(pose, sides = ['L', 'R']) {
   const mats = skinMatrices(fk(pose), jointOf), mats0 = skinMatrices(fk(untwisted(pose)), jointOf), bad = [];
   for (const m of delts.filter((d) => sides.includes(d.side))) {
@@ -83,7 +83,7 @@ function knots(pose, sides = ['L', 'R']) {
 const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
 
 describe('upper-arm twist does not knot the deltoid (shoulder knot)', () => {
-  // Açık kalan hareketler: kollar göğüste çapraz (üst kol ~90° içe dönük) ya da iki elle tek alet sarkıyor (~98°).
+  // Movements left open: arms crossed on the chest (upper arm ~90° internally rotated) or a single implement hanging from both hands (~98°).
   const IDS = ['sit_up', 'glute_ham_raise', 'side_lying_lateral_crunch', 'kettlebell_swing', 'dumbbell_sumo_squat'];
   for (const id of IDS) {
     it(`${id}: in every phase the deltoid deforms no more than in the same pose with the arm untwisted`, () => {
@@ -101,8 +101,8 @@ describe('upper-arm twist does not knot the deltoid (shoulder knot)', () => {
   });
 
   it('every catalog phase with the upper arm twisted > 60° keeps the deltoid volume (≥ 92% of the untwisted pose)', () => {
-    // Kol başın üstüne yaklaştıkça (kol yönü bağlama ekseninden > 130°) eksen dönmesi tanımsızlaşır: saf öne kaldırma bile 160°'de
-    // "90° dönme" gibi ölçülür (humerus ekseni 9° eğik). Oraya dönmesiz poz karşılaştırması anlamsız; o pozlar dışarıda.
+    // As the arm approaches overhead (arm direction > 130° from the bind axis) axial rotation becomes ill-defined: even a pure front raise at 160° measures
+    // like "90° of rotation" (humerus axis slanted 9°). Comparing with the untwisted pose is meaningless there; those poses are excluded.
     const bad = [];
     let n = 0;
     for (const id of Object.keys(catalog)) {

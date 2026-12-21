@@ -36,7 +36,7 @@ const playbar = createPlaybar($('playbar'), {
   onDeep: (on) => { saveDeepSetting(store, on); scene?.setDeep(on); },
 });
 
-// Görünen ad İngilizce anatomik ad; Türkçe ad aramada çalışır.
+// The displayed name is the English anatomical name; the Turkish name works in search.
 const nameOf = (key) => content[key]?.en ?? fallbackName(key);
 
 try {
@@ -71,8 +71,8 @@ try {
       scene.focus(key);
     },
   });
-  // Sağdaki hareket listesi: geniş ekranda açık başlar, mobilde araç çubuğundaki "Hareketler" ile açılır.
-  // Bir kas seçilince aynı yerde kasın paneli görünür; kas kapanınca liste geri gelir.
+  // Exercise list on the right: open by default on wide screens; on mobile it opens from "Exercises" in the toolbar.
+  // Selecting a muscle shows its panel in the same place; closing the muscle brings the list back.
   let exercisesOpen = wideQuery.matches;
   const exList = createExerciseList($('exercises'), (q) => exerciseGroups(catalog, content, q), {
     onShow: (id) => state.play(id),
@@ -80,7 +80,7 @@ try {
   });
   function setExercisesOpen(open) {
     exercisesOpen = open;
-    if (open && state.selected) state.select(null); // kas paneli aynı yeri kaplar
+    if (open && state.selected) state.select(null); // the muscle panel covers the same place
     else syncExercises();
   }
   function syncExercises() {
@@ -97,7 +97,7 @@ try {
     onExercises: () => setExercisesOpen(!(exercisesOpen && state.selected === null)),
   });
 
-  // Hareket oynatıcı: pozu sahneye, zorlanmayı kas rengine, aletleri sahneye yazar.
+  // Exercise player: writes the pose to the scene, the strain to the muscle colours and the equipment to the scene.
   let profile = null;
   const player = createPlayer({
     applyPose: (p) => scene.setPose(p),
@@ -109,12 +109,12 @@ try {
   scene.onTick((dt) => player.update(dt));
   if (import.meta.env.DEV) {
     window.__dbg = { state, scene, player };
-    // Denetim modu (yalnız geliştirmede): ?qa=<hareket>&t=0,0.5[&fit=body] ya da konsoldan __qa('squat', [0, 0.5], { fit: 'body' }).
-    // Her evre için hareket 6 açıdan (ön, arka, sol, sağ, üst, çapraz) tek bir tabloya çizilir ve ekranı kaplar.
+    // Visual review mode (dev only): ?qa=<exercise>&t=0,0.5[&fit=body] or from the console __qa('squat', [0, 0.5], { fit: 'body' }).
+    // For each phase the exercise is drawn from 6 angles (front, back, left, right, top, front diagonal) on one sheet that covers the screen.
     const frames = (n) => new Promise((r) => { const step = () => (n-- > 0 ? requestAnimationFrame(step) : r()); step(); });
     window.__qa = async (id, phases = [0, 0.5], { fit = 'all' } = {}) => {
       const ex = catalog[id];
-      if (!ex) throw new Error(`Hareket yok: ${id}. Liste: __qa.ids()`);
+      if (!ex) throw new Error(`Unknown exercise: ${id}. List: __qa.ids()`);
       state.play(id);
       await frames(2);
       const sheets = [];
@@ -122,11 +122,11 @@ try {
         player.paused = true;
         player.seek(ph);
         await frames(2);
-        sheets.push(scene.snapshot({ fit, title: `${ex.en} (${id}) · evre ${ph}${fit === 'all' ? '' : ` · yakın: ${fit}`}` }));
+        sheets.push(scene.snapshot({ fit, title: `${ex.en} (${id}) · phase ${ph}${fit === 'all' ? '' : ` · close-up: ${fit}`}` }));
       }
       let img = document.getElementById('qa-sheet');
       if (!img) {
-        img = Object.assign(document.createElement('img'), { id: 'qa-sheet', alt: 'Denetim görüntüsü' });
+        img = Object.assign(document.createElement('img'), { id: 'qa-sheet', alt: 'Visual review image' });
         img.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;object-position:top;background:#0d1117;z-index:9999';
         img.addEventListener('click', () => img.remove());
         document.body.append(img);
@@ -140,18 +140,18 @@ try {
     window.__qa.ids = () => Object.keys(catalog);
     window.__qa.close = () => { document.getElementById('qa-sheet')?.remove(); player.paused = false; };
     const q = new URLSearchParams(location.search);
-    // Sahne olaylarına abonelik aşağıda kuruluyor: bir kare sonra başla.
+    // The scene event subscriptions are set up below: start one frame later.
     if (q.get('qa')) frames(1).then(() => window.__qa(q.get('qa'), (q.get('t') ?? '0,0.5').split(',').map(Number), { fit: q.get('fit') ?? 'all' }));
   }
 
   let prev = { selected: null, playing: null };
-  let frameNext = false; // yerleşim güncellendikten sonra kamerayı harekete göre çerçevele
+  let frameNext = false; // after the layout updates, frame the camera to the exercise
   state.onChange((s) => {
     if (s.playing !== prev.playing) {
       const ex = s.playing ? catalog[s.playing] : null;
       if (ex && player.play({ id: s.playing, ...ex })) {
         const m = player.motion();
-        // Ölçülmemiş ana kaslar da yük profiliyle (EMG'siz, yalnız zamanlama) turuncu parlar; ölçülmüş ana kastan parlak değil (timingLevel).
+        // Unmeasured primary muscles also glow orange with a load profile (no EMG, timing only); no brighter than the measured one (timingLevel).
         const missing = unmeasuredRows(ex, nameOf);
         profile = strainProfile(activationOf(ex), scene.anchors(), m.keys, m.effort, m.work, { timing: missing.map((r) => r.key), level: timingLevel(ex, s.playing) });
         scene.setCover(activationOf(ex));
@@ -163,7 +163,7 @@ try {
       } else {
         player.stop();
         playbar.hide();
-        if (s.playing) queueMicrotask(() => state.stop()); // bu hareketin animasyonu yok
+        if (s.playing) queueMicrotask(() => state.stop()); // this exercise has no animation
       }
       panel.setPlaying(player.playing);
       exList.setPlaying(player.playing);
@@ -181,11 +181,11 @@ try {
     else if (!s.selected) panel.hide();
     syncExercises();
     if (frameNext) { frameNext = false; scene.frame(player.camera()); }
-    // Mobilde panel ekranın altını kaplar: seçilen kası kalan alanın ortasına getir.
+    // On mobile the panel covers the bottom of the screen: bring the selected muscle to the centre of the remaining area.
     if (selectionChanged && s.selected && !wideQuery.matches && !s.playing) scene.focus(s.selected);
   });
 
-  // Panelin kapladığı alanı yeniden hesapla: seçim değişince, pencere boyutu ya da yönü değişince.
+  // Recompute the area covered by the panel: when the selection, window size or orientation changes.
   function applyLayout() {
     const exOpen = !$('exercises').hidden;
     const sheet = state.selected !== null ? $('panel').offsetHeight : exOpen ? $('exercises').offsetHeight : 0;
@@ -193,7 +193,7 @@ try {
       selected: state.selected !== null,
       exercises: exOpen,
       wide: wideQuery.matches,
-      // Mobilde oynatma şeridi panelin hemen üstünde durur: onun kapladığı yer de sayılır.
+      // On mobile the playback bar sits right above the panel: the space it covers counts too.
       panelHeight: sheet + (state.playing && !wideQuery.matches ? $('playbar').offsetHeight + 8 : 0),
     });
     scene.setInsets(right, bottom);

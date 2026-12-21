@@ -1,6 +1,6 @@
-// Yan yatarak iç rotasyon: ALTTAKİ kol çalışır (denetim side_lying_internal_rotation #1, 2026-12-19: üstteki kol çalışıyordu, dambıl yer
-// çekimi yönünde iniyordu; iç rotasyonun yükü yer çekimine karşı ancak alttaki kolda kalkar). Dirsek yere yakın 90° bükük, üst kol yerde
-// gövdenin önünde; ön kol yerden karna doğru yukarı kalkar.
+// Side lying internal rotation: the BOTTOM arm works (visual review side_lying_internal_rotation #1, 2026-12-19: the top arm was working, the dumbbell went down
+// with gravity; the internal rotation load rises against gravity only in the bottom arm). Elbow bent 90° near the floor, upper arm on the floor
+// in front of the torso; the forearm rises from the floor up towards the belly.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -24,7 +24,7 @@ describe('side-lying internal rotation: the bottom arm lifts the dumbbell agains
     for (const [i, F] of Fs.entries()) {
       const u = F.pos.forearm_L.clone().sub(F.pos.upperarm_L).normalize(), f = F.pos.hand_L.clone().sub(F.pos.forearm_L).normalize();
       expect(F.pos.forearm_L.y, `${i} elbow near the floor`).toBeLessThan(0.12);
-      // Modelde dirsek eklemi üst kolun kendi dönme ekseninin 1–2 cm dışında: eksen etrafında 90° dönüşte omuz→dirsek çizgisi ~6° oynar.
+      // In the model the elbow joint is 1–2 cm off the upper arm's own rotation axis: in a 90° turn about the axis the shoulder→elbow line moves ~6°.
       expect(deg(u, u0), `${i} upper arm still`).toBeLessThan(8);
       expect(deg(u, f), `${i} elbow ~90°`).toBeGreaterThan(75);
       expect(deg(u, f), `${i} elbow ~90°`).toBeLessThan(105);
@@ -42,13 +42,13 @@ describe('side-lying internal rotation: the bottom arm lifts the dumbbell agains
 });
 
 describe('side-lying internal rotation: the idle top arm rests on the body', () => {
-  // Yeniden denetim 2026-12-19 (a): üstteki sağ kol havada, gövde boyunca 30–40° kalkık görünüyordu (eklem çizgisinde 13° yukarı, el
-  // kalçanın 14 cm üstünde). Gerçekte üstteki kol gövdenin yanında yatar, el kalçada / uylukta.
+  // Re-review 2026-12-19 (a): the top right arm looked raised in the air, 30–40° along the torso (13° up on the joint line, hand
+  // 14 cm above the hip). In reality the top arm lies beside the torso, hand on the hip / thigh.
   it('the top hand lies on the hip or thigh and the top upper arm is not raised', async () => {
-    const { zarfDeepest } = await import('../motion/zarf.js');
+    const { envelopeDeepest } = await import('../motion/envelope.js');
     const { handPoints } = await import('../motion/hulls.js');
     for (const [i, F] of Fs.entries()) {
-      const d = zarfDeepest(F, handPoints(F, 'R'), ['pelvis', 'spine', 'chest', 'thigh_L', 'thigh_R']);
+      const d = envelopeDeepest(F, handPoints(F, 'R'), ['pelvis', 'spine', 'chest', 'thigh_L', 'thigh_R']);
       expect(d, `${i} top hand on the body (m)`).toBeGreaterThan(-0.02);
       const u = F.pos.forearm_R.clone().sub(F.pos.upperarm_R).normalize();
       expect((Math.asin(u.y) * 180) / Math.PI, `${i} top upper arm rise (°)`).toBeLessThan(8);

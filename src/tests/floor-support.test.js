@@ -1,8 +1,8 @@
-// Yerde destekli hareketler: destek uzuvları (eller, ön kollar, dizler, ayak uçları) her evrede mata değer. Eskiden gövde eğimi
-// sabit bir sayıydı, destek noktasından çözülmüyordu: mountain climber'da iki ayak da her evrede matın 6–42 cm üstündeydi (yüzme
-// gibi; 2026-12-18 kullanıcı), şınavın tepesinde ayak uçları 9–10 cm, scapular şınavda her evrede 8–13 cm havadaydı; stomach vacuum'da
-// sırt yuvarlanınca dizler 10 cm kalkıyordu. Ölçü kas yüzeyinden (deri ağırlıklı kas ve tendon köşeleri): uzvun en alçak köşesi.
-// Gömülme burada sınanmaz: modelin ayağı tek parça (parmaklar bükülmez), plank'ta ayak ucu mata girer.
+// Floor-supported movements: the support limbs (hands, forearms, knees, toes) touch the mat at every phase. The torso tilt used to be
+// a fixed number, not solved from the support point: in the mountain climber both feet were 6–42 cm above the mat at every phase (like
+// swimming; 2026-12-18 user report), at the top of the push-up the toes were 9–10 cm, in the scapular push-up 8–13 cm in the air at every phase; in the stomach vacuum
+// the knees rose 10 cm when the back rounded. Measured from the muscle surface (skin-weighted muscle and tendon vertices): the lowest vertex of the limb.
+// Penetration is not tested here: the model's foot is one piece (toes do not bend), in the plank the toe goes into the mat.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -15,13 +15,13 @@ import { toeTip } from '../motion/kit.js';
 import { loadBody, skinMatrices, skin } from './helpers/body-model.js';
 
 const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
-/** Minderin üst yüzü (1 cm kauçuk) ve değme payı. */
+/** Top face of the pad (1 cm rubber) and contact tolerance. */
 const MAT_TOP = 0.01, TOUCH = 0.015;
 const PHASES = 24;
 const both = (u) => [`${u}_L`, `${u}_R`];
 /**
- * Destek: her evrede her grubun en az `need` uzvu mata değer (need yoksa hepsi). Uzuvlar: hand (el + parmaklar), forearm, knee
- * (dizin 10 cm çevresi), foot.
+ * Support: at every phase at least `need` limbs of each group touch the mat (all of them if there is no need). Limbs: hand (hand + fingers), forearm, knee
+ * (10 cm around the knee), foot.
  */
 const SUPPORTS = {
   plank: [{ limbs: both('forearm') }, { limbs: both('foot') }],
@@ -43,7 +43,7 @@ describe('floor-supported exercises: the supporting limbs touch the mat in every
   const meshes = body.meshes.filter((m) => m.kind === 'muscle' || m.kind === 'tendon')
     .map((m) => ({ m, dom: Array.from({ length: m.positions.length / 3 }, (_, i) => domOf(m, i)) }))
     .filter(({ dom }) => dom.some((d) => JOINTS.has(d)));
-  /** Her uzvun en alçak köşesinin yüksekliği (m). */
+  /** Height of the lowest vertex of each limb (m). */
   const lowest = (F) => {
     const mats = skinMatrices(F, J), out = {};
     const put = (k, y) => { out[k] = Math.min(out[k] ?? Infinity, y); };
@@ -107,7 +107,7 @@ describe('mountain climber: high plank, one foot on the mat, the other knee driv
         const palm = wr.clone().addScaledVector(fingerDir(F, s, new THREE.Vector3()), 0.04).addScaledVector(palmNormal(F, s, new THREE.Vector3()), 0.015);
         expect(Math.hypot(palm.x - sh.x, palm.z - sh.z), `phase ${i} ${s}: palm under the shoulder (m)`).toBeLessThan(0.12);
       }
-      // Destek bacağı: ayak ucu daha alçak olan (sürülen ayağın bileği destek bileğinden alçakta olabilir).
+      // support leg: the one with the lower toe (the driving foot's ankle can be lower than the support ankle)
       const s = toeTip(F, 'L').y < toeTip(F, 'R').y ? 'L' : 'R';
       const sh = F.pos.upperarm_L.clone().add(F.pos.upperarm_R).multiplyScalar(0.5);
       const line = new THREE.Line3(sh, F.pos[`foot_${s}`]);

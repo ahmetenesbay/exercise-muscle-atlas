@@ -1,8 +1,8 @@
-// 45° sehpada sırt uzatma (back_extension). Denetim (back_extension #2, #3): başlangıçta gövde bacak çizgisinden yalnız ~67°
-// bükülüydü (referansta gövde aşağı sarkar, kalça ~85–100° bükülü); kollar göğüste çaprazken omuz kasları "burgu gibi" bükülüyordu.
-// Çapraz kolun kökü: avucu karşı omuza götürmek üst kolu kendi ekseninde ~90° içe döndürüyor (en iyi dirsek yönüyle bile ≥ 86°).
-// Doğrusal deri (dönme kemiği yok) bu dönmeyi deltoidin ucunda topluyor: lifler burgu gibi sarılıyor. Eller başın arkasında
-// (Wu ve ark. EMG ölçümünün kol duruşu) üst kol dönmesiz kalkar.
+// Back extension on the 45° bench (back_extension). Visual review (back_extension #2, #3): at the start the torso was flexed only ~67° from the leg
+// line (in the reference the torso hangs down, hips flexed ~85–100°); with the arms crossed on the chest the shoulder muscles twisted "like a corkscrew".
+// Cause of the crossed arms: taking the palm to the opposite shoulder rotates the upper arm ~90° internally about its own axis (≥ 86° even with the best elbow direction).
+// Linear skinning (no twist bone) piles this rotation up at the end of the deltoid: the fibres wrap like a corkscrew. With the hands behind the head
+// (the arm pose of the EMG measurement by Wu et al.) the upper arm rises without twist.
 import { describe, it, expect } from 'vitest';
 import catalog from '../data/exercises.json';
 import { PATTERNS } from '../motion/patterns.js';
@@ -12,7 +12,7 @@ import { twistDeg } from '../motion/anatomy.js';
 
 const R2D = 180 / Math.PI;
 const m = PATTERNS.back_extension(catalog.back_extension.params, 'back_extension');
-/** Gövde (leğen → boyun) ile bacak çizgisi (ayak bilekleri ortası → leğen) arasındaki açı: kalçanın bükülmesi. */
+/** Angle between the torso (pelvis → neck) and the leg line (midpoint of the ankles → pelvis): hip flexion. */
 const hipBend = (F) => {
   const trunk = F.pos.neck.clone().sub(F.pos.pelvis);
   const leg = F.pos.pelvis.clone().sub(F.pos.foot_L.clone().add(F.pos.foot_R).multiplyScalar(0.5));
@@ -29,8 +29,8 @@ describe('back extension on the 45° bench', () => {
     expect(hipBend(fk(m.keys[1])), 'top hip bend (°)').toBeLessThanOrEqual(10);
   });
   it('the arms are held without wringing the shoulder: upper-arm twist ≤ 45° all the way', () => {
-    // Deri üst kolu göğse göre döndürür: dönmenin kemik eksenindeki payı (swing-twist), bağlama duruşuna göre. measure().sh_rot
-    // kol 130°'den yükseğe kalkınca ölçmüyor; burada doğrudan göğüs → üst kol dönüşünden okunur.
+    // Rotation by which the skin turns the upper arm relative to the chest: the share about the bone axis (swing-twist), relative to the bind pose. measure().sh_rot
+    // does not measure it once the arm is raised above 130°; here it is read directly from the chest → upper arm rotation.
     for (let f = 0; f < 8; f++) {
       const F = fk(samplePose(m.keys, f / 8));
       for (const s of ['L', 'R']) {

@@ -1,4 +1,4 @@
-// Ön kol hareketlerinin biçimi (denetim 2026-12-19: band_finger_extension, dumbbell_radial_deviation, hand_gripper, wrist_curl).
+// Form of the forearm movements (visual review 2026-12-19: band_finger_extension, dumbbell_radial_deviation, hand_gripper, wrist_curl).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -11,14 +11,14 @@ const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
 const frames = (id, n = 16) => { const m = motionOf(id); return Array.from({ length: n }, (_, i) => fk(samplePose(m.keys, i / n))); };
 const v = () => new THREE.Vector3();
 const deg = (a, b) => (Math.acos(Math.min(1, Math.max(-1, a.dot(b)))) * 180) / Math.PI;
-/** Elin ön kola göre dönüşü (bilek açısı). */
+/** Rotation of the hand relative to the forearm (wrist angle). */
 const wrist = (F, s) => F.quat[`forearm_${s}`].clone().invert().multiply(F.quat[`hand_${s}`]);
 
 describe('band finger extension', () => {
   const id = 'band_finger_extension';
   const m = motionOf(id), Fs = frames(id);
   it('the wrist stays still (only the fingers move) and the palms face down', () => {
-    // #2: görünen hareket bileğin 20° sallanmasıydı; #3: avuç yukarı bakıyordu.
+    // #2: the visible motion was the wrist swinging 20°; #3: the palm faced up.
     for (const s of ['L', 'R']) {
       const w0 = wrist(Fs[0], s);
       for (const [i, F] of Fs.entries()) {
@@ -28,7 +28,7 @@ describe('band finger extension', () => {
     }
   });
   it('a small rubber band is looped round the fingers of each hand', () => {
-    // #1: lastik yoktu.
+    // #1: there was no band.
     expect(m.props.some((p) => p.type === 'finger_band')).toBe(true);
   });
 });
@@ -37,7 +37,7 @@ describe('dumbbell radial deviation', () => {
   const id = 'dumbbell_radial_deviation';
   const m = motionOf(id), Fs = frames(id);
   it('the forearm does not turn: the palm keeps facing inward while the hand tilts toward the thumb', () => {
-    // #1: ön kol 45–60° dönüyordu (saf radyal sapma değil).
+    // #1: the forearm rotated 45–60° (not pure radial deviation).
     const n0 = palmNormal(Fs[0], 'R', v());
     const f = Fs.map((F) => fingerDir(F, 'R', v()));
     for (const [i, F] of Fs.entries()) {
@@ -51,7 +51,7 @@ describe('dumbbell radial deviation', () => {
     expect(range, 'deviation range (°)').toBeGreaterThan(30);
   });
   it('the dumbbell is held at one end: the weight is ahead of the thumb', () => {
-    // #2: dambıl ortasından tutuluyordu.
+    // #2: the dumbbell was held in the middle.
     expect(m.props.find((p) => p.type === 'dumbbell').end).toBe(true);
   });
 });
@@ -60,12 +60,12 @@ describe('hand gripper', () => {
   const id = 'hand_gripper';
   const m = motionOf(id), Fs = frames(id);
   it('a two-handled spring gripper in the hand, not a dumbbell', () => {
-    // #1: elde 1 kg dambıl vardı.
+    // #1: there was a 1 kg dumbbell in the hand.
     expect(m.props.some((p) => p.type === 'gripper')).toBe(true);
     expect(m.props.some((p) => p.type === 'dumbbell')).toBe(false);
   });
   it('neutral palm (facing in), the forearm points forward, not out to the side', () => {
-    // #2: avuç yukarı; #3: ön kol dışa 30–35° açıktı.
+    // #2: palm up; #3: the forearm was splayed out 30–35°.
     for (const [i, F] of Fs.entries()) {
       expect(palmNormal(F, 'R', v()).x, `${i} palm faces in`).toBeGreaterThan(0.6);
       const fa = F.pos.hand_R.clone().sub(F.pos.forearm_R).setY(0).normalize();
@@ -77,7 +77,7 @@ describe('hand gripper', () => {
 describe('forearms on the thighs (wrist curls, finger extension, pronation / supination)', () => {
   for (const id of ['wrist_curl', 'band_finger_extension', 'dumbbell_pronation', 'dumbbell_supination']) {
     it(`${id}: knees about shoulder width, forearms nearly parallel`, () => {
-      // wrist_curl #1: ayaklar omuz genişliğinin ~1,7 katı, ön kollar dışa 30–40° açıktı.
+      // wrist_curl #1: feet ~1.7 shoulder widths apart, forearms splayed out 30–40°.
       const F = frames(id, 4)[0];
       const sh = F.pos.upperarm_L.x - F.pos.upperarm_R.x, knees = F.pos.shin_L.x - F.pos.shin_R.x;
       expect(knees / sh, 'knee spacing / shoulder width').toBeLessThan(1.35);
@@ -88,9 +88,9 @@ describe('forearms on the thighs (wrist curls, finger extension, pronation / sup
 });
 
 describe('the forearm and the hand point forward (no outward splay)', () => {
-  // Yeniden denetim 2026-12-19 (hand_gripper #3, band_finger_extension #4): ön kol + el üstten 25–30° dışa açık görünüyordu. Eklem
-  // çizgisinde ön kol 7–12°, el (bilekten parmak köküne) 14–24° dışa: bağlama duruşundaki ~10° ulnar sapma avuç aşağı / içe dönünce
-  // dışa açılma olarak kalıyordu. Kural: ön kol ve el öne (leğen çerçevesinde dışa açı ≤ 10°).
+  // Re-review 2026-12-19 (hand_gripper #3, band_finger_extension #4): forearm + hand looked splayed out 25–30° from above. At the joint
+  // line the forearm was 7–12° and the hand (wrist to finger base) 14–24° outward: the ~10° ulnar deviation of the bind pose remained as
+  // outward splay when the palm turned down / in. Rule: forearm and hand point forward (outward angle in the pelvis frame ≤ 10°).
   const yawOut = (F, s, a, b) => {
     const fw = new THREE.Vector3(0, 0, 1).applyQuaternion(F.quat.pelvis).setY(0).normalize();
     const h = F.pos[b].clone().sub(F.pos[a]).setY(0);

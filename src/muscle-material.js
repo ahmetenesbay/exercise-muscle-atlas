@@ -1,6 +1,6 @@
-// Kas malzemesi: lif dokusu (bump), tendon rengi ve kasılma parıltısı.
-// Lif yönü ve tendonluk köşe nitelikleri olarak gelir (muscle-fibers.js); desen bağlama duruşu
-// konumunda hesaplanır, böylece kas hareket ederken doku kasla birlikte kayar.
+// Muscle material: fiber texture (bump), tendon colour and contraction glow.
+// Fiber direction and tendon-ness come as vertex attributes (muscle-fibers.js); the pattern is computed at the bind-pose
+// position, so the texture moves with the muscle.
 import * as THREE from 'three';
 
 // Ashima 3D simplex noise (MIT)
@@ -29,18 +29,18 @@ float snoise(vec3 v){
   return 105.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
 }`;
 
-/** Tüm kaslar için ortak ayarlar: lif sıklığı (1/m), kabartma yüksekliği (m), tendon beyazlığı. */
+/** Settings shared by all muscles: fiber frequency (1/m), bump height (m), tendon whiteness. */
 export const FIBER_LOOK = { freq: 180, bump: 0.00045, tendonMix: 0.85 };
 const TENDON_COLOR = 'vec3(0.86, 0.83, 0.77)';
 
 /**
  * @param {THREE.Color} color
- * `material.userData.contract` (0..1): o anki kasılma; lifler belirginleşir, parıltı kasın karnında toplanır.
+ * `material.userData.contract` (0..1): current contraction; fibers become more distinct and the glow gathers in the muscle belly.
  */
 export function createMuscleMaterial(color) {
   const mat = new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.4 });
   mat.userData.contract = 0;
-  mat.userData.scale = 1; // sıkıştırılmış köşe birimi → metre (scene.js bağlama duruşundan doldurur)
+  mat.userData.scale = 1; // compressed vertex unit → metre (scene.js fills it from the bind pose)
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uFreq = { get value() { return FIBER_LOOK.freq; } };
     shader.uniforms.uBump = { get value() { return FIBER_LOOK.bump; } };
@@ -61,8 +61,8 @@ ${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 vec3 fibF = normalize(vFiber);
 vec3 fibP = vBindPos * uFreq;
-vec3 fibQ = fibP - fibF * dot(fibP, fibF) * 0.985; // lif boyunca uzatılmış gürültü
-float fibAA = clamp(1.4 - length(fwidth(fibQ)) * 1.2, 0.0, 1.0); // pikselden küçük desen titremesin
+vec3 fibQ = fibP - fibF * dot(fibP, fibF) * 0.985; // noise stretched along the fiber
+float fibAA = clamp(1.4 - length(fwidth(fibQ)) * 1.2, 0.0, 1.0); // keep sub-pixel patterns from flickering
 float fibH = (snoise(fibQ) * 0.75 + snoise(fibQ * 2.1 + 13.1) * 0.25) * fibAA * (1.0 - vTendon * 0.85);
 diffuseColor.rgb *= 1.0 + fibH * 0.12;
 diffuseColor.rgb = mix(diffuseColor.rgb, ${TENDON_COLOR}, vTendon * uTendonMix);`)
@@ -74,13 +74,13 @@ roughnessFactor = mix(roughnessFactor, 0.28, vTendon);`)
   vec3 sx = dFdx(sp), sy = dFdy(sp);
   vec3 R1 = cross(sy, normal), R2 = cross(normal, sx);
   float det = dot(sx, R1) * faceDirection;
-  float bump = uBump * (1.0 + uContract * 1.5); // kasılınca lifler belirginleşir
+  float bump = uBump * (1.0 + uContract * 1.5); // fibers become more distinct on contraction
   float dhx = dFdx(fibH) * bump, dhy = dFdy(fibH) * bump;
   vec3 grad = sign(det) * (dhx * R1 + dhy * R2);
   normal = normalize(abs(det) * normal - grad);
 }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-totalEmissiveRadiance *= 1.0 - vTendon * 0.85; // parıltı tendonda değil, kasın karnında`);
+totalEmissiveRadiance *= 1.0 - vTendon * 0.85; // no glow on the tendon, it is in the muscle belly`);
   };
   mat.customProgramCacheKey = () => 'muscle-v1';
   return mat;

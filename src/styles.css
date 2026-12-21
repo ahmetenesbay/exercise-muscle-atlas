@@ -29,7 +29,7 @@ button { font: inherit; color: inherit; }
 .btn[aria-pressed='false'] { color: var(--muted); }
 .btn.accent { border-color: var(--accent); color: var(--accent); }
 
-/* Üst sol: başlık + arama */
+/* Top left: title + search */
 .top { position: absolute; top: 16px; left: 16px; width: 320px; max-width: calc(100vw - 32px); }
 .top h1 { margin: 0 0 12px; font-size: 20px; font-weight: 650; letter-spacing: 0.01em; }
 .searchrow { display: flex; gap: 8px; }
@@ -54,7 +54,7 @@ button { font: inherit; color: inherit; }
 .item.active span { color: var(--accent); }
 .empty { margin: 8px; color: var(--muted); font-size: 14px; }
 
-/* Sağ panel */
+/* Right panel */
 .panel {
   position: absolute; top: 16px; right: 16px; bottom: 16px; width: 360px; overflow-y: auto;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -82,7 +82,7 @@ button { font: inherit; color: inherit; }
 .note { margin: 0 0 20px; padding: 12px; border-left: 3px solid var(--accent); background: #1f1b14; border-radius: 0 6px 6px 0; font-size: 14px; line-height: 1.5; color: #d8d2c6; }
 .panel-actions { padding-top: 4px; }
 
-/* Sağdaki hareket listesi (kas paneliyle aynı yer) */
+/* Exercise list on the right (same place as the muscle panel) */
 .exlist { display: flex; flex-direction: column; padding: 20px 12px 12px; overflow: hidden; }
 .exlist h2 { margin: 0 40px 2px 8px; }
 .ex-count { margin: 0 8px 10px; font-size: 13px; color: var(--muted); }
@@ -102,12 +102,12 @@ button { font: inherit; color: inherit; }
 .exrow[aria-pressed="true"] .exrow-names > span { color: #35d07f; }
 .exrow[aria-pressed="true"] .exrow-play { border-color: #35d07f; color: #35d07f; }
 
-/* Alt orta */
+/* Bottom centre */
 .toolbar { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px; background: rgb(24 27 33 / 0.9); border: 1px solid var(--border); border-radius: 12px; }
 .hint { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); margin: 0; font-size: 14px; color: var(--muted); white-space: nowrap; pointer-events: none; }
 .credit { position: absolute; left: 16px; bottom: 8px; right: 16px; font-size: 11px; color: #6f7580; text-align: center; }
 .credit a { color: #8d93a0; }
-/* Hareket oynatma şeridi: sağ üstte, panelin hemen üstünde (panel aşağı kayar). */
+/* Exercise playback bar: top right, just above the panel (the panel moves down). */
 .playbar {
   position: absolute; top: 16px; right: 16px; width: 360px; box-sizing: border-box; z-index: 3;
   display: flex; flex-direction: column; gap: 8px; padding: 10px 12px;
@@ -126,7 +126,7 @@ button { font: inherit; color: inherit; }
 .playbar-legends .legend-bar { width: 96px; flex: none; }
 .legend-timing { white-space: nowrap; cursor: help; }
 .legend-bar { flex: 1; min-width: 40px; max-width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #5c1712, #ff8a1c); }
-/* Açma/kapama anahtarı: "Çalışan kaslar" */
+/* Toggle switch: "Working muscles" */
 .switch { display: inline-flex; align-items: center; gap: 8px; padding: 6px 4px; min-height: 36px; background: none; border: 0; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
 .switch-track { position: relative; width: 34px; height: 20px; border-radius: 10px; background: #3a3f48; transition: background-color 150ms ease; flex: none; }
 .switch-thumb { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #e6e8eb; transition: transform 150ms ease; }
@@ -135,7 +135,7 @@ button { font: inherit; color: inherit; }
 .switch:focus-visible { outline: 2px solid #35d07f; outline-offset: 2px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .switch-track, .switch-thumb { transition: none; } }
 .is-playing .panel { top: calc(16px + var(--playbar-h, 88px) + 8px); }
-/* Kas yükü: çalışan kasların o anki yüzdesi */
+/* Muscle load: current percentage of the working muscles */
 .readout { border-top: 1px solid var(--border); padding-top: 8px; }
 .readout-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 .readout-note { font-weight: 400; text-transform: none; letter-spacing: 0; cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; }
@@ -154,7 +154,7 @@ button { font: inherit; color: inherit; }
 .readout-pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
 
 @media (min-width: 768px) {
-  /* Panel açıkken alttaki öğeler panelin solundaki alanda ortalanır, panelin üstüne binmez. */
+  /* With a panel open the bottom items are centred in the area left of it, not on top of it. */
   .has-selection .toolbar, .has-exercises .toolbar { left: calc((100% - 392px) / 2); max-width: calc(100% - 392px - 24px); flex-wrap: wrap; justify-content: center; }
   .has-selection .credit, .has-exercises .credit { right: 392px; }
   .has-exercises .hint { left: calc((100% - 392px) / 2); }
@@ -171,7 +171,7 @@ button { font: inherit; color: inherit; }
   .hint { bottom: 96px; }
 }
 
-/* Mobil: panel alttan açılan sayfa */
+/* Mobile: the panel is a bottom sheet */
 @media (max-width: 767px) {
   .top { top: 12px; left: 12px; right: 12px; width: auto; }
   .top h1 { font-size: 18px; margin-bottom: 8px; }
@@ -180,7 +180,7 @@ button { font: inherit; color: inherit; }
   .playbar { top: auto; right: auto; left: 12px; bottom: 84px; width: calc(100vw - 24px); }
   .has-selection .playbar { bottom: calc(var(--sheet, 0px) + 8px); }
   .is-playing .panel { top: auto; max-height: 40vh; }
-  /* Mobilde ekran dar: en çok çalışan 3 kas (seçili kas yine görünür). */
+  /* Narrow screen on mobile: the 3 hardest-working muscles (the selected one still shows). */
   .readout-row:nth-child(n + 4):not(.is-selected) { display: none; }
   .readout-row { grid-template-columns: minmax(0, 1fr) 72px 52px; }
   .toolbar { bottom: 28px; gap: 4px; padding: 6px; max-width: calc(100vw - 24px); overflow-x: auto; }

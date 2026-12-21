@@ -1,7 +1,7 @@
-// "Derin kasları göster" anahtarı (2026-12-18, kullanıcı, side_plank ekran görüntüsü: "kas gizlememe rağmen karın kasını gizliyor").
-// Örten kasın saydamlaşması artık istekle: varsayılan kapalı. Açıkken de saydamlaşan kasın arkası çoğunlukla kas olmalı: side
-// plank'ta iç oblik (%107) çalışıyor, düz karın (%5,6) onun kenarını örttüğü için bütünüyle saydamlaşıyor, arkasında boş karın
-// boşluğu ve omurga görünüyordu (düz karının iç yüzünün ancak ~%37'sinin arkasında kas var; latissimusun ~%68'inin).
+// "Show deep muscles" toggle (2026-12-18, user report, side_plank screenshot: the abdominal muscle is hidden even though muscle hiding is not wanted).
+// Fading the covering muscle is now on request: off by default. When on, what is behind the faded muscle should still be mostly muscle: in the side
+// plank the internal oblique (107%) works, rectus abdominis (5.6%) faded out entirely because it covers its edge, and behind it an empty abdominal
+// cavity and the spine showed (only ~37% of the inner face of rectus abdominis has muscle behind it; ~68% for latissimus).
 import { describe, it, expect, beforeAll } from 'vitest';
 import catalog from '../data/exercises.json';
 import shipped from '../data/cover.json';
@@ -23,7 +23,7 @@ beforeAll(async () => {
   const parts = body.meshes.filter((m) => m.kind !== 'bone');
   anchors = new Map();
   ids = [];
-  // Sahnedeki gibi: düz karın üst ve alt diye iki mesh (split-abs.js).
+  // As in the scene: rectus abdominis is two meshes, upper and lower (split-abs.js).
   for (const m of parts) {
     let a = null;
     if (m.kind === 'muscle') {
@@ -63,7 +63,7 @@ describe('deep-muscle setting', () => {
   });
 });
 
-describe('with "Derin kasları göster" on', () => {
+describe('with "Show deep muscles" on', () => {
   it('side plank: the rectus abdominis stays solid (fading it would open the abdominal cavity and spine, not show a muscle)', () => {
     const fades = coverFades(shipped, ids, activationOf(catalog.side_plank), profileOf('side_plank'), { deep: true });
     for (const k of ['rectus_abdominis_upper', 'rectus_abdominis_lower']) for (const s of ['L', 'R', 'C']) expect(fades.has(`${k}__${s}`), `${k}__${s}`).toBe(false);

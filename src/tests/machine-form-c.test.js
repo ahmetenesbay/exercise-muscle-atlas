@@ -1,10 +1,10 @@
-// Makine kıyası C (2026-12-18; ProsourceFit / Rogue / Titan / Body-Solid ürün ölçüleriyle). Ortak ilke: alet hareket pozundan
-// türetilmez, gerçek ölçüsünden kurulur; poz alete göre oturur.
-//  - Dips barları 0,50–0,60 m aralıklı (eskiden barlar elin x'inden türüyordu: 0,29 m, omuzların içinde); avuçlar barların üstünde,
-//    bacaklar dikmelere girmez.
-//  - Kablo row istasyonu tek çerçeve: oturak, ayak plakası ve kule yerde tek kirişle bağlı (eskiden üç ayrı parça); plaka tam yüzlü.
-//  - Back extension sehpasında ayak plakası: tabanlar plakaya basar (eskiden yalnız bilek silindiri vardı, tabanlar havadaydı);
-//    sehpa ~1,25 m (eskiden 0,95 m).
+// Machine comparison C (2026-12-18; with ProsourceFit / Rogue / Titan / Body-Solid product dimensions). Common principle: equipment is not derived from
+// the movement pose, it is built from real dimensions; the pose sits on the equipment.
+//  - Dip bars 0.50–0.60 m apart (bars used to be derived from the hand x: 0.29 m, inside the shoulders); palms on top of the bars,
+//    legs do not enter the uprights.
+//  - Cable row station in one frame: seat, foot plate and tower joined on the floor by a single beam (used to be three separate pieces); full-faced plate.
+//  - Foot plate on the back extension bench: soles press on the plate (there used to be only the ankle roller, soles in the air);
+//    bench ~1.25 m (used to be 0.95 m).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';

@@ -1,8 +1,8 @@
-// Seçili kas paneli ekranın ne kadarını kaplıyor: 3D görünüm kalan alanın ortasına kayar.
-export const PANEL_RIGHT_INSET = 392; // 360px panel + 16px kenar boşluğu ×2
+// How much of the screen the selected-muscle panel covers: the 3D view shifts to the centre of the remaining area.
+export const PANEL_RIGHT_INSET = 392; // 360px panel + 16px side margin ×2
 
 /**
- * @param {{selected: boolean, exercises?: boolean, wide: boolean, panelHeight: number}} p exercises: sağdaki hareket listesi açık
+ * @param {{selected: boolean, exercises?: boolean, wide: boolean, panelHeight: number}} p exercises: the exercise list on the right is open
  * @returns {{right: number, bottom: number}}
  */
 export function layoutInsets({ selected, exercises = false, wide, panelHeight }) {

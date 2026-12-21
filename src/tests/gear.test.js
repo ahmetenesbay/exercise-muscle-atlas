@@ -34,7 +34,7 @@ describe('prop dimensions (real equipment)', () => {
     expect(size(createProp({ type: 'ez_bar', attach: 'hands' })).x).toBeGreaterThan(1.19);
     expect(size(createProp({ type: 'ez_bar', attach: 'hands' })).x).toBeLessThan(1.25);
     expect(size(createProp({ type: 'plate', attach: 'hand_L' })).x).toBeCloseTo(0.45, 2);
-    // İki elle kenarından tutulan plaka (russian twist) 10 kg, Ø 32 cm (hands.js RIM_PLATE).
+    // Plate held by its rim with both hands (russian twist): 10 kg, Ø 32 cm (hands.js RIM_PLATE).
     expect(size(createProp({ type: 'plate', attach: 'hands' })).x).toBeCloseTo(0.32, 2);
     const small = size(createProp({ type: 'dumbbell', attach: 'hand_L', kg: 4 }));
     const big = size(createProp({ type: 'dumbbell', attach: 'hand_L', kg: 30 }));
@@ -64,7 +64,7 @@ describe('prop dimensions (real equipment)', () => {
   });
 });
 
-// ---- Makine boşluğu: makine hiçbir uzvun / gövdenin içine girmez (ped ve saplar temas eder, hariç) ----
+// ---- Machine clearance: the machine does not enter any limb / the torso (pads and handles touch, excluded) ----
 const SEGMENTS = [
   ['pelvis', 'spine', 0.095], ['spine', 'chest', 0.095], ['chest', 'neck', 0.07], ['neck', 'head', 0.07],
   ...['L', 'R'].flatMap((s) => [
@@ -73,7 +73,7 @@ const SEGMENTS = [
   ]),
 ];
 const CONTACT = /^(handle_|grip_|kneepad_|shoulder_|backpad|tibpad)/;
-/** Üçgen kenarlarını ~4 cm aralıkla örnekler (uzun borular da yakalansın). */
+/** Samples triangle edges every ~4 cm (so long tubes are caught too). */
 function samples(root, skip) {
   root.updateMatrixWorld(true);
   const out = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), p = new THREE.Vector3();
@@ -114,7 +114,7 @@ describe('machines stay clear of the body', () => {
         for (const [ja, jb, r] of SEGMENTS) {
           const A = F.pos[ja], B = F.pos[jb];
           for (const q of pts) {
-            if (q.y < 0.04 || (q.y < 0.07 && /^shin.*foot/.test(ja + jb))) continue; // yerdeki plaka / kauçuk ayağın tabanının altındadır
+            if (q.y < 0.04 || (q.y < 0.07 && /^shin.*foot/.test(ja + jb))) continue; // a plate / rubber on the floor is under the sole of the foot
             const d = segDist(q, A, B);
             if (d < r) worst.push({ f, seg: `${ja}-${jb}`, d: +d.toFixed(3), r, at: q.toArray().map((v) => +v.toFixed(2)) });
           }

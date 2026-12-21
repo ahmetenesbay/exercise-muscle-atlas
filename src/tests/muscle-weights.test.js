@@ -1,4 +1,4 @@
-// Kaslar yalnız anatomik olarak üzerinde durdukları kemiklere bağlı (muscle-joints.js).
+// Muscles are bound only to the bones they anatomically lie on (muscle-joints.js).
 import { describe, it, expect } from 'vitest';
 import manifest from '../../public/model/manifest.json';
 import { MUSCLE_JOINTS, TENDON_JOINTS, allowedJoints } from '../muscle-joints.js';
@@ -27,7 +27,7 @@ describe('restrictWeights', () => {
   const centers = { pelvis: [0, 0.86, 0], thigh_L: [0.07, 0.86, 0], thigh_R: [-0.07, 0.86, 0], spine: [0, 0.96, 0] };
   const segments = { pelvis: [[0, 0.86, 0], [0, 0.96, 0]], thigh_L: [[0.07, 0.86, 0], [0.07, 0.42, 0]], thigh_R: [[-0.07, 0.86, 0], [-0.07, 0.42, 0]], spine: [[0, 0.96, 0], [0, 1.1, 0]] };
   it('moves weight on a forbidden bone to the nearest allowed bone and keeps the sum at 1', () => {
-    // Sol uyluğun iç yüzünde, ağırlığın yarısı sağ uylukta.
+    // On the inner face of the left thigh, half the weight on the right thigh.
     const pos = new Float32Array([0.04, 0.6, 0]);
     const idx = new Uint16Array([1, 2, 0, 0]), w = new Float32Array([0.5, 0.5, 0, 0]);
     const n = restrictWeights(pos, idx, w, jointOf, ['pelvis', 'thigh_L'], segments);
@@ -45,7 +45,7 @@ describe('restrictWeights', () => {
 });
 
 describe('cervicalWeights', () => {
-  // Kemikler: 0 chest, 1 neck, 2 head, 3 clavicle_L.
+  // Bones: 0 chest, 1 neck, 2 head, 3 clavicle_L.
   const jointOf = ['chest', 'neck', 'head', 'clavicle_L'];
   const Y = { neck: 1.4374, head: 1.5409 };
   const one = (y, idx = [0, 0, 0, 0], w = [1, 0, 0, 0]) => ({ p: [0, y, -0.08], idx: Uint16Array.from(idx), w: Float32Array.from(w) });
@@ -78,7 +78,7 @@ describe('restrictWeights with the model skeleton (boneSegments)', () => {
   const jointOf = JOINT_NAMES;
   const share = (idx, w, j) => [0, 1, 2, 3].reduce((s, c) => s + (w[c] && jointOf[idx[c]] === j ? w[c] : 0), 0);
   it('gives the rib share of a vertex on the scapula to the shoulder girdle, not the humerus (teres major origin used to fly with the arm)', () => {
-    // Kürek kemiğinin alt açısı üstünde, ağırlık altındaki kaburgada (göğüs).
+    // Above the inferior angle of the shoulder blade, weight on the rib below (chest).
     const pos = new Float32Array([0.096, 1.255, -0.112]);
     const idx = new Uint16Array([jointOf.indexOf('chest'), 0, 0, 0]), w = new Float32Array([1, 0, 0, 0]);
     restrictWeights(pos, idx, w, jointOf, allowedJoints('teres_major', 'L'), boneSegments(BIND_POS));
@@ -92,14 +92,14 @@ describe('restrictWeights with the model skeleton (boneSegments)', () => {
       restrictWeights(pos, idx, w, jointOf, allowedJoints('teres_major', 'L'), boneSegments(BIND_POS));
       return share(idx, w, 'upperarm_L');
     };
-    // Teres major hizasında kürek kemiğinden humerusa 5 mm adımlarla.
+    // From the shoulder blade to the humerus at teres major level, in 5 mm steps.
     const xs = Array.from({ length: 21 }, (_, i) => 0.09 + i * 0.005);
     expect(run(xs[0])).toBe(0);
     expect(run(xs.at(-1))).toBeCloseTo(1);
     for (let i = 1; i < xs.length; i++) expect(Math.abs(run(xs[i]) - run(xs[i - 1])), `x=${xs[i]}`).toBeLessThan(0.25);
   });
   it('a vertex with its own allowed share keeps the proportions of that share', () => {
-    // Ham ağırlık: kaburga 0.4, kürek kemiği 0.45, humerus 0.15 → göğüs payı 3:1 oranında kürek kemiği ve humerusa.
+    // Raw weight: rib 0.4, shoulder blade 0.45, humerus 0.15 → the chest share goes to shoulder blade and humerus at 3:1.
     const pos = new Float32Array([0.14, 1.28, -0.08]);
     const idx = new Uint16Array(['chest', 'clavicle_L', 'upperarm_L', 'pelvis'].map((j) => jointOf.indexOf(j))), w = new Float32Array([0.4, 0.45, 0.15, 0]);
     restrictWeights(pos, idx, w, jointOf, allowedJoints('teres_major', 'L'), boneSegments(BIND_POS));
@@ -115,7 +115,7 @@ describe('restrictWeights with the model skeleton (boneSegments)', () => {
 });
 
 describe('trunkWeights', () => {
-  // Kemikler: 0 pelvis, 1 spine, 2 chest, 3 thigh_L.
+  // Bones: 0 pelvis, 1 spine, 2 chest, 3 thigh_L.
   const jointOf = ['pelvis', 'spine', 'chest', 'thigh_L'];
   const Y = { spine: BIND_POS.spine[1], chest: BIND_POS.chest[1] };
   const one = (y, idx = [2, 0, 0, 0], w = [1, 0, 0, 0]) => ({ p: [0.09, y, 0.06], idx: Uint16Array.from(idx), w: Float32Array.from(w) });
@@ -149,7 +149,7 @@ describe('skin weights of the published model, as the scene fixes them (skin-wei
     return c;
   });
   const shareOf = (m, v, j) => [0, 1, 2, 3].reduce((s, c) => s + (m.skinWeight[v * 4 + c] && m.skinIndex[v * 4 + c] === j ? m.skinWeight[v * 4 + c] : 0), 0);
-  /** Pozda açılan kısa kenarlar: bağlama duruşunda 1.5 cm'den kısa, pozda 3 cm'den fazla uzayan (kas yırtılıyor). */
+  /** Short edges that open in the pose: shorter than 1.5 cm in the bind pose, stretched by more than 3 cm in the pose (the muscle is tearing). */
   const tears = (m, mats) => {
     const p1 = skin(m, mats), E = edges(m.index), p0 = m.positions;
     let n = 0;
@@ -189,7 +189,7 @@ describe('skin weights of the published model, as the scene fixes them (skin-wei
       const up = J(`upperarm_${m.side}`);
       let s = 0, n = 0;
       for (let v = 0; v < m.positions.length / 3; v++) {
-        if (Math.abs(m.positions[v * 3]) >= 0.12) continue; // kürek kemiğinin gövdesi (eklem çukuru |x| ≈ 0.156)
+        if (Math.abs(m.positions[v * 3]) >= 0.12) continue; // body of the shoulder blade (glenoid |x| ≈ 0.156)
         s += shareOf(m, v, up); n++;
       }
       expect(n, m.name).toBeGreaterThan(20);
@@ -211,9 +211,9 @@ describe('skin weights of the published model, as the scene fixes them (skin-wei
 
   const SHOULDER_POSES = { abduction: { upperarm_L: [0, 0, 90], upperarm_R: [0, 0, -90] }, flexion: { upperarm_L: [-120, 0, 0], upperarm_R: [-120, 0, 0] } };
   for (const [name, joints] of Object.entries(SHOULDER_POSES)) {
-    // Teres major burada yok: kürek kemiğinin alt açısından humerusa kısa bir kas; kürek kemiği modelde kolla neredeyse
-    // dönmediği için (scapularRhythm 120°'de 7.5°) bu pozlarda doğal olarak çok uzar. Kökünün kürek kemiğinde kalması
-    // yukarıdaki ağırlık testinde.
+    // Teres major is not here: a short muscle from the inferior angle of the shoulder blade to the humerus; since the shoulder blade barely turns with
+    // the arm in the model (scapularRhythm 7.5° at 120°) it naturally stretches a lot in these poses. That its origin stays on the shoulder blade is
+    // covered by the weight test above.
     it(`rotator cuff does not tear between scapula and humerus: ${name}`, () => {
       const mats = posed(joints);
       const torn = fixed.filter((m) => /^(teres_minor|infraspinatus|subscapularis|supraspinatus)$/.test(m.key)).map((m) => [m.name, tears(m, mats)]).filter(([, n]) => n > 0);

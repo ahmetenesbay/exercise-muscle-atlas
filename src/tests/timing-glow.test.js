@@ -1,6 +1,6 @@
-// Ölçümsüz çalışan kaslar (2026-12-18, kullanıcı: "gri olanlar veri olmayanlar herhalde, onları da en azından nasıl kasıldığını göster").
-// Hareketin ana kaslarından EMG'si olmayanlar oynarken sabit gri-maviydi. Artık yük profiliyle aynı
-// zamanlamayla parlarlar; tepe parlaklığı sabit orta düzey: büyüklük gösterilmez (sayı yok), yalnız ne zaman kasıldığı.
+// Working muscles without measurement (2026-12-18, user report: the grey ones are presumably those without data, show at least how they contract).
+// Prime movers of a movement without EMG were a flat grey-blue while playing. Now they glow with the same timing as the load
+// profile; the peak brightness is a fixed medium level: magnitude is not shown (no number), only when the muscle contracts.
 import { describe, it, expect, beforeAll } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -53,7 +53,7 @@ describe('working muscles without a measurement glow with the exercise timing', 
     expect(Math.max(...lat.load)).toBeCloseTo(1, 5);
     expect(Math.min(...lat.load)).toBeGreaterThanOrEqual(FLOOR - 1e-6);
     expect(Math.max(...lat.load) - Math.min(...lat.load)).toBeGreaterThan(0.2);
-    // Ölçülmemiş ama ana kas olmayan (ilk altı hedefin dışı) kas boyanmaz.
+    // A muscle that is unmeasured but not a prime mover (outside the first six targets) is not coloured.
     expect(p.has('pectoralis_minor__L')).toBe(false);
   });
 
@@ -63,7 +63,7 @@ describe('working muscles without a measurement glow with the exercise timing', 
       const p = profileOf(id);
       const act = activationOf(catalog[id]);
       const timed = [...p].filter(([, x]) => x.timing && x.kind !== 'rest');
-      expect(timed.length, `${id}: ölçümsüz ana kas yok`).toBeGreaterThan(0);
+      expect(timed.length, `${id}: no unmeasured prime mover`).toBeGreaterThan(0);
       const [mid, ref] = [...p].find(([k, x]) => !x.timing && x.kind !== 'rest' && act[anchors.get(k).key] <= 1 && act[anchors.get(k).key] > 0.1);
       const a = act[anchors.get(mid).key];
       for (let i = 0; i < ref.load.length; i++) expect(timed[0][1].load[i] * a, `${id} ${timed[0][0]} @${i}`).toBeCloseTo(ref.load[i], 4);
@@ -80,7 +80,7 @@ describe('working muscles without a measurement glow with the exercise timing', 
         expect(after.get(k).timing, `${id} ${k}`).toBeFalsy();
       }
     }
-  }, 60000); // 100+ hareketi tarar; işlemci doluyken 20 sn'yi aşıyor
+  }, 60000); // scans 100+ movements; exceeds 20 s when the processor is busy
 
   it('one-sided exercise: the timing muscle of the idle arm stays dark (single-arm dumbbell row, right arm works)', () => {
     const p = profileOf('single_arm_dumbbell_row', ['latissimus_dorsi', 'biceps_brachii_long', 'teres_major']);
@@ -88,8 +88,8 @@ describe('working muscles without a measurement glow with the exercise timing', 
     expect(p.get('biceps_brachii_long__L')?.kind).toBe('rest');
   });
 
-  it('a working timing muscle never turns see-through as a cover, even with "Derin kasları göster" on', () => {
-    // Side plank: gluteus minimus (ölçümsüz ana kas) gluteus medius'u (%48) örtmüyor ama TFL / QL gibi örtüler örtebilir: genel kural.
+  it('a working timing muscle never turns see-through as a cover, even with "Show deep muscles" on', () => {
+    // Side plank: gluteus minimus (unmeasured prime mover) does not cover gluteus medius (48%), but covers such as TFL / QL can: general rule.
     for (const id of Object.keys(catalog).filter((x) => catalog[x].emg && playable(x) && timingOf(x).length)) {
       const p = profileOf(id);
       const fades = coverFades(shipped, ids, activationOf(catalog[id]), p, { deep: true });
@@ -104,7 +104,7 @@ describe('muscleLook for a timing muscle', () => {
   const hue = (c) => c.getHSL({}).h * 360;
   const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
-  it('is orange like a measured muscle (kullanıcı, 2026-12-18), at the level a measured muscle has at TIMING_LEVEL', () => {
+  it('is orange like a measured muscle (user report, 2026-12-18), at the level a measured muscle has at TIMING_LEVEL', () => {
     const t = look({ timing: true, load: 1 });
     expect(Math.abs(hue(t.color) - hue(new THREE.Color(PLAY_COLORS.hot)))).toBeLessThan(20);
     expect(t.color.getHexString()).toBe(look({ load: TIMING_LEVEL }).color.getHexString());

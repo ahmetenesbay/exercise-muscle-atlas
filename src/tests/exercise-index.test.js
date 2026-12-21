@@ -21,7 +21,7 @@ describe('exerciseGroups', () => {
     expect(where('lat_pulldown')).toBe('Back');
     expect(where('crunch')).toBe('Core');
     expect(where('barbell_curl')).toBe('Upper arm');
-    // 45° back extension kalçadan katlanarak yapılır (omurga düz): kalça ekstansiyonu; yan eğilme oblik hareketi.
+    // The 45° back extension folds at the hip (spine straight): hip extension; side bend is an oblique movement.
     expect(where('back_extension')).toBe('Hips');
     expect(where('dumbbell_side_bend')).toBe('Core');
   });

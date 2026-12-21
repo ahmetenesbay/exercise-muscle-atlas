@@ -1,7 +1,7 @@
-// Sırtüstü yerde yapılan hareketlerin duruşu: kollar gövdenin yanında ya da tavana dik ve paralel, ayaklar kalça genişliğinde,
-// düz bacaklar bitişik. Denetimde (crunch, dead bug, lying leg raise) kollar gövdeden 25–35° açık, dizler "V", düz bacaklar
-// tepede ayrık görünüyordu. Kök neden: dünya yönüyle yazılan kolda verilen yön kemiğin yerel ekseni; modelin kolu bağlama
-// duruşunda omuz→dirsek 9°, dirsek→bilek 12° dışa eğik, kalıpların ayrıca verdiği 6–8° dışa açıklıkla toplanıyordu.
+// Posture of movements lying face up on the floor: arms beside the torso or straight to the ceiling and parallel, feet hip width apart,
+// straight legs together. In the visual review (crunch, dead bug, lying leg raise) the arms were 25–35° open from the torso, knees "V", straight legs
+// apart at the top. Root cause: for an arm written as a world direction the given direction is the bone's local axis; the model's arm is slanted in the bind
+// pose (shoulder→elbow 9°, elbow→wrist 12° outward), adding to the 6–8° outward opening the patterns gave.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -14,7 +14,7 @@ const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
 const FRAMES = 8;
 const R2D = 180 / Math.PI;
 const each = (id, fn) => { const m = motionOf(id); for (let f = 0; f < FRAMES; f++) fn(fk(samplePose(m.keys, f / FRAMES)), f); };
-/** Omuz → bilek doğrusunun gövdenin sagital düzleminden dışa açısı (derece). */
+/** Angle of the shoulder → wrist line outward from the torso's sagittal plane (degrees). */
 const armOut = (F, s) => {
   const a = F.pos[`hand_${s}`].clone().sub(F.pos[`upperarm_${s}`]).normalize();
   return Math.asin(a.dot(new THREE.Vector3(1, 0, 0).applyQuaternion(F.quat.chest)) * (s === 'L' ? 1 : -1)) * R2D;
@@ -38,7 +38,7 @@ describe('lying on the back', () => {
   }
   for (const id of ['crunch', 'bicycle_crunch']) {
     it(`${id}: the neck curls with the trunk (chin drawn in, not thrown back): neck flexion ≥ 60% of trunk flexion`, () => {
-      // Denetim: crunch'ın tepesinde baş geriye atık, çene yukarıda görünüyordu (gövde 34° bükülürken boyun 12°).
+      // Visual review: at the top of the crunch the head looked thrown back, chin up (neck 12° while the torso flexes 34°).
       for (const k of motionOf(id).keys) {
         const M = measure(k);
         if (M.trunk_flex < 10) continue;
@@ -47,7 +47,7 @@ describe('lying on the back', () => {
     });
   }
   it('bicycle crunch: the legs pass each other, never both tucked at once (feet ≥ 15 cm apart along the body)', () => {
-    // Denetim: 2 anahtarın eklem uzayındaki ara değeri evre 0.25 ve 0.75'te iki bacağı aynı pozda topluyordu.
+    // Visual review: the joint space interpolation of 2 keys put both legs in the same pose at phases 0.25 and 0.75.
     const m = motionOf('bicycle_crunch');
     for (let f = 0; f < 16; f++) {
       const F = fk(samplePose(m.keys, f / 16));
@@ -61,8 +61,8 @@ describe('lying on the back', () => {
   });
 });
 
-// Kalça itişi ve köprü: ayaklar kalça genişliğinde, dizler ayakların üstünde, ayak uçları ileri ya da hafif dışa.
-// Denetim (barbell_hip_thrust #1): ayaklar 48 cm (kalça genişliğinin 3,3 katı), dizler dışa açık, uçlar 25° dışa ("wide" duruş).
+// Hip thrust and bridge: feet hip width apart, knees above the feet, toes forward or slightly out.
+// Visual review (barbell_hip_thrust #1): feet 48 cm (3.3 times hip width), knees turned out, toes 25° out ("wide" stance).
 const kneesX = (F) => F.pos.shin_L.clone().sub(F.pos.shin_R).dot(new THREE.Vector3(1, 0, 0).applyQuaternion(F.quat.pelvis));
 const toeOut = (F, s) => {
   const f = new THREE.Vector3(0, 0, 1).applyQuaternion(F.quat[`foot_${s}`]);

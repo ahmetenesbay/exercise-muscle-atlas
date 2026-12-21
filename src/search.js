@@ -1,4 +1,4 @@
-// Türkçe karakter ve büyük-küçük harf farkını yok sayan kas araması.
+// Muscle search that ignores Turkish characters and letter case.
 
 const MAP = { ı: 'i', i̇: 'i', ş: 's', ğ: 'g', ü: 'u', ö: 'o', ç: 'c', â: 'a', î: 'i', û: 'u' };
 

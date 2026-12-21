@@ -23,7 +23,7 @@ describe('hands on the floor lie flat', () => {
       for (const k of motionOf(id).keys) {
         const F = fk(k);
         for (const s of ['L', 'R']) {
-          if (F.pos[`hand_${s}`].y > 0.15) continue; // bu karede el yerde değil (ör. bird dog'da kalkan kol)
+          if (F.pos[`hand_${s}`].y > 0.15) continue; // the hand is not on the floor in this frame (e.g. the raised arm in bird dog)
           expect(palmNormal(F, s, new THREE.Vector3()).y, `${id} ${s} palm faces down`).toBeLessThan(-0.85);
           expect(Math.abs(fingerDir(F, s, new THREE.Vector3()).y), `${id} ${s} fingers level`).toBeLessThan(0.3);
           expect(F.pos[`fingers_${s}`].y).toBeGreaterThan(0);
@@ -54,7 +54,7 @@ describe('hands wrap what they hold', () => {
           const g = gripPoint(F, side, new THREE.Vector3());
           expect(segDist(g, a, b), `${id} f${f} ${side} grip→handle (m)`).toBeLessThan(0.015);
           const axis = new THREE.Vector3().subVectors(b, a).normalize();
-          expect(Math.abs(axis.dot(thumbAxis(F, side, new THREE.Vector3()))), `${id} f${f} ${side} handle across palm`).toBeGreaterThan(0.8); // anahtarlar arası geçişte en çok ~37°
+          expect(Math.abs(axis.dot(thumbAxis(F, side, new THREE.Vector3()))), `${id} f${f} ${side} handle across palm`).toBeGreaterThan(0.8); // at most ~37° in transitions between keyframes
         }
       }
     });
@@ -62,7 +62,7 @@ describe('hands wrap what they hold', () => {
 });
 
 describe('the whole hand fits on the grip section of a two-hand bar', () => {
-  // Kısa saplı aletlerde (ab wheel) el sapın ucundan taşıyordu: avuç sapın krom başlığında, parmaklar boşlukta.
+  // With short-handled implements (ab wheel) the hand overhung the end of the handle: the palm was on the chrome cap, the fingers in the air.
   const bars = Object.keys(catalog).flatMap((id) => motionOf(id).props.filter((p) => p.attach === 'hands' && GRIP_SPAN[p.type]).map((p) => [id, p]));
   it('covers the ab wheel', () => expect(bars.some(([id]) => id === 'ab_wheel_rollout')).toBe(true));
   for (const [id, spec] of bars) {

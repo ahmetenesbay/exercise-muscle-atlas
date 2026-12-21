@@ -1,8 +1,8 @@
-// Ön kolu uyluğa dayalı bilek / ön kol hareketleri: sehpada oturur, ön kolun orta üçte biri aynı taraftaki uyluğun üstüne yaslanır,
-// bilek dizin hemen ötesinde boşta; yalnız el (bilek, parmaklar, ön kol dönmesi) hareket eder, ön kol yerinde kalır. Wrist curl'de
-// ön kolun arka yüzü uylukta, avuç yukarı; reverse wrist curl'de ön yüzü uylukta, avuç aşağı; pronasyon / supinasyonda dambıl
-// başparmak yukarıda (nötr) başlar. Eskiden ön kol göğüs çerçevesinde bir yöndü (forearmOnThigh), uyluğa göre ölçülmüyordu: ön kol
-// kas yüzeyi uyluktan 16 cm yukarıda, aşağı-öne ve dışa uzanıyordu (2026-12-18 concentration curl notu, açık kalan).
+// Wrist / forearm movements with the forearm braced on the thigh: seated on a bench, the middle third of the forearm rests on the thigh of the same side,
+// the wrist is free just past the knee; only the hand (wrist, fingers, forearm rotation) moves, the forearm stays put. In the wrist curl
+// the back of the forearm is on the thigh, palm up; in the reverse wrist curl its front is on the thigh, palm down; in pronation / supination the dumbbell
+// starts thumb up (neutral). The forearm used to be a direction in the chest frame (forearmOnThigh), not measured against the thigh: the forearm
+// muscle surface was 16 cm above the thigh, reaching down-forward and outward (left open in the 2026-12-18 concentration curl note).
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import catalog from '../data/exercises.json';
@@ -13,21 +13,21 @@ import { palmNormal, thumbAxis } from '../motion/hands.js';
 import { loadBody, skinMatrices, skin } from './helpers/body-model.js';
 
 const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
-/** Ön kolu uyluğa dayalı hareketler: dayalı ön kollar, avuç yönü kuralı. */
+/** Movements with the forearm braced on the thigh: braced forearms, palm direction rule. */
 const BRACED = {
   wrist_curl: { sides: ['L', 'R'], palm: 'up' },
   reverse_wrist_curl: { sides: ['L', 'R'], palm: 'down' },
-  // Parmak açmada gövde dik (dikeyden ≤ 30°), ön kol dirseğe doğru 15° yükselir: uyluğa bilek ucundaki üçte biriyle dayanır (kullanıcı
-  // 2026-12-19: gövde uyluklara yatmıştı; ön kol uyluk boyunca yatınca omuz dirseğe ancak gövde 46° eğilince yetişiyordu).
+  // In finger extension the torso is upright (≤ 30° from vertical), the forearm rises 15° towards the elbow: it rests on the thigh with its wrist-end third (user report
+  // 2026-12-19: the torso was lying on the thighs; with the forearm flat along the thigh the shoulder reached the elbow only with the torso bent 46°).
   band_finger_extension: { sides: ['L', 'R'], rest: [2 / 3, 1] },
   dumbbell_pronation: { sides: ['R'], turn: 'pronation' },
   dumbbell_supination: { sides: ['R'], turn: 'supination' },
 };
 const PHASES = 12;
 const UP = new THREE.Vector3(0, 1, 0);
-/** Başparmak yönü (sağ elde elin yerel +x'i serçe parmağa bakar). */
+/** Thumb direction (in the right hand the hand's local +x points to the little finger). */
 const thumbOf = (F, s) => thumbAxis(F, s, new THREE.Vector3()).multiplyScalar(s === 'L' ? 1 : -1);
-/** İki doğru parçasının en yakın noktaları (birinciden 41 örnek). */
+/** Closest points of two line segments (41 samples from the first). */
 function closestOnSegs(a, b, c, d) {
   const line = new THREE.Line3(c, d);
   let best = null;
@@ -42,10 +42,10 @@ function closestOnSegs(a, b, c, d) {
 describe('braced-forearm wrist work: the forearm rests on the thigh, the wrist is free past the knee', async () => {
   const body = await loadBody();
   const J = body.jointOf;
-  /** Köşenin en ağır bağlı olduğu eklem. */
+  /** The joint a vertex is most heavily bound to. */
   const domOf = (m, i) => { let b = 0, w = -1; for (let c = 0; c < 4; c++) if (m.skinWeight[i * 4 + c] > w) { w = m.skinWeight[i * 4 + c]; b = m.skinIndex[i * 4 + c]; } return J[b]; };
   const muscles = body.meshes.filter((m) => m.kind === 'muscle').map((m) => ({ m, dom: Array.from({ length: m.positions.length / 3 }, (_, i) => domOf(m, i)) }));
-  /** Pozdaki kas köşeleri, en ağır eklemi `joint` olanlar. */
+  /** Muscle vertices in the pose whose heaviest joint is `joint`. */
   const surface = (F, joint) => {
     const mats = skinMatrices(F, J), out = [];
     for (const { m, dom } of muscles) {
@@ -65,24 +65,24 @@ describe('braced-forearm wrist work: the forearm rests on the thigh, the wrist i
         const E = F.pos[`forearm_${s}`], Wr = F.pos[`hand_${s}`], fa = Wr.clone().sub(E);
         const H = F.pos[`thigh_${s}`], K = F.pos[`shin_${s}`];
         const along = (v) => v.clone().sub(E).dot(fa) / fa.lengthSq();
-        // Ön kolun orta üçte birinin ekseninden 15 cm'den uzak köşeler temas adayı değil (hız).
+        // Vertices more than 15 cm from the axis of the forearm's middle third are not contact candidates (speed).
         const near = (v) => new THREE.Line3(E.clone().lerp(Wr, rest[0]), E.clone().lerp(Wr, rest[1])).closestPointToPoint(v, true, new THREE.Vector3()).distanceTo(v) < 0.15;
         const fore = surface(F, `forearm_${s}`), thigh = surface(F, `thigh_${s}`).filter(near);
         const mid = fore.filter((v) => along(v) > rest[0] && along(v) < rest[1]);
         let d = Infinity;
         for (const p of mid) for (const q of thigh) d = Math.min(d, p.distanceToSquared(q));
         expect(Math.sqrt(d), `phase ${i} ${s}: forearm resting third → thigh surface (m)`).toBeLessThanOrEqual(0.02);
-        // Gömülme: iki eksenin en yakın noktaları arasında, uyluğun o yöndeki yarıçapı + ön kolun karşı yöndeki yarıçapı eksen
-        // uzaklığını en çok 1,5 cm aşar (yumuşak doku ezilmesi). Yarıçaplar en yakın noktaların ±3 cm'lik dilimlerinden.
+        // Penetration: between the closest points of the two axes, thigh radius in that direction + forearm radius in the opposite direction exceeds the axis
+        // distance by at most 1.5 cm (soft tissue compression). Radii come from ±3 cm slices at the closest points.
         const { p: P, q: Q } = closestOnSegs(E.clone().lerp(Wr, rest[0]), E.clone().lerp(Wr, rest[1]), H, K);
         const n = P.clone().sub(Q).normalize(), ta = K.clone().sub(H).normalize(), fu = fa.clone().normalize();
         const reach = (pts, o, ax, dir) => Math.max(...pts.filter((v) => Math.abs(v.clone().sub(o).dot(ax)) < 0.03).map((v) => v.clone().sub(o).dot(dir)));
         const depth = reach(thigh, Q, ta, n) + reach(fore, P, fu, n.clone().negate()) - P.distanceTo(Q);
         expect(depth, `phase ${i} ${s}: forearm sunk into the thigh (m)`).toBeLessThanOrEqual(0.015);
-        // Ön kol uyluğun üstünde (yanında değil).
+        // The forearm is on top of the thigh (not beside it).
         expect(n.dot(UP), `phase ${i} ${s}: forearm on top of the thigh`).toBeGreaterThan(0.7);
       }
-    }, 120000); // her evrede bütün kaslar derilenir
+    }, 120000); // all muscles are skinned at every phase
 
     it(`${id}: the forearm stays put on the thigh (≤ 1 cm over the rep)`, () => {
       for (const s of sides) {

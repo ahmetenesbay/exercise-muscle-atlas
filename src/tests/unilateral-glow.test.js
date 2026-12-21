@@ -1,8 +1,8 @@
-// Tek taraflı harekette çalışan taraf baskın yanar (2026-12-18 sırt denetimi, single_arm_cable_row #2: iki yan latissimus eşit
-// parlaktı; ölçümde çekmeyen taraf %11–15, çeken taraf %73). Eskiden çalışan taraf yalnız geometriden (kas boyu değişimi) bulunuyordu:
-// iki bacak da hareket eden step-up / split squat / tek bacak RDL'de ve ana kasın boyu ölçülemeyen (sağ latissimus'un kola bağlı ucu
-// deri ağırlığının %8'inin altında) tek kol row'da iki yan eşit yanıyordu. Artık hareket çalışan uzvu söyler (work).
-// Gövde sabitleyicileri (oblik, QL, erektörler, karın) iki yanda kalır: katalogda yana özgü değer yapılandırılmış değil.
+// In a one-sided movement the working side lights up predominantly (2026-12-18 back visual review, single_arm_cable_row #2: latissimus was equally
+// bright on both sides; in the measurement the non-pulling side is 11–15%, the pulling side 73%). The working side used to be found from geometry only (change of muscle length):
+// in step-up / split squat / single leg RDL where both legs move, and in the one-arm row where the prime mover's length could not be measured (right latissimus's end bound to the arm
+// has less than 8% of the skin weight), both sides lit equally. Now the movement states the working limb (work).
+// Torso stabilisers (oblique, QL, erectors, abs) stay on both sides: side specific values are not configured in the catalog.
 import { describe, it, expect, beforeAll } from 'vitest';
 import catalog from '../data/exercises.json';
 import { PATTERNS } from '../motion/patterns.js';
@@ -16,7 +16,7 @@ import { loadBody } from './helpers/body-model.js';
 
 const motionOf = (id) => PATTERNS[catalog[id].pattern](catalog[id].params, id);
 
-/** Hareketlerin çalışan uzvu (kalıp kodundan: yükün tutulduğu el, yere basan / öndeki bacak). */
+/** Working limb of the movements (from the pattern code: the hand holding the load, the planted / front leg). */
 const WORKING = {
   bayesian_cable_curl: { arms: 'R' }, cable_external_rotation: { arms: 'R' }, cable_internal_rotation: { arms: 'R' },
   cable_lateral_raise: { arms: 'R' }, cable_serratus_punch: { arms: 'R' }, dumbbell_pronation: { arms: 'R' },
@@ -26,13 +26,13 @@ const WORKING = {
   banded_ankle_eversion: { legs: 'R' }, banded_ankle_inversion: { legs: 'R' },
   bulgarian_split_squat: { legs: 'L' }, step_up: { legs: 'L' }, single_leg_romanian_deadlift: { legs: 'L', arms: 'R' },
   suitcase_carry: { arms: 'R' },
-  // Yan yatarak: üstteki (sol) bacak açılır (denetim side_lying_hip_abduction 2026-12-19: iki glute eşit parlıyordu).
+  // Lying on the side: the top (left) leg abducts (visual review side_lying_hip_abduction 2026-12-19: both glutes glowed equally).
   side_lying_hip_abduction: { legs: 'L' },
-  // Yan yatarak iç rotasyon: alttaki (sol) kol (side-lying-ir.test.js).
+  // Side lying internal rotation: the bottom (left) arm (side-lying-ir.test.js).
   side_lying_internal_rotation: { arms: 'L' },
 };
 
-/** Kasın uzvu: kol (omuz kuşağı dahil), bacak ya da gövde (kafatasına uzanan boyun kasları da gövde sayılır). */
+/** The muscle's limb: arm (including shoulder girdle), leg or torso (neck muscles reaching the skull count as torso too). */
 function limbOf(key) {
   const j = MUSCLE_JOINTS[key] ?? [];
   if (j.includes('head')) return null;
@@ -59,7 +59,7 @@ describe('one-sided exercises: the working side glows, the other does not', () =
     for (const [id, ex] of Object.entries(catalog)) {
       if (!ex.params?.unilateral || !PATTERNS[ex.pattern]) continue;
       const w = motionOf(id).work ?? {};
-      if (!w.arms && !w.legs) bad.push(`${id}: çalışan uzuv yok`);
+      if (!w.arms && !w.legs) bad.push(`${id}: no working limb`);
       else if (WORKING[id] && (WORKING[id].arms !== w.arms || WORKING[id].legs !== w.legs)) bad.push(`${id}: ${JSON.stringify(w)} ≠ ${JSON.stringify(WORKING[id])}`);
     }
     expect(bad).toEqual([]);
@@ -78,14 +78,14 @@ describe('one-sided exercises: the working side glows, the other does not', () =
         if (!limb || !work[limb] || !anchors.has(`${key}__L`)) continue;
         const on = work[limb], off = on === 'L' ? 'R' : 'L';
         const a = peak(`${key}__${on}`), b = peak(`${key}__${off}`);
-        if (!(a >= 0.3 * act[key] && a >= 2 * b)) bad.push(`${id} ${key}: çalışan ${on} ${a.toFixed(2)}, karşı ${b.toFixed(2)}`);
+        if (!(a >= 0.3 * act[key] && a >= 2 * b)) bad.push(`${id} ${key}: working ${on} ${a.toFixed(2)}, opposite ${b.toFixed(2)}`);
       }
     }
     expect(bad).toEqual([]);
   });
 
   it('bird dog: the lifted leg and the reaching arm glow in their own half of the cycle, the support side stays dark', () => {
-    // Denetim bird_dog 2026-12-19: iki glute her anda eşit parlıyordu. Evre 0,25'te sol bacak + sağ kol, 0,75'te sağ bacak + sol kol kalkar.
+    // Visual review bird_dog 2026-12-19: both glutes glowed equally at every moment. At phase 0.25 left leg + right arm, at 0.75 right leg + left arm rise.
     const m = motionOf('bird_dog'), act = activationOf(catalog.bird_dog);
     const prof = strainProfile(act, anchors, m.keys, m.effort, m.work);
     const at = (mid, t) => prof.get(mid).load[Math.round(t * prof.get(mid).load.length) % prof.get(mid).load.length];
@@ -95,7 +95,7 @@ describe('one-sided exercises: the working side glows, the other does not', () =
       expect(at(`${key}__R`, 0.75), `${key} R @0.75`).toBeGreaterThan(0.3 * act[key]);
       expect(at(`${key}__L`, 0.75), `${key} L @0.75`).toBeLessThan(0.5 * at(`${key}__R`, 0.75));
     }
-    // Gövde kasları (erektörler, multifidus) iki yanda yanar.
+    // Torso muscles (erectors, multifidus) light on both sides.
     for (const s of ['L', 'R']) expect(at(`longissimus__${s}`, 0.25), `longissimus ${s}`).toBeGreaterThan(0);
   });
 
