@@ -33,6 +33,8 @@ Values are in **%MVIC**: muscle activity during the exercise as a percentage of 
 | Without a usable measurement | 38 |
 | Individual muscle values | 424 |
 
+![Dumbbell bench press: measured muscles with percentages, unmeasured ones listed separately, and the source below](docs/images/dumbbell-bench-press.jpg)
+
 - Values are taken from research papers, mostly on PubMed Central and PubMed. A few come from preprints or theses.
 - `≈` marks an approximate value.
 - "Ölçülmedi" ("not measured") lists the main muscles of an exercise that its source did not record. They still light up to show when they work, but get no percentage.
