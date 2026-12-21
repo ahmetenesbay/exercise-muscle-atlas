@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { TIMING_RATIO } from './data/timing-ratio.js';
 import { activationOf } from './catalog.js';
 
-const KEY = 'kas-atlasi:calisan-kaslar';
-const DEEP_KEY = 'kas-atlasi:derin-kaslar';
+const KEY = 'exercise-muscle-atlas:working';
+const DEEP_KEY = 'exercise-muscle-atlas:deep';
 
 /**
  * Tarayıcı depolamaya erişimi tümden reddedebilir (site verisi engelli, korumalı çerçeve): o zaman

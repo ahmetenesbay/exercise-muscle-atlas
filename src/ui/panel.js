@@ -20,7 +20,7 @@ export function createPanel(root, { onHide, onClose, onShow }) {
 
   function paint(btn, on) {
     btn.setAttribute('aria-pressed', String(on));
-    btn.textContent = on ? '■ Durdur' : '▶ Göster';
+    btn.textContent = on ? '■ Stop' : '▶ Show';
   }
 
   /** Numaralı hareket listesi; sıralı hareket yoksa hiçbir şey (başlık da yok). */
@@ -28,8 +28,8 @@ export function createPanel(root, { onHide, onClose, onShow }) {
     buttons.clear();
     if (!rows.length) return null;
     return el('section', { class: 'ex' },
-      el('h3', {}, 'Onu çalıştıran hareketler'),
-      el('p', { class: 'ex-note' }, 'Sayılar yayımlanmış EMG çalışmalarından (%MVIC); üzerine gelince kaynağı görünür.'),
+      el('h3', {}, 'Exercises that train it'),
+      el('p', { class: 'ex-note' }, 'Values are from published EMG studies (%MVIC). Hover over one to see its source.'),
       el('ol', {}, rows.map((r) => {
         let btn = null;
         if (r.playable !== false) {
@@ -38,8 +38,8 @@ export function createPanel(root, { onHide, onClose, onShow }) {
           buttons.set(r.id, btn);
         }
         const value = r.pct == null
-          ? el('span', { class: 'emg none', title: 'Bu hareketin bu kas için yayımlanmış EMG ölçümü bulunamadı.' }, 'ölçüm yok')
-          : el('span', { class: 'emg', title: `${formatPct(r)}${r.sd != null ? ` ± ${String(r.sd).replace('.', ',')}` : ''} MVIC\n${r.what}\n${r.source}` }, formatPct(r));
+          ? el('span', { class: 'emg none', title: 'No published EMG measurement was found for this muscle in this exercise.' }, 'not measured')
+          : el('span', { class: 'emg', title: `${formatPct(r)}${r.sd != null ? ` ± ${r.sd}` : ''} MVIC\n${r.what}\n${r.source}` }, formatPct(r));
         return el('li', {},
           el('span', { class: 'n', 'aria-hidden': 'true' }, String(r.n)),
           el('span', { class: 'names' }, el('strong', {}, r.en)),
@@ -61,7 +61,7 @@ export function createPanel(root, { onHide, onClose, onShow }) {
      */
     show(key, info, rows = []) {
       root.replaceChildren(
-        el('button', { class: 'panel-close icon', type: 'button', 'aria-label': 'Paneli kapat', title: 'Kapat', onclick: onClose }, '×'),
+        el('button', { class: 'panel-close icon', type: 'button', 'aria-label': 'Close panel', title: 'Close', onclick: onClose }, '×'),
         info
           ? el('div', { class: 'panel-body' },
               el('span', { class: 'chip' }, info.region),
@@ -73,9 +73,9 @@ export function createPanel(root, { onHide, onClose, onShow }) {
           : el('div', { class: 'panel-body' },
               el('h2', {}, fallbackName(key)),
               exercises(rows),
-              rows.length ? null : el('p', { class: 'note' }, 'Bilgi henüz eklenmedi.')),
+              rows.length ? null : el('p', { class: 'note' }, 'No information yet.')),
         el('div', { class: 'panel-actions' },
-          el('button', { type: 'button', class: 'btn', onclick: () => onHide(key) }, 'Bu kası gizle')),
+          el('button', { type: 'button', class: 'btn', onclick: () => onHide(key) }, 'Hide this muscle')),
       );
       root.hidden = false;
       root.scrollTop = 0;

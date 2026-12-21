@@ -1,5 +1,5 @@
 {
-  "name": "kas-atlasi",
+  "name": "exercise-muscle-atlas",
   "private": true,
   "version": "0.1.0",
   "description": "3D muscle atlas with animated exercises and published EMG values",

@@ -1,2 +1,2 @@
 // Kas listesindeki bölgeler, baştan ayağa.
-export const REGION_ORDER = ['Baş', 'Boyun', 'Omuz', 'Göğüs', 'Sırt', 'Karın', 'Üst kol', 'Ön kol', 'El', 'Kalça', 'Uyluk', 'Alt bacak', 'Ayak'];
+export const REGION_ORDER = ['Head', 'Neck', 'Shoulders', 'Chest', 'Back', 'Core', 'Upper arm', 'Forearm', 'Hand', 'Hips', 'Thigh', 'Lower leg', 'Foot'];

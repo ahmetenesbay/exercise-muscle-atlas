@@ -43,7 +43,7 @@ export function unmeasuredRows(ex, nameOf, { limit = MAIN_MOVERS } = {}) {
   return (ex?.targets ?? []).slice(0, limit).filter((k) => !ex.emg?.[k]).map((key) => ({ key, name: nameOf(key) }));
 }
 
-/** Türkçe yüzde: "%94,9", "%40"; yazarların yaklaşık verdiği değer "≈%55". */
+/** "94.9%", "40%"; a value the authors gave as approximate: "≈55%". */
 export function formatPct({ pct, approx = false }) {
-  return `${approx ? '≈' : ''}%${String(pct).replace('.', ',')}`;
+  return `${approx ? '≈' : ''}${pct}%`;
 }

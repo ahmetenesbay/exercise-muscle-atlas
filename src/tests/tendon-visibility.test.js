@@ -20,8 +20,8 @@ describe('pointer over a tendon', () => {
   const hits = [{ kind: 'tendon', key: 'iliotibial_tract' }, { kind: 'muscle', key: 'vastus_lateralis' }];
   it('hovering names the tendon itself and says it is not a muscle', () => {
     expect(pickTarget(hits).hover).toEqual({ kind: 'tendon', key: 'iliotibial_tract' });
-    expect(TENDON_LABELS.iliotibial_tract).toMatch(/Iliotibial Band.*kas değil/);
-    expect(TENDON_LABELS.calcaneal_tendon).toMatch(/Achilles Tendon.*kas değil/);
+    expect(TENDON_LABELS.iliotibial_tract).toMatch(/Iliotibial Band.*not a muscle/);
+    expect(TENDON_LABELS.calcaneal_tendon).toMatch(/Achilles Tendon.*not a muscle/);
   });
   it('clicking still selects the muscle underneath (a tendon has no exercises of its own)', () => {
     expect(pickTarget(hits).click).toBe('vastus_lateralis');

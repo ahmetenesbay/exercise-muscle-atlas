@@ -62,7 +62,7 @@ try {
     en: nameOf(key),
     tr: content[key]?.tr ?? '',
     latin: content[key]?.latin ?? '',
-    region: content[key]?.region ?? 'Diğer',
+    region: content[key]?.region ?? 'Other',
   }));
 
   const list = createList($('finder'), entries, {
@@ -208,5 +208,5 @@ try {
   });
 } catch (err) {
   console.error(err);
-  $('loading').querySelector('p').textContent = 'Model yüklenemedi. Sayfayı yenileyip tekrar deneyin.';
+  $('loading').querySelector('p').textContent = 'The model could not be loaded. Refresh the page to try again.';
 }

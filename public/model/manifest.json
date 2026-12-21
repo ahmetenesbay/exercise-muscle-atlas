@@ -2,7 +2,7 @@
  "muscles": [
   {
    "key": "abductor_digiti_minimi_foot",
-   "region": "Ayak",
+   "region": "Foot",
    "sides": [
     "L",
     "R"
@@ -14,7 +14,7 @@
   },
   {
    "key": "abductor_digiti_minimi_hand",
-   "region": "El",
+   "region": "Hand",
    "sides": [
     "L",
     "R"
@@ -26,7 +26,7 @@
   },
   {
    "key": "abductor_hallucis",
-   "region": "Ayak",
+   "region": "Foot",
    "sides": [
     "L",
     "R"
@@ -38,7 +38,7 @@
   },
   {
    "key": "abductor_pollicis_brevis",
-   "region": "El",
+   "region": "Hand",
    "sides": [
     "L",
     "R"
@@ -50,7 +50,7 @@
   },
   {
    "key": "abductor_pollicis_longus",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -62,7 +62,7 @@
   },
   {
    "key": "adductor_brevis",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
@@ -74,7 +74,7 @@
   },
   {
    "key": "adductor_hallucis",
-   "region": "Ayak",
+   "region": "Foot",
    "sides": [
     "L",
     "R"
@@ -88,7 +88,7 @@
   },
   {
    "key": "adductor_longus",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
@@ -100,35 +100,35 @@
   },
   {
    "key": "adductor_magnus_adductor",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
    ],
    "sourceNames": [
-    "Adductor_magnusl (adductor kısmı)",
-    "(Adductor_minimus)l (adductor kısmı)",
-    "Adductor_magnusr (adductor kısmı)",
-    "(Adductor_minimus)r (adductor kısmı)"
+    "Adductor_magnusl (adductor part)",
+    "(Adductor_minimus)l (adductor part)",
+    "Adductor_magnusr (adductor part)",
+    "(Adductor_minimus)r (adductor part)"
    ]
   },
   {
    "key": "adductor_magnus_hamstring",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
    ],
    "sourceNames": [
-    "Adductor_magnusl (hamstring kısmı)",
-    "(Adductor_minimus)l (hamstring kısmı)",
-    "Adductor_magnusr (hamstring kısmı)",
-    "(Adductor_minimus)r (hamstring kısmı)"
+    "Adductor_magnusl (hamstring part)",
+    "(Adductor_minimus)l (hamstring part)",
+    "Adductor_magnusr (hamstring part)",
+    "(Adductor_minimus)r (hamstring part)"
    ]
   },
   {
    "key": "adductor_pollicis",
-   "region": "El",
+   "region": "Hand",
    "sides": [
     "L",
     "R"
@@ -142,7 +142,7 @@
   },
   {
    "key": "anconeus",
-   "region": "Üst kol",
+   "region": "Upper arm",
    "sides": [
     "L",
     "R"
@@ -154,7 +154,7 @@
   },
   {
    "key": "biceps_brachii_long",
-   "region": "Üst kol",
+   "region": "Upper arm",
    "sides": [
     "L",
     "R"
@@ -166,7 +166,7 @@
   },
   {
    "key": "biceps_brachii_short",
-   "region": "Üst kol",
+   "region": "Upper arm",
    "sides": [
     "L",
     "R"
@@ -178,7 +178,7 @@
   },
   {
    "key": "biceps_femoris_long",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
@@ -190,7 +190,7 @@
   },
   {
    "key": "biceps_femoris_short",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
@@ -202,7 +202,7 @@
   },
   {
    "key": "brachialis",
-   "region": "Üst kol",
+   "region": "Upper arm",
    "sides": [
     "L",
     "R"
@@ -214,7 +214,7 @@
   },
   {
    "key": "brachioradialis",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -226,7 +226,7 @@
   },
   {
    "key": "coracobrachialis",
-   "region": "Üst kol",
+   "region": "Upper arm",
    "sides": [
     "L",
     "R"
@@ -238,7 +238,7 @@
   },
   {
    "key": "deltoid_anterior",
-   "region": "Omuz",
+   "region": "Shoulders",
    "sides": [
     "L",
     "R"
@@ -250,7 +250,7 @@
   },
   {
    "key": "deltoid_lateral",
-   "region": "Omuz",
+   "region": "Shoulders",
    "sides": [
     "L",
     "R"
@@ -262,7 +262,7 @@
   },
   {
    "key": "deltoid_posterior",
-   "region": "Omuz",
+   "region": "Shoulders",
    "sides": [
     "L",
     "R"
@@ -274,7 +274,7 @@
   },
   {
    "key": "diaphragm",
-   "region": "Göğüs",
+   "region": "Chest",
    "sides": [
     "C"
    ],
@@ -284,7 +284,7 @@
   },
   {
    "key": "dorsal_interossei_foot",
-   "region": "Ayak",
+   "region": "Foot",
    "sides": [
     "L",
     "R"
@@ -296,7 +296,7 @@
   },
   {
    "key": "dorsal_interossei_hand",
-   "region": "El",
+   "region": "Hand",
    "sides": [
     "L",
     "R"
@@ -308,7 +308,7 @@
   },
   {
    "key": "extensor_carpi_radialis_brevis",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -320,7 +320,7 @@
   },
   {
    "key": "extensor_carpi_radialis_longus",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -332,7 +332,7 @@
   },
   {
    "key": "extensor_carpi_ulnaris",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -346,7 +346,7 @@
   },
   {
    "key": "extensor_digiti_minimi",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -358,7 +358,7 @@
   },
   {
    "key": "extensor_digitorum_brevis",
-   "region": "Ayak",
+   "region": "Foot",
    "sides": [
     "L",
     "R"
@@ -370,7 +370,7 @@
   },
   {
    "key": "extensor_digitorum_longus",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -382,7 +382,7 @@
   },
   {
    "key": "extensor_digitorum",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -394,7 +394,7 @@
   },
   {
    "key": "extensor_hallucis_brevis",
-   "region": "Ayak",
+   "region": "Foot",
    "sides": [
     "L",
     "R"
@@ -406,7 +406,7 @@
   },
   {
    "key": "extensor_hallucis_longus",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -418,7 +418,7 @@
   },
   {
    "key": "extensor_indicis",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -430,7 +430,7 @@
   },
   {
    "key": "extensor_pollicis_brevis",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -442,7 +442,7 @@
   },
   {
    "key": "extensor_pollicis_longus",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -454,7 +454,7 @@
   },
   {
    "key": "external_oblique",
-   "region": "Karın",
+   "region": "Core",
    "sides": [
     "L",
     "R"
@@ -466,7 +466,7 @@
   },
   {
    "key": "fibularis_brevis",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -478,7 +478,7 @@
   },
   {
    "key": "fibularis_longus",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -490,7 +490,7 @@
   },
   {
    "key": "fibularis_tertius",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -502,7 +502,7 @@
   },
   {
    "key": "flexor_carpi_radialis",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -514,7 +514,7 @@
   },
   {
    "key": "flexor_carpi_ulnaris",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -528,7 +528,7 @@
   },
   {
    "key": "flexor_digiti_minimi_foot",
-   "region": "Ayak",
+   "region": "Foot",
    "sides": [
     "L",
     "R"
@@ -540,7 +540,7 @@
   },
   {
    "key": "flexor_digiti_minimi_hand",
-   "region": "El",
+   "region": "Hand",
    "sides": [
     "L",
     "R"
@@ -552,7 +552,7 @@
   },
   {
    "key": "flexor_digitorum_brevis",
-   "region": "Ayak",
+   "region": "Foot",
    "sides": [
     "L",
     "R"
@@ -564,7 +564,7 @@
   },
   {
    "key": "flexor_digitorum_longus",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -576,7 +576,7 @@
   },
   {
    "key": "flexor_digitorum_profundus",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -588,7 +588,7 @@
   },
   {
    "key": "flexor_digitorum_superficialis",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -602,7 +602,7 @@
   },
   {
    "key": "flexor_hallucis_brevis",
-   "region": "Ayak",
+   "region": "Foot",
    "sides": [
     "L",
     "R"
@@ -616,7 +616,7 @@
   },
   {
    "key": "flexor_hallucis_longus",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -628,7 +628,7 @@
   },
   {
    "key": "flexor_pollicis_brevis",
-   "region": "El",
+   "region": "Hand",
    "sides": [
     "L",
     "R"
@@ -642,7 +642,7 @@
   },
   {
    "key": "flexor_pollicis_longus",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -654,7 +654,7 @@
   },
   {
    "key": "gastrocnemius_lateral",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -666,7 +666,7 @@
   },
   {
    "key": "gastrocnemius_medial",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -678,7 +678,7 @@
   },
   {
    "key": "gemelli",
-   "region": "Kalça",
+   "region": "Hips",
    "sides": [
     "L",
     "R"
@@ -692,7 +692,7 @@
   },
   {
    "key": "gluteus_maximus",
-   "region": "Kalça",
+   "region": "Hips",
    "sides": [
     "L",
     "R"
@@ -704,7 +704,7 @@
   },
   {
    "key": "gluteus_medius",
-   "region": "Kalça",
+   "region": "Hips",
    "sides": [
     "L",
     "R"
@@ -716,7 +716,7 @@
   },
   {
    "key": "gluteus_minimus",
-   "region": "Kalça",
+   "region": "Hips",
    "sides": [
     "L",
     "R"
@@ -728,7 +728,7 @@
   },
   {
    "key": "gracilis",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
@@ -740,7 +740,7 @@
   },
   {
    "key": "iliacus",
-   "region": "Kalça",
+   "region": "Hips",
    "sides": [
     "L",
     "R"
@@ -752,7 +752,7 @@
   },
   {
    "key": "iliocostalis",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -768,7 +768,7 @@
   },
   {
    "key": "infraspinatus",
-   "region": "Omuz",
+   "region": "Shoulders",
    "sides": [
     "L",
     "R"
@@ -780,7 +780,7 @@
   },
   {
    "key": "internal_oblique",
-   "region": "Karın",
+   "region": "Core",
    "sides": [
     "L",
     "R"
@@ -792,7 +792,7 @@
   },
   {
    "key": "latissimus_dorsi",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -804,7 +804,7 @@
   },
   {
    "key": "levator_ani",
-   "region": "Kalça",
+   "region": "Hips",
    "sides": [
     "L",
     "R"
@@ -820,7 +820,7 @@
   },
   {
    "key": "levator_scapulae",
-   "region": "Boyun",
+   "region": "Neck",
    "sides": [
     "L",
     "R"
@@ -832,7 +832,7 @@
   },
   {
    "key": "longissimus",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -848,7 +848,7 @@
   },
   {
    "key": "longus_capitis",
-   "region": "Boyun",
+   "region": "Neck",
    "sides": [
     "L",
     "R"
@@ -860,7 +860,7 @@
   },
   {
    "key": "longus_colli",
-   "region": "Boyun",
+   "region": "Neck",
    "sides": [
     "L",
     "R"
@@ -872,7 +872,7 @@
   },
   {
    "key": "lumbricals_foot",
-   "region": "Ayak",
+   "region": "Foot",
    "sides": [
     "L",
     "R"
@@ -884,7 +884,7 @@
   },
   {
    "key": "lumbricals_hand",
-   "region": "El",
+   "region": "Hand",
    "sides": [
     "L",
     "R"
@@ -896,7 +896,7 @@
   },
   {
    "key": "masseter",
-   "region": "Baş",
+   "region": "Head",
    "sides": [
     "L",
     "R"
@@ -910,7 +910,7 @@
   },
   {
    "key": "multifidus",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -926,7 +926,7 @@
   },
   {
    "key": "obturator_externus",
-   "region": "Kalça",
+   "region": "Hips",
    "sides": [
     "L",
     "R"
@@ -938,7 +938,7 @@
   },
   {
    "key": "obturator_internus",
-   "region": "Kalça",
+   "region": "Hips",
    "sides": [
     "L",
     "R"
@@ -950,7 +950,7 @@
   },
   {
    "key": "opponens_digiti_minimi",
-   "region": "El",
+   "region": "Hand",
    "sides": [
     "L",
     "R"
@@ -962,7 +962,7 @@
   },
   {
    "key": "opponens_pollicis",
-   "region": "El",
+   "region": "Hand",
    "sides": [
     "L",
     "R"
@@ -974,7 +974,7 @@
   },
   {
    "key": "palmar_interossei",
-   "region": "El",
+   "region": "Hand",
    "sides": [
     "L",
     "R"
@@ -986,7 +986,7 @@
   },
   {
    "key": "palmaris_longus",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -998,7 +998,7 @@
   },
   {
    "key": "pectineus",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
@@ -1010,7 +1010,7 @@
   },
   {
    "key": "pectoralis_major_clavicular",
-   "region": "Göğüs",
+   "region": "Chest",
    "sides": [
     "L",
     "R"
@@ -1022,7 +1022,7 @@
   },
   {
    "key": "pectoralis_major_sternal",
-   "region": "Göğüs",
+   "region": "Chest",
    "sides": [
     "L",
     "R"
@@ -1036,7 +1036,7 @@
   },
   {
    "key": "pectoralis_minor",
-   "region": "Göğüs",
+   "region": "Chest",
    "sides": [
     "L",
     "R"
@@ -1048,7 +1048,7 @@
   },
   {
    "key": "piriformis",
-   "region": "Kalça",
+   "region": "Hips",
    "sides": [
     "L",
     "R"
@@ -1060,7 +1060,7 @@
   },
   {
    "key": "plantar_interossei",
-   "region": "Ayak",
+   "region": "Foot",
    "sides": [
     "L",
     "R"
@@ -1072,7 +1072,7 @@
   },
   {
    "key": "plantaris",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -1084,7 +1084,7 @@
   },
   {
    "key": "popliteus",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -1096,7 +1096,7 @@
   },
   {
    "key": "pronator_quadratus",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -1108,7 +1108,7 @@
   },
   {
    "key": "pronator_teres",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -1122,7 +1122,7 @@
   },
   {
    "key": "psoas_major",
-   "region": "Kalça",
+   "region": "Hips",
    "sides": [
     "L",
     "R"
@@ -1134,7 +1134,7 @@
   },
   {
    "key": "pyramidalis",
-   "region": "Karın",
+   "region": "Core",
    "sides": [
     "L",
     "R"
@@ -1146,7 +1146,7 @@
   },
   {
    "key": "quadratus_femoris",
-   "region": "Kalça",
+   "region": "Hips",
    "sides": [
     "L",
     "R"
@@ -1158,7 +1158,7 @@
   },
   {
    "key": "quadratus_lumborum",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -1170,7 +1170,7 @@
   },
   {
    "key": "quadratus_plantae",
-   "region": "Ayak",
+   "region": "Foot",
    "sides": [
     "L",
     "R"
@@ -1182,7 +1182,7 @@
   },
   {
    "key": "rectus_abdominis",
-   "region": "Karın",
+   "region": "Core",
    "sides": [
     "C",
     "L",
@@ -1196,7 +1196,7 @@
   },
   {
    "key": "rectus_femoris",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
@@ -1208,7 +1208,7 @@
   },
   {
    "key": "rhomboid_major",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -1220,7 +1220,7 @@
   },
   {
    "key": "rhomboid_minor",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -1232,7 +1232,7 @@
   },
   {
    "key": "sartorius",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
@@ -1244,7 +1244,7 @@
   },
   {
    "key": "scalenes",
-   "region": "Boyun",
+   "region": "Neck",
    "sides": [
     "L",
     "R"
@@ -1260,7 +1260,7 @@
   },
   {
    "key": "semimembranosus",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
@@ -1272,7 +1272,7 @@
   },
   {
    "key": "semispinalis",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -1286,7 +1286,7 @@
   },
   {
    "key": "semitendinosus",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
@@ -1298,7 +1298,7 @@
   },
   {
    "key": "serratus_anterior",
-   "region": "Göğüs",
+   "region": "Chest",
    "sides": [
     "L",
     "R"
@@ -1310,7 +1310,7 @@
   },
   {
    "key": "serratus_posterior_inferior",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -1322,7 +1322,7 @@
   },
   {
    "key": "serratus_posterior_superior",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -1334,7 +1334,7 @@
   },
   {
    "key": "soleus",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -1346,7 +1346,7 @@
   },
   {
    "key": "spinalis",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -1362,7 +1362,7 @@
   },
   {
    "key": "splenius",
-   "region": "Boyun",
+   "region": "Neck",
    "sides": [
     "L",
     "R"
@@ -1376,7 +1376,7 @@
   },
   {
    "key": "sternocleidomastoid",
-   "region": "Boyun",
+   "region": "Neck",
    "sides": [
     "L",
     "R"
@@ -1388,7 +1388,7 @@
   },
   {
    "key": "suboccipitals",
-   "region": "Boyun",
+   "region": "Neck",
    "sides": [
     "L",
     "R"
@@ -1406,7 +1406,7 @@
   },
   {
    "key": "subscapularis",
-   "region": "Omuz",
+   "region": "Shoulders",
    "sides": [
     "L",
     "R"
@@ -1418,7 +1418,7 @@
   },
   {
    "key": "supinator",
-   "region": "Ön kol",
+   "region": "Forearm",
    "sides": [
     "L",
     "R"
@@ -1430,7 +1430,7 @@
   },
   {
    "key": "supraspinatus",
-   "region": "Omuz",
+   "region": "Shoulders",
    "sides": [
     "L",
     "R"
@@ -1442,7 +1442,7 @@
   },
   {
    "key": "temporalis",
-   "region": "Baş",
+   "region": "Head",
    "sides": [
     "L",
     "R"
@@ -1454,7 +1454,7 @@
   },
   {
    "key": "tensor_fasciae_latae",
-   "region": "Kalça",
+   "region": "Hips",
    "sides": [
     "L",
     "R"
@@ -1466,7 +1466,7 @@
   },
   {
    "key": "teres_major",
-   "region": "Omuz",
+   "region": "Shoulders",
    "sides": [
     "L",
     "R"
@@ -1478,7 +1478,7 @@
   },
   {
    "key": "teres_minor",
-   "region": "Omuz",
+   "region": "Shoulders",
    "sides": [
     "L",
     "R"
@@ -1490,7 +1490,7 @@
   },
   {
    "key": "tibialis_anterior",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -1502,7 +1502,7 @@
   },
   {
    "key": "tibialis_posterior",
-   "region": "Alt bacak",
+   "region": "Lower leg",
    "sides": [
     "L",
     "R"
@@ -1514,7 +1514,7 @@
   },
   {
    "key": "transversus_abdominis",
-   "region": "Karın",
+   "region": "Core",
    "sides": [
     "L",
     "R"
@@ -1526,7 +1526,7 @@
   },
   {
    "key": "trapezius_lower",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -1538,7 +1538,7 @@
   },
   {
    "key": "trapezius_middle",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -1550,7 +1550,7 @@
   },
   {
    "key": "trapezius_upper",
-   "region": "Sırt",
+   "region": "Back",
    "sides": [
     "L",
     "R"
@@ -1562,7 +1562,7 @@
   },
   {
    "key": "triceps_brachii_lateral",
-   "region": "Üst kol",
+   "region": "Upper arm",
    "sides": [
     "L",
     "R"
@@ -1574,7 +1574,7 @@
   },
   {
    "key": "triceps_brachii_long",
-   "region": "Üst kol",
+   "region": "Upper arm",
    "sides": [
     "L",
     "R"
@@ -1586,7 +1586,7 @@
   },
   {
    "key": "triceps_brachii_medial",
-   "region": "Üst kol",
+   "region": "Upper arm",
    "sides": [
     "L",
     "R"
@@ -1598,7 +1598,7 @@
   },
   {
    "key": "vastus_intermedius",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
@@ -1610,7 +1610,7 @@
   },
   {
    "key": "vastus_lateralis",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"
@@ -1622,7 +1622,7 @@
   },
   {
    "key": "vastus_medialis",
-   "region": "Uyluk",
+   "region": "Thigh",
    "sides": [
     "L",
     "R"

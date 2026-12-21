@@ -8,7 +8,7 @@ const raw = JSON.parse(readFileSync('public/model/manifest.json', 'utf8'));
 const manifest = { ...raw, muscles: siteMuscles(raw.muscles) };
 const content = existsSync('src/data/muscles.json') ? JSON.parse(readFileSync('src/data/muscles.json', 'utf8')) : {};
 const catalog = JSON.parse(readFileSync('src/data/exercises.json', 'utf8'));
-const REGIONS = ['Baş', 'Boyun', 'Omuz', 'Göğüs', 'Sırt', 'Karın', 'Üst kol', 'Ön kol', 'El', 'Kalça', 'Uyluk', 'Alt bacak', 'Ayak'];
+const REGIONS = ['Head', 'Neck', 'Shoulders', 'Chest', 'Back', 'Core', 'Upper arm', 'Forearm', 'Hand', 'Hips', 'Thigh', 'Lower leg', 'Foot'];
 
 describe('muscles.json', () => {
   it('has an entry for every muscle in the model', () => {
@@ -80,7 +80,7 @@ describe('muscles.json', () => {
   });
 
   it('does not call an upper-arm muscle a forearm muscle', () => {
-    const wrong = Object.entries(content).filter(([, e]) => e.region === 'Üst kol' && /^ön kol/i.test(e.tr)).map(([k]) => k);
+    const wrong = Object.entries(content).filter(([, e]) => e.region === 'Upper arm' && /^ön kol/i.test(e.tr)).map(([k]) => k);
     expect(wrong).toEqual([]);
   });
 });

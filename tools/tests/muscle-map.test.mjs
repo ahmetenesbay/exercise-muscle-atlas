@@ -3,11 +3,11 @@ import { classifyMuscle, classifyTendon, TENDONS, MUSCLES, REQUIRED_KEYS, requir
 
 describe('classifyMuscle', () => {
   it('maps a left-side Z-Anatomy mesh to key, side and region', () => {
-    expect(classifyMuscle('Long_head_of_biceps_brachiil')).toEqual({ key: 'biceps_brachii_long', side: 'L', region: 'Üst kol' });
+    expect(classifyMuscle('Long_head_of_biceps_brachiil')).toEqual({ key: 'biceps_brachii_long', side: 'L', region: 'Upper arm' });
   });
 
   it('maps the right side with suffix r', () => {
-    expect(classifyMuscle('Latissimus_dorsi_muscler')).toEqual({ key: 'latissimus_dorsi', side: 'R', region: 'Sırt' });
+    expect(classifyMuscle('Latissimus_dorsi_muscler')).toEqual({ key: 'latissimus_dorsi', side: 'R', region: 'Back' });
   });
 
   it('maps deltoid parts to separate heads', () => {
@@ -30,11 +30,11 @@ describe('classifyMuscle', () => {
   });
 
   it('maps the midline linea alba into rectus abdominis so the ray cannot pass between the recti', () => {
-    expect(classifyMuscle('Linea_alba')).toEqual({ key: 'rectus_abdominis', side: 'C', region: 'Karın' });
+    expect(classifyMuscle('Linea_alba')).toEqual({ key: 'rectus_abdominis', side: 'C', region: 'Core' });
   });
 
   it('every table entry has a known region', () => {
-    const regions = new Set(['Baş', 'Boyun', 'Omuz', 'Göğüs', 'Sırt', 'Karın', 'Üst kol', 'Ön kol', 'El', 'Kalça', 'Uyluk', 'Alt bacak', 'Ayak']);
+    const regions = new Set(['Head', 'Neck', 'Shoulders', 'Chest', 'Back', 'Core', 'Upper arm', 'Forearm', 'Hand', 'Hips', 'Thigh', 'Lower leg', 'Foot']);
     for (const m of MUSCLES) expect(regions.has(m.region)).toBe(true);
   });
 });
@@ -69,18 +69,18 @@ describe('classifyTendon', () => {
 
 describe('trainable muscles added on 15 Dec', () => {
   it('maps the hand, foot, neck, jaw, breathing and pelvic floor muscles that exercise can grow', () => {
-    expect(classifyMuscle('Abductor_pollicis_brevisl')).toEqual({ key: 'abductor_pollicis_brevis', side: 'L', region: 'El' });
-    expect(classifyMuscle('Deep_head_of_flexor_pollicis_brevisr')).toEqual({ key: 'flexor_pollicis_brevis', side: 'R', region: 'El' });
-    expect(classifyMuscle('Pronator_quadratusl')).toEqual({ key: 'pronator_quadratus', side: 'L', region: 'Ön kol' });
-    expect(classifyMuscle('Abductor_hallucisr')).toEqual({ key: 'abductor_hallucis', side: 'R', region: 'Ayak' });
-    expect(classifyMuscle('Transverse_head_of_adductor_hallucisl')).toEqual({ key: 'adductor_hallucis', side: 'L', region: 'Ayak' });
-    expect(classifyMuscle('Longus_colli_musclel')).toEqual({ key: 'longus_colli', side: 'L', region: 'Boyun' });
-    expect(classifyMuscle('Obliquus_inferior_capitis_muscler')).toEqual({ key: 'suboccipitals', side: 'R', region: 'Boyun' });
-    expect(classifyMuscle('Deep_part_of_masseterl')).toEqual({ key: 'masseter', side: 'L', region: 'Baş' });
-    expect(classifyMuscle('Temporalis_muscler')).toEqual({ key: 'temporalis', side: 'R', region: 'Baş' });
-    expect(classifyMuscle('Diaphragm')).toEqual({ key: 'diaphragm', side: 'C', region: 'Göğüs' });
-    expect(classifyMuscle('Pubo-analis_musclel')).toEqual({ key: 'levator_ani', side: 'L', region: 'Kalça' });
-    expect(classifyMuscle('Pyramidalis_muscler')).toEqual({ key: 'pyramidalis', side: 'R', region: 'Karın' });
+    expect(classifyMuscle('Abductor_pollicis_brevisl')).toEqual({ key: 'abductor_pollicis_brevis', side: 'L', region: 'Hand' });
+    expect(classifyMuscle('Deep_head_of_flexor_pollicis_brevisr')).toEqual({ key: 'flexor_pollicis_brevis', side: 'R', region: 'Hand' });
+    expect(classifyMuscle('Pronator_quadratusl')).toEqual({ key: 'pronator_quadratus', side: 'L', region: 'Forearm' });
+    expect(classifyMuscle('Abductor_hallucisr')).toEqual({ key: 'abductor_hallucis', side: 'R', region: 'Foot' });
+    expect(classifyMuscle('Transverse_head_of_adductor_hallucisl')).toEqual({ key: 'adductor_hallucis', side: 'L', region: 'Foot' });
+    expect(classifyMuscle('Longus_colli_musclel')).toEqual({ key: 'longus_colli', side: 'L', region: 'Neck' });
+    expect(classifyMuscle('Obliquus_inferior_capitis_muscler')).toEqual({ key: 'suboccipitals', side: 'R', region: 'Neck' });
+    expect(classifyMuscle('Deep_part_of_masseterl')).toEqual({ key: 'masseter', side: 'L', region: 'Head' });
+    expect(classifyMuscle('Temporalis_muscler')).toEqual({ key: 'temporalis', side: 'R', region: 'Head' });
+    expect(classifyMuscle('Diaphragm')).toEqual({ key: 'diaphragm', side: 'C', region: 'Chest' });
+    expect(classifyMuscle('Pubo-analis_musclel')).toEqual({ key: 'levator_ani', side: 'L', region: 'Hips' });
+    expect(classifyMuscle('Pyramidalis_muscler')).toEqual({ key: 'pyramidalis', side: 'R', region: 'Core' });
   });
 
   it('leaves out muscles exercise does not grow (facial expression, platysma, throat)', () => {

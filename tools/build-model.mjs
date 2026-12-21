@@ -124,7 +124,7 @@ for (const side of ['L', 'R']) {
   });
   for (const k of ['adductor', 'hamstring']) {
     const key = `adductor_magnus_${k}`;
-    groups.set(`${key}__${side}`, { key, side, region: grp.region, geoms: parts[k], sources: grp.sources.map((s) => `${s} (${k} kısmı)`) });
+    groups.set(`${key}__${side}`, { key, side, region: grp.region, geoms: parts[k], sources: grp.sources.map((s) => `${s} (${k} part)`) });
   }
 }
 

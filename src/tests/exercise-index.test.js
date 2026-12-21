@@ -16,14 +16,14 @@ describe('exerciseGroups', () => {
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     const where = (id) => groups.find((g) => g.items.some((e) => e.id === id)).region;
-    expect(where('barbell_bench_press')).toBe('Göğüs');
-    expect(where('barbell_back_squat')).toBe('Uyluk');
-    expect(where('lat_pulldown')).toBe('Sırt');
-    expect(where('crunch')).toBe('Karın');
-    expect(where('barbell_curl')).toBe('Üst kol');
+    expect(where('barbell_bench_press')).toBe('Chest');
+    expect(where('barbell_back_squat')).toBe('Thigh');
+    expect(where('lat_pulldown')).toBe('Back');
+    expect(where('crunch')).toBe('Core');
+    expect(where('barbell_curl')).toBe('Upper arm');
     // 45° back extension kalçadan katlanarak yapılır (omurga düz): kalça ekstansiyonu; yan eğilme oblik hareketi.
-    expect(where('back_extension')).toBe('Kalça');
-    expect(where('dumbbell_side_bend')).toBe('Karın');
+    expect(where('back_extension')).toBe('Hips');
+    expect(where('dumbbell_side_bend')).toBe('Core');
   });
   it('sorts each group by English name', () => {
     for (const g of groups) {

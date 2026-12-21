@@ -1,6 +1,6 @@
-# Kas Atlası
+# Exercise Muscle Atlas
 
-*Kas atlası* is Turkish for "muscle atlas". It is a 3D anatomy model for the browser that also performs gym exercises. Click a muscle to see which exercises train it, or play an exercise and watch which muscles light up.
+A 3D anatomy model for the browser that also performs gym exercises. Click a muscle to see which exercises train it, or play an exercise and watch which muscles light up.
 
 The activation numbers come from published EMG studies, and each one links to its paper. Where I found no usable measurement, the app says so and shows no number.
 
@@ -8,11 +8,11 @@ The activation numbers come from published EMG studies, and each one links to it
 
 ![Barbell back squat at the bottom position, with the activation panel open](docs/images/squat.jpg)
 
-This is the first version (0.1.0) and the project is under active development. The interface is in Turkish, with English muscle and exercise names.
+This is the first version (0.1.0) and the project is under active development.
 
 ## What it does
 
-- **131 muscles**, each selectable on the model or through search in Turkish, English or Latin.
+- **131 muscles**, each selectable on the model or through search by English, Latin or Turkish name.
 - **141 exercises** with looping animations, including the barbells, dumbbells, cables, benches and machines they need.
 - **Rankings per muscle.** Selecting a muscle lists its exercises, highest measured activation first.
 - **Activation shown over the rep.** Working muscles brighten and dim as the load changes through the movement.
@@ -37,7 +37,7 @@ Values are in **%MVIC**: muscle activity during the exercise as a percentage of 
 
 - Values are taken from research papers, mostly on PubMed Central and PubMed. A few come from preprints or theses.
 - `≈` marks an approximate value.
-- "Ölçülmedi" ("not measured") lists the main muscles of an exercise that its source did not record. They still light up to show when they work, but get no percentage.
+- "Not measured" lists the main muscles of an exercise that its source did not record. They still light up to show when they work, but get no percentage.
 - Each entry in [`src/data/exercises.json`](src/data/exercises.json) stores the citation, the link and a note on what was measured.
 
 **Read the rankings as a guide.** Studies differ in load, participants, electrode placement and normalisation, so 70% in one paper and 65% in another may not be a real difference. EMG amplitude also doesn't directly measure muscle force or predict growth.
@@ -49,8 +49,8 @@ The brightness *during* a rep is this project's own estimate. It scales the publ
 You need a recent version of Node.js.
 
 ```sh
-git clone https://github.com/ahmetenesbay/kas-atlasi.git
-cd kas-atlasi
+git clone https://github.com/ahmetenesbay/exercise-muscle-atlas.git
+cd exercise-muscle-atlas
 npm install
 npm run dev
 ```

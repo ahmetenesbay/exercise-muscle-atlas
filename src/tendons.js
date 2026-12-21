@@ -12,8 +12,8 @@ export function tendonVisible(key, hidden) {
 
 /** Üzerine gelince çıkan ad: tendon kendi adıyla görünür, kas olmadığı söylenir. */
 export const TENDON_LABELS = {
-  calcaneal_tendon: 'Achilles Tendon · tendon, kas değil',
-  iliotibial_tract: 'Iliotibial Band (IT band) · bağ dokusu, kas değil',
+  calcaneal_tendon: 'Achilles Tendon · tendon, not a muscle',
+  iliotibial_tract: 'Iliotibial Band (IT band) · connective tissue, not a muscle',
 };
 
 /**

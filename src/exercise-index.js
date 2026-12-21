@@ -23,7 +23,7 @@ export function exerciseGroups(catalog, content, query = '') {
   const byRegion = new Map();
   for (const [id, ex] of Object.entries(catalog)) {
     if (q && !normalizeTr(`${ex.en} ${ex.tr}`).includes(q)) continue;
-    const region = content[mainMuscle(ex)]?.region ?? 'Diğer';
+    const region = content[mainMuscle(ex)]?.region ?? 'Other';
     if (!byRegion.has(region)) byRegion.set(region, []);
     byRegion.get(region).push({ id, en: ex.en, tr: ex.tr });
   }

@@ -10,7 +10,7 @@ const profile = new Map([
   ['deltoid_anterior__L', flat('rest', 0)],
 ]);
 const ex = {
-  sources: [{ short: 'Contreras ve ark. 2015', cite: 'Contreras B et al. (2015).', url: 'https://example.org/c' }],
+  sources: [{ short: 'Contreras et al. 2015', cite: 'Contreras B et al. (2015).', url: 'https://example.org/c' }],
   emg: {
     gluteus_maximus: { pct: 69.5, sd: 22.1, src: 0, what: 'upper gluteus maximus — hip thrust' },
     biceps_femoris_long: { pct: 40.8, src: 0, what: 'biceps femoris', approx: true },
@@ -29,7 +29,7 @@ describe('readoutRows', () => {
   });
 
   it('each row carries the published value, its spread and its source', () => {
-    expect(readoutRows(profile, ex, nameOf)[0]).toMatchObject({ pct: 69.5, sd: 22.1, approx: false, what: 'upper gluteus maximus — hip thrust', source: 'Contreras ve ark. 2015' });
+    expect(readoutRows(profile, ex, nameOf)[0]).toMatchObject({ pct: 69.5, sd: 22.1, approx: false, what: 'upper gluteus maximus — hip thrust', source: 'Contreras et al. 2015' });
     expect(readoutRows(profile, ex, nameOf)[1]).toMatchObject({ approx: true, sd: null });
   });
 
@@ -50,11 +50,11 @@ describe('readoutRows', () => {
 
 describe('formatPct', () => {
   it('writes a Turkish percent, one decimal only when the paper gave one', () => {
-    expect(formatPct({ pct: 94.9 })).toBe('%94,9');
-    expect(formatPct({ pct: 40 })).toBe('%40');
+    expect(formatPct({ pct: 94.9 })).toBe('94.9%');
+    expect(formatPct({ pct: 40 })).toBe('40%');
   });
   it('marks a value the authors gave as approximate', () => {
-    expect(formatPct({ pct: 55, approx: true })).toBe('≈%55');
+    expect(formatPct({ pct: 55, approx: true })).toBe('≈55%');
   });
 });
 

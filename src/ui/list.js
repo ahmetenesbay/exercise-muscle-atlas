@@ -12,9 +12,9 @@ import { REGION_ORDER } from './regions.js';
 const sameName = (a, b) => a.toLowerCase().replace(/\W/g, '') === b.toLowerCase().replace(/\W/g, '');
 
 export function createList(root, entries, { onPick }) {
-  const input = el('input', { type: 'search', id: 'search', placeholder: 'örn. biceps, kalça, latissimus', autocomplete: 'off' });
-  const label = el('label', { for: 'search', class: 'sr' }, 'Kas ara');
-  const toggle = el('button', { type: 'button', class: 'btn', 'aria-expanded': 'false', 'aria-controls': 'muscle-list' }, 'Kas listesi');
+  const input = el('input', { type: 'search', id: 'search', placeholder: 'e.g. biceps, glutes, latissimus', autocomplete: 'off' });
+  const label = el('label', { for: 'search', class: 'sr' }, 'Search muscles');
+  const toggle = el('button', { type: 'button', class: 'btn', 'aria-expanded': 'false', 'aria-controls': 'muscle-list' }, 'Muscle list');
   const results = el('div', { class: 'list', id: 'muscle-list', hidden: true });
   let selected = null;
 
@@ -30,14 +30,14 @@ export function createList(root, entries, { onPick }) {
           onclick: () => { onPick(e.key); if (window.matchMedia('(max-width: 767px)').matches) setOpen(false); },
         }, el('span', {}, e.en), sameName(e.en, e.latin) ? null : el('small', {}, e.latin))));
     }).filter(Boolean);
-    results.replaceChildren(...(groups.length ? groups : [el('p', { class: 'empty' }, 'Eşleşen kas yok. Başka bir ad deneyin.')]));
+    results.replaceChildren(...(groups.length ? groups : [el('p', { class: 'empty' }, 'No matching muscles. Try another name.')]));
   }
 
   function setOpen(open) {
     results.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
     // Arama kutusuna tıklamak listeyi zaten açar; düğme ne yapacağını söylesin.
-    toggle.textContent = open ? 'Listeyi kapat' : 'Kas listesi';
+    toggle.textContent = open ? 'Close list' : 'Muscle list';
   }
 
   toggle.addEventListener('click', () => setOpen(results.hidden));

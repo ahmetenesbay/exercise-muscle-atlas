@@ -11,17 +11,17 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Cugliari ve ark. 2017",
+    "short": "Cugliari et al. 2017",
     "cite": "Cugliari G, Boccia G (2017). Core Muscle Activation in Suspension Training Exercises. J Hum Kinet 56:61-71",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5384053/"
    },
    {
-    "short": "Escamilla ve ark. 2006",
+    "short": "Escamilla et al. 2006",
     "cite": "Escamilla RF, McTaggart MS, Fricklas EJ, DeWitt R, Kelleher P, Taylor MK, Hreljac A, Moorman CT (2006). An electromyographic analysis of commercial and common abdominal exercises: implications for rehabilitation and training. J Orthop Sports Phys Ther 36(2):45-57",
     "url": "https://pubmed.ncbi.nlm.nih.gov/16494072/"
    },
    {
-    "short": "Escamilla ve ark. 2010",
+    "short": "Escamilla et al. 2010",
     "cite": "Escamilla RF, Lewis C, Bell D, Bramblet G, Daffron J, Lambert S, Pecson A, Imamura R, Paulos L, Andrews JR (2010) Core muscle activation during Swiss ball and traditional abdominal exercises. J Orthop Sports Phys Ther 40(5):265-276",
     "url": "https://pubmed.ncbi.nlm.nih.gov/20436242/"
    }
@@ -56,12 +56,12 @@
    "longissimus": {
     "pct": 9,
     "src": 0,
-    "what": "lower erector spinae (LES) — Suspension roll-out; median, IQR 5 [tek elektrot; iki kasa aynı değer]"
+    "what": "lower erector spinae (LES) — Suspension roll-out; median, IQR 5 [one electrode; same value assigned to both muscles]"
    },
    "iliocostalis": {
     "pct": 9,
     "src": 0,
-    "what": "lower erector spinae (LES) — Suspension roll-out; median, IQR 5 [tek elektrot; iki kasa aynı değer]"
+    "what": "lower erector spinae (LES) — Suspension roll-out; median, IQR 5 [one electrode; same value assigned to both muscles]"
    }
   },
   "targets": [
@@ -148,7 +148,7 @@
   },
   "sources": [
    {
-    "short": "Coratella ve ark. 2022",
+    "short": "Coratella et al. 2022",
     "cite": "Coratella G, Tornatore G, Longo S, Esposito F, Cè E (2022) Front vs Back and Barbell vs Machine Overhead Press: An Electromyographic Analysis and Implications For Resistance Training. Front Physiol 13:825880",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9354811/"
    }
@@ -166,12 +166,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Wu ve ark. 2026",
+    "short": "Wu et al. 2026",
     "cite": "Wu CF, Wu CF, Wang SY (2026). sEMG amplitude of core muscles under specialized core and snatch pull exercise conditions. Front Sports Act Living 8:1927838",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13782218/"
    },
    {
-    "short": "Andersen ve ark. 2021",
+    "short": "Andersen et al. 2021",
     "cite": "Andersen V, Pedersen H, Fimland MS, Shaw MP, Solstad TEJ, Stien N, Cumming KT, Saeterbakken AH (2021) Comparison of Muscle Activity in Three Single-Joint, Hip Extension Exercises in Resistance-Trained Women. J Sports Sci Med 20(2):181-187",
     "url": "https://www.jssm.org/jssm-20-181.xml-Fulltext"
    }
@@ -181,7 +181,7 @@
     "pct": 69.4,
     "sd": 24.4,
     "src": 0,
-    "what": "erector spinae (ES) — Horizontal Roman chair back extension (0 deg, variant of 45 deg), bodyweight, hands behind head, resistance-trained women [tek elektrot; iki kasa aynı değer]"
+    "what": "erector spinae (ES) — Horizontal Roman chair back extension (0 deg, variant of 45 deg), bodyweight, hands behind head, resistance-trained women [one electrode; same value assigned to both muscles]"
    },
    "gluteus_maximus": {
     "pct": 55,
@@ -193,19 +193,19 @@
     "pct": 9.2,
     "sd": 9.5,
     "src": 0,
-    "what": "rectus abdominis (RA) — Horizontal Roman chair back extension, bodyweight [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "rectus abdominis (RA) — Horizontal Roman chair back extension, bodyweight [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    },
    "rectus_abdominis_lower": {
     "pct": 9.2,
     "sd": 9.5,
     "src": 0,
-    "what": "rectus abdominis (RA) — Horizontal Roman chair back extension, bodyweight [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "rectus abdominis (RA) — Horizontal Roman chair back extension, bodyweight [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    },
    "iliocostalis": {
     "pct": 69.4,
     "sd": 24.4,
     "src": 0,
-    "what": "erector spinae (ES) — Horizontal Roman chair back extension (0 deg, variant of 45 deg), bodyweight, hands behind head, resistance-trained women [tek elektrot; iki kasa aynı değer]"
+    "what": "erector spinae (ES) — Horizontal Roman chair back extension (0 deg, variant of 45 deg), bodyweight, hands behind head, resistance-trained women [one electrode; same value assigned to both muscles]"
    }
   },
   "targets": [
@@ -260,7 +260,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Gao ve ark. 2020",
+    "short": "Gao et al. 2020",
     "cite": "Gao Y, Kristensen LA, Grondberg TS, Murray M, Sjogaard G, Sogaard K (2020). Electromyographic Evaluation of Specific Elastic Band Exercises Targeting Neck and Shoulder Muscle Activation. Appl Sci 10(3):756",
     "url": "https://www.mdpi.com/2076-3417/10/3/756"
    }
@@ -307,7 +307,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Vinstrup ve ark. 2015",
+    "short": "Vinstrup et al. 2015",
     "cite": "Vinstrup J, Sundstrup E, Brandt M, Jakobsen MD, Calatayud J, Andersen LL (2015). Core muscle activity, exercise preference, and perceived exertion during core exercise with elastic resistance versus machine. Scientifica 2015:403068",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4628648/"
    }
@@ -361,7 +361,7 @@
   ],
   "sources": [
    {
-    "short": "Baldim ve ark. 2024",
+    "short": "Baldim et al. 2024",
     "cite": "Baldim I, Miguel MS, Spinoso DH (2024). Electromyographic activity of the ankle and foot during functional exercises and traditional exercises. J Bodyw Mov Ther 40:862-867",
     "url": "https://pubmed.ncbi.nlm.nih.gov/39593687/"
    }
@@ -370,12 +370,12 @@
    "fibularis_longus": {
     "pct": 65.23,
     "src": 0,
-    "what": "Baldim 2024 Tablo 1 — elastik bantla ayak bileği eversiyonu (sırtüstü, diz düz, bant ön ayağın dış yanında; 3 sn yukarı/3 sn aşağı, 3 tekrar), ortalama doğrusal zarf / MVIC (elle direnç), n=30 sağlıklı kadın; SD 20,56; bant direnci belirtilmemiş; değer Research Square ön baskısından (rs-3851380), yayımlanan sürümle karşılaştırılmadı, ön baskı tablosu okundu"
+    "what": "Baldim 2024 Table 1 — ankle eversion with an elastic band (supine, knee straight, band on the outside of the forefoot; 3 s up/3 s down, 3 reps), mean linear envelope / MVIC (manual resistance), n=30 healthy women; SD 20.56; band resistance not specified; value from the Research Square preprint (rs-3851380), not compared with the published version"
    },
    "fibularis_brevis": {
     "pct": 46.01,
     "src": 0,
-    "what": "Baldim 2024 Tablo 1 — aynı koşul (elastik bantla eversiyon), peroneus brevis; SD 20,07; değer ön baskıdan"
+    "what": "Baldim 2024 Table 1 — same condition (eversion with an elastic band), peroneus brevis; SD 20.07; value from the preprint"
    }
   }
  },
@@ -397,7 +397,7 @@
   ],
   "sources": [
    {
-    "short": "Baldim ve ark. 2024",
+    "short": "Baldim et al. 2024",
     "cite": "Baldim I, Miguel MS, Spinoso DH (2024). Electromyographic activity of the ankle and foot during functional exercises and traditional exercises. J Bodyw Mov Ther 40:862-867",
     "url": "https://pubmed.ncbi.nlm.nih.gov/39593687/"
    }
@@ -406,7 +406,7 @@
    "tibialis_anterior": {
     "pct": 21.48,
     "src": 0,
-    "what": "Baldim 2024 Tablo 1 — elastik bantla ayak bileği inversiyonu (sırtüstü, diz düz, bant ön ayağın iç yanında; 3 sn/3 sn, 3 tekrar), tibialis anterior sinerjist olarak ölçülmüş; ortalama doğrusal zarf / MVIC, n=30 sağlıklı kadın; SD 12,34; tibialis posterior ölçülmedi; değer ön baskıdan (rs-3851380)"
+    "what": "Baldim 2024 Table 1 — ankle inversion with an elastic band (supine, knee straight, band on the inside of the forefoot; 3 s/3 s, 3 reps), tibialis anterior measured as a synergist; mean linear envelope / MVIC, n=30 healthy women; SD 12.34; tibialis posterior not measured; value from the preprint (rs-3851380)"
    }
   }
  },
@@ -423,7 +423,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Youdas ve ark. 2013",
+    "short": "Youdas et al. 2013",
     "cite": "Youdas JW, Foley BM, Kruger BL, et al. (2013). Electromyographic analysis of trunk and hip muscles during resisted lateral band walking. Physiother Theory Pract 29(2):113-123",
     "url": "https://pubmed.ncbi.nlm.nih.gov/22845002/"
    }
@@ -439,7 +439,7 @@
     "pct": 31,
     "sd": 15,
     "src": 0,
-    "what": "erector spinae (moving-limb side) — Moving-limb side [tek elektrot; iki kasa aynı değer]"
+    "what": "erector spinae (moving-limb side) — Moving-limb side [one electrode; same value assigned to both muscles]"
    },
    "gluteus_maximus": {
     "pct": 19,
@@ -451,7 +451,7 @@
     "pct": 31,
     "sd": 15,
     "src": 0,
-    "what": "erector spinae (moving-limb side) — Moving-limb side [tek elektrot; iki kasa aynı değer]"
+    "what": "erector spinae (moving-limb side) — Moving-limb side [one electrode; same value assigned to both muscles]"
    }
   },
   "targets": [
@@ -484,7 +484,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Park ve ark. 2026",
+    "short": "Park et al. 2026",
     "cite": "Park JH, Lei S, Cho HY, Kim SH (2026). Effects of Barbell Position and Squat Depth on Trunk and Lower-Extremity Muscle Activation During the Back Squat in Healthy Adult Men. Medicina (Kaunas) 62:1339",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13413768/"
    }
@@ -506,7 +506,7 @@
     "pct": 73.5,
     "sd": 34.2,
     "src": 0,
-    "what": "erector spinae (ES) — High-bar back squat to 130 deg knee flexion, 80% habitual 1RM, concentric phase, trained men [tek elektrot; iki kasa aynı değer]"
+    "what": "erector spinae (ES) — High-bar back squat to 130 deg knee flexion, 80% habitual 1RM, concentric phase, trained men [one electrode; same value assigned to both muscles]"
    },
    "rectus_femoris": {
     "pct": 63.9,
@@ -536,19 +536,19 @@
     "pct": 7.8,
     "sd": 6.1,
     "src": 0,
-    "what": "rectus abdominis (RA) — High-bar back squat to 130 deg knee flexion, 80% habitual 1RM, concentric phase, trained men [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "rectus abdominis (RA) — High-bar back squat to 130 deg knee flexion, 80% habitual 1RM, concentric phase, trained men [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    },
    "rectus_abdominis_lower": {
     "pct": 7.8,
     "sd": 6.1,
     "src": 0,
-    "what": "rectus abdominis (RA) — High-bar back squat to 130 deg knee flexion, 80% habitual 1RM, concentric phase, trained men [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "rectus abdominis (RA) — High-bar back squat to 130 deg knee flexion, 80% habitual 1RM, concentric phase, trained men [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    },
    "iliocostalis": {
     "pct": 73.5,
     "sd": 34.2,
     "src": 0,
-    "what": "erector spinae (ES) — High-bar back squat to 130 deg knee flexion, 80% habitual 1RM, concentric phase, trained men [tek elektrot; iki kasa aynı değer]"
+    "what": "erector spinae (ES) — High-bar back squat to 130 deg knee flexion, 80% habitual 1RM, concentric phase, trained men [one electrode; same value assigned to both muscles]"
    }
   },
   "targets": [
@@ -601,17 +601,17 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Lauver ve ark. 2016",
+    "short": "Lauver et al. 2016",
     "cite": "Lauver JD, Cayot TE, Scheuermann BW (2016). Influence of bench angle on upper extremity muscular activation during bench press exercise. Eur J Sport Sci 16(3):309-316",
     "url": "https://pubmed.ncbi.nlm.nih.gov/25799093/"
    },
    {
-    "short": "Campos ve ark. 2020",
+    "short": "Campos et al. 2020",
     "cite": "Campos YAC, Vianna JM, Guimaraes MP, et al. (2020). Different Shoulder Exercises Affect the Activation of Deltoid Portions in Resistance-Trained Individuals. J Hum Kinet 75:5-14",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7706677/"
    },
    {
-    "short": "Rodríguez-Ridao ve ark. 2020",
+    "short": "Rodríguez-Ridao et al. 2020",
     "cite": "Rodríguez-Ridao D, Antequera-Vique JA, Martín-Fuentes I, Muyor JM (2020) Effect of Five Bench Inclinations on the Electromyographic Activity of the Pectoralis Major, Anterior Deltoid, and Triceps Brachii during the Bench Press Exercise. Int J Environ Res Public Health 17(19):7339",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505/"
    }
@@ -682,12 +682,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Fenwick ve ark. 2009",
+    "short": "Fenwick et al. 2009",
     "cite": "Fenwick CMJ, Brown SHM, McGill SM (2009). Comparison of different rowing exercises: trunk muscle activation and lumbar spine motion, load, and stiffness. J Strength Cond Res 23(2):350-358",
     "url": "https://www.backfitpro.com/medical-scientific-articles/2009/[80]Fenwick,C.M.J.(2009)Comparison-of-different-rowing-exercises[J.Strength-and-Cond.].pdf"
    },
    {
-    "short": "Kanno ve ark. 2024",
+    "short": "Kanno et al. 2024",
     "cite": "Kanno M, Kiraki M, Shima N, Naka T (2024). The effect of trunk flexion angle of the upper body on primary muscle activity during bent-over row exercises (Japonca). Journal of Scientific Coaching for Training 8(1):23-30",
     "url": "https://www.jstage.jst.go.jp/article/jscicoachingtraining/8/1/8_23/_article/-char/en"
    }
@@ -696,7 +696,7 @@
    "longissimus": {
     "pct": 72.8,
     "src": 0,
-    "what": "left upper erector spinae (longissimus thoracis/iliocostalis at T9), up phase — Standing bent-over barbell row, load = mass from inverted row, 7 healthy men; PEAK normalized EMG, up phase [tek elektrot; iki kasa aynı değer]"
+    "what": "left upper erector spinae (longissimus thoracis/iliocostalis at T9), up phase — Standing bent-over barbell row, load = mass from inverted row, 7 healthy men; PEAK normalized EMG, up phase [one electrode; same value assigned to both muscles]"
    },
    "latissimus_dorsi": {
     "pct": 53.4,
@@ -736,7 +736,7 @@
    "iliocostalis": {
     "pct": 72.8,
     "src": 0,
-    "what": "left upper erector spinae (longissimus thoracis/iliocostalis at T9), up phase — Standing bent-over barbell row, load = mass from inverted row, 7 healthy men; PEAK normalized EMG, up phase [tek elektrot; iki kasa aynı değer]"
+    "what": "left upper erector spinae (longissimus thoracis/iliocostalis at T9), up phase — Standing bent-over barbell row, load = mass from inverted row, 7 healthy men; PEAK normalized EMG, up phase [one electrode; same value assigned to both muscles]"
    },
    "trapezius_middle": {
     "pct": 71.3,
@@ -802,7 +802,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Uysal ve ark. 2026",
+    "short": "Uysal et al. 2026",
     "cite": "Uysal A, Karaduman B, Soslu R, et al. (2026). Effects of grip variation on biceps brachii and brachioradialis electromyographic activity during concentric and eccentric phases of the barbell curl exercise. BMC Sports Sci Med Rehabil 18",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13640259/"
    }
@@ -846,12 +846,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Contreras ve ark. 2015",
+    "short": "Contreras et al. 2015",
     "cite": "Contreras B, Vigotsky AD, Schoenfeld BJ, Beardsley C, Cronin J (2015). A Comparison of Gluteus Maximus, Biceps Femoris, and Vastus Lateralis Electromyographic Activity in the Back Squat and Barbell Hip Thrust Exercises. J Appl Biomech 31(6):452-458",
     "url": "https://pubmed.ncbi.nlm.nih.gov/26214739/"
    },
    {
-    "short": "Plotkin ve ark. 2023",
+    "short": "Plotkin et al. 2023",
     "cite": "Plotkin DL, Rodas MA, Vigotsky AD, McIntosh MC, Breeze E, Ubrik R, Robitzsch C, Agyin-Birikorang A, Mattingly ML, Michel JM, et al. (2023). Hip thrust and back squat training elicit similar gluteus muscle hypertrophy and transfer similarly to the deadlift. Front Physiol 14:1279170",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10593473/"
    }
@@ -920,12 +920,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Campos ve ark. 2020",
+    "short": "Campos et al. 2020",
     "cite": "Campos YAC, Vianna JM, Guimaraes MP, et al. (2020). Different Shoulder Exercises Affect the Activation of Deltoid Portions in Resistance-Trained Individuals. J Hum Kinet 75:5-14",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7706677/"
    },
    {
-    "short": "Kim ve ark. 2026",
+    "short": "Kim et al. 2026",
     "cite": "Kim D, Woo J, Lee S, Jung J, Lee D, Hong J, Yu J, Kim J (2026). Effects of Mind-Muscle Connection on Muscle Activity During Machine-Based Shoulder Press in Untrained Individuals. J Clin Med 15(10):3925",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13207441/"
    }
@@ -1001,7 +1001,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Gao ve ark. 2020",
+    "short": "Gao et al. 2020",
     "cite": "Gao Y, Kristensen LA, Grondberg TS, Murray M, Sjogaard G, Sogaard K (2020). Electromyographic Evaluation of Specific Elastic Band Exercises Targeting Neck and Shoulder Muscle Activation. Appl Sci 10(3):756",
     "url": "https://www.mdpi.com/2076-3417/10/3/756"
    }
@@ -1063,7 +1063,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Andersen ve ark. 2008",
+    "short": "Andersen et al. 2008",
     "cite": "Andersen LL, Kjaer M, Andersen CH, et al. (2008). Muscle activation during selected strength exercises in women with chronic neck muscle pain. Phys Ther 88(6):703-711",
     "url": "https://academic.oup.com/ptj/article/88/6/703/2742306"
    }
@@ -1112,7 +1112,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Parpa ve ark. 2025",
+    "short": "Parpa et al. 2025",
     "cite": "Parpa K, Vasiliou A, Michaelides M, Govindasamy K, Chernov A, Intziegianni K (2025). An Exploratory Study of Biceps Brachii Electromyographic Activity During Traditional Dumbbell Versus Bayesian Cable Curls. Muscles 4(4):45",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12550948/"
    }
@@ -1151,12 +1151,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Gao ve ark. 2020",
+    "short": "Gao et al. 2020",
     "cite": "Gao Y, Kristensen LA, Grondberg TS, Murray M, Sjogaard G, Sogaard K (2020). Electromyographic Evaluation of Specific Elastic Band Exercises Targeting Neck and Shoulder Muscle Activation. Appl Sci 10(3):756",
     "url": "https://www.mdpi.com/2076-3417/10/3/756"
    },
    {
-    "short": "Reinold ve ark. 2004",
+    "short": "Reinold et al. 2004",
     "cite": "Reinold MM, Wilk KE, Fleisig GS, Zheng N, Barrentine SW, Chmielewski T, Cody RC, Jameson GG, Andrews JR (2004). Electromyographic analysis of the rotator cuff and deltoid musculature during common shoulder external rotation exercises. J Orthop Sports Phys Ther 34(7):385-394",
     "url": "https://pubmed.ncbi.nlm.nih.gov/15296366/"
    }
@@ -1242,12 +1242,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Kelly ve ark. 2016",
+    "short": "Kelly et al. 2016",
     "cite": "Kelly M, Jacobs D, Wooten ME, Edeer AO (2016). Comparison of electromyographic activities of lumbar iliocostalis and lumbar multifidus muscles during stabilization exercises in prone, quadruped, and sitting positions. J Phys Ther Sci 28:2950-2954",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5088159/"
    },
    {
-    "short": "Khosrokiani ve ark. 2022",
+    "short": "Khosrokiani et al. 2022",
     "cite": "Khosrokiani Z, Letafatkar A, Sheikhi B, Thomas AC, Aghaie-Ataabadi P, Hedayati MT (2022). Hip and Core Muscle Activation During High-Load Core Stabilization Exercises. Sports Health 14(3):415-424",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9112702/"
    }
@@ -1318,7 +1318,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Aygun-Polat ve ark. 2025",
+    "short": "Aygun-Polat et al. 2025",
     "cite": "Aygun-Polat E, Guzel NA, Guruhan S, Polat Y, Karatas N (2025). Targeted muscle activation in Bulgarian split squat variations: effects of trunk position and suspension-based execution. BMC Sports Sci Med Rehabil 17:251",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12382192/"
    }
@@ -1358,7 +1358,7 @@
     "pct": 30,
     "sd": 2.8,
     "src": 0,
-    "what": "erector spinae (ES) — G-BSS-N, eccentric phase [tek elektrot; iki kasa aynı değer]"
+    "what": "erector spinae (ES) — G-BSS-N, eccentric phase [one electrode; same value assigned to both muscles]"
    },
    "gluteus_maximus": {
     "pct": 16.3,
@@ -1376,7 +1376,7 @@
     "pct": 30,
     "sd": 2.8,
     "src": 0,
-    "what": "erector spinae (ES) — G-BSS-N, eccentric phase [tek elektrot; iki kasa aynı değer]"
+    "what": "erector spinae (ES) — G-BSS-N, eccentric phase [one electrode; same value assigned to both muscles]"
    }
   },
   "targets": [
@@ -1464,12 +1464,12 @@
    "rectus_abdominis_upper": {
     "pct": 84,
     "src": 0,
-    "what": "Rectus abdominis — Variant: abdominal crunch in a training machine (machine crunch, 10RM-type loading); value reported as mean ± SE (SE 3.8) [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "Rectus abdominis — Variant: abdominal crunch in a training machine (machine crunch, 10RM-type loading); value reported as mean ± SE (SE 3.8) [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    },
    "rectus_abdominis_lower": {
     "pct": 84,
     "src": 0,
-    "what": "Rectus abdominis — Variant: abdominal crunch in a training machine (machine crunch, 10RM-type loading); value reported as mean ± SE (SE 3.8) [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "Rectus abdominis — Variant: abdominal crunch in a training machine (machine crunch, 10RM-type loading); value reported as mean ± SE (SE 3.8) [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    },
    "external_oblique": {
     "pct": 79,
@@ -1479,7 +1479,7 @@
   },
   "sources": [
    {
-    "short": "Sundstrup ve ark. 2012",
+    "short": "Sundstrup et al. 2012",
     "cite": "Sundstrup E, Jakobsen MD, Andersen CH, Jay K, Andersen LL (2012). Swiss ball abdominal crunch with added elastic resistance is an effective alternative to training machines. Int J Sports Phys Ther 7(4):372-380",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3414069/"
    }
@@ -1498,7 +1498,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Myers ve ark. 2005",
+    "short": "Myers et al. 2005",
     "cite": "Myers JB, Pasquale MR, Laudner KG, Sell TC, Bradley JP, Lephart SM (2005). On-the-field resistance-tubing exercises for throwers: an electromyographic analysis. J Athl Train 40(1):15-22",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1088340/"
    }
@@ -1507,67 +1507,67 @@
    "teres_minor": {
     "pct": 84.3,
     "src": 0,
-    "what": "teres minor (ince tel), SD 39.3 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "teres minor (fine-wire), SD 39.3 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "subscapularis": {
     "pct": 72.2,
     "src": 0,
-    "what": "subscapularis (ince tel), SD 55.3 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "subscapularis (fine-wire), SD 55.3 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "rhomboid_major": {
     "pct": 66.1,
     "src": 0,
-    "what": "rhomboid major (ince tel), SD 48.6 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "rhomboid major (fine-wire), SD 48.6 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "trapezius_lower": {
     "pct": 47.9,
     "src": 0,
-    "what": "lower trapezius (yüzey), SD 25.3 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "lower trapezius (surface), SD 25.3 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "infraspinatus": {
     "pct": 46.2,
     "src": 0,
-    "what": "infraspinatus (yüzey), SD 19.8 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "infraspinatus (surface), SD 19.8 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "latissimus_dorsi": {
     "pct": 33.3,
     "src": 0,
-    "what": "latissimus dorsi (yüzey), SD 39.1 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "latissimus dorsi (surface), SD 39.1 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "triceps_brachii_long": {
     "pct": 22.2,
     "src": 0,
-    "what": "triceps brachii (baş belirtilmemiş, uzun baş anahtarına yazıldı), SD 16.7 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "triceps brachii (head not specified, assigned to the long head), SD 16.7 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "supraspinatus": {
     "pct": 20.1,
     "src": 0,
-    "what": "supraspinatus (ince tel), SD 13.1 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "supraspinatus (fine-wire), SD 13.1 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "serratus_anterior": {
     "pct": 18,
     "src": 0,
-    "what": "serratus anterior (yüzey), SD 19.1 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "serratus anterior (surface), SD 19.1 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "pectoralis_major_sternal": {
     "pct": 10.2,
     "src": 0,
-    "what": "pectoralis major (yüzey; baş belirtilmemiş, sternal kabul edildi), SD 8.5 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "pectoralis major (surface; head not specified, assumed sternal), SD 8.5 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "deltoid_lateral": {
     "pct": 8,
     "src": 0,
-    "what": "middle deltoid, SD 7.1 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "middle deltoid, SD 7.1 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "biceps_brachii_long": {
     "pct": 6.5,
     "src": 0,
-    "what": "biceps brachii (baş belirtilmemiş, uzun baş anahtarına yazıldı), SD 4.1 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "biceps brachii (head not specified, assigned to the long head), SD 4.1 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "deltoid_anterior": {
     "pct": 5.7,
     "src": 0,
-    "what": "anterior deltoid, SD 5.9 — Myers 2005 (n=15 sağlıklı erkek) — ayakta dış rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "anterior deltoid, SD 5.9 — Myers 2005 (n=15 healthy men) — standing external rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    }
   },
   "targets": [
@@ -1591,7 +1591,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Stien ve ark. 2021",
+    "short": "Stien et al. 2021",
     "cite": "Stien N, Saeterbakken AH, Andersen V (2021). Electromyographic Comparison of Five Lower-Limb Muscles between Single- and Multi-Joint Exercises among Trained Men. J Sports Sci Med 20(1):56-61",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7919354/"
    }
@@ -1658,7 +1658,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Myers ve ark. 2005",
+    "short": "Myers et al. 2005",
     "cite": "Myers JB, Pasquale MR, Laudner KG, Sell TC, Bradley JP, Lephart SM (2005). On-the-field resistance-tubing exercises for throwers: an electromyographic analysis. J Athl Train 40(1):15-22",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1088340/"
    }
@@ -1667,67 +1667,67 @@
    "teres_minor": {
     "pct": 92.7,
     "src": 0,
-    "what": "teres minor (ince tel), SD 40.9 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "teres minor (fine-wire), SD 40.9 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "subscapularis": {
     "pct": 74.2,
     "src": 0,
-    "what": "subscapularis (ince tel), SD 47.3 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "subscapularis (fine-wire), SD 47.3 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "trapezius_lower": {
     "pct": 44.2,
     "src": 0,
-    "what": "lower trapezius (yüzey), SD 30.8 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "lower trapezius (surface), SD 30.8 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "rhomboid_major": {
     "pct": 40.5,
     "src": 0,
-    "what": "rhomboid major (ince tel), SD 33.8 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "rhomboid major (fine-wire), SD 33.8 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "pectoralis_major_sternal": {
     "pct": 36.1,
     "src": 0,
-    "what": "pectoralis major (yüzey; baş belirtilmemiş, sternal kabul edildi), SD 30.9 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "pectoralis major (surface; head not specified, assumed sternal), SD 30.9 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "latissimus_dorsi": {
     "pct": 33.9,
     "src": 0,
-    "what": "latissimus dorsi (yüzey), SD 34.4 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "latissimus dorsi (surface), SD 34.4 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "infraspinatus": {
     "pct": 32.1,
     "src": 0,
-    "what": "infraspinatus (yüzey), SD 51.4 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "infraspinatus (surface), SD 51.4 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "triceps_brachii_long": {
     "pct": 20.5,
     "src": 0,
-    "what": "triceps brachii (baş belirtilmemiş, uzun baş anahtarına yazıldı), SD 19.2 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "triceps brachii (head not specified, assigned to the long head), SD 19.2 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "serratus_anterior": {
     "pct": 20.5,
     "src": 0,
-    "what": "serratus anterior (yüzey), SD 14.4 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "serratus anterior (surface), SD 14.4 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "biceps_brachii_long": {
     "pct": 11.4,
     "src": 0,
-    "what": "biceps brachii (baş belirtilmemiş, uzun baş anahtarına yazıldı), SD 7.1 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "biceps brachii (head not specified, assigned to the long head), SD 7.1 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "supraspinatus": {
     "pct": 10.2,
     "src": 0,
-    "what": "supraspinatus (ince tel), SD 6.2 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "supraspinatus (fine-wire), SD 6.2 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "deltoid_anterior": {
     "pct": 6.4,
     "src": 0,
-    "what": "anterior deltoid, SD 6.3 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "anterior deltoid, SD 6.3 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    },
    "deltoid_lateral": {
     "pct": 4,
     "src": 0,
-    "what": "middle deltoid, SD 2.7 — Myers 2005 (n=15 sağlıklı erkek) — ayakta iç rotasyon, 0° abdüksiyon, dirsek 90°, LASTİK (9,1 kg tüp; kablo yerine en yakın koşul); artan+azalan evre genel ortalaması, kas başına kendi MVIC'ine göre %MVIC (ortalama, SD tabloda); değerler PMC tablo görselinden okundu"
+    "what": "middle deltoid, SD 2.7 — Myers 2005 (n=15 healthy men) — standing internal rotation, 0° abduction, elbow 90°, ELASTIC TUBING (9.1 kg; closest condition to a cable); mean over the concentric and eccentric phases, %MVIC of each muscle (mean, SD in table); values read from the table image on PMC"
    }
   },
   "targets": [
@@ -1781,12 +1781,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Coratella ve ark. 2020",
+    "short": "Coratella et al. 2020",
     "cite": "Coratella G, Tornatore G, Longo S, Esposito F, Cè E (2020). An Electromyographic Analysis of Lateral Raise Variations and Frontal Raise in Competitive Bodybuilders. Int J Environ Res Public Health 17(17):6015",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7503819/"
    },
    {
-    "short": "Andersen ve ark. 2008",
+    "short": "Andersen et al. 2008",
     "cite": "Andersen LL, Kjaer M, Andersen CH, Hansen PB, Zebis MK, Hansen K, Sjogaard G (2008). Muscle activation during selected strength exercises in women with chronic neck muscle pain. Phys Ther 88(6):703-711",
     "url": "https://pubmed.ncbi.nlm.nih.gov/18339796/"
    }
@@ -1843,7 +1843,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Kaur ve ark. 2014",
+    "short": "Kaur et al. 2014",
     "cite": "Kaur N, Bhanot K, Brody LT, Bridges J, Berry DC, Ode JJ (2014). Effects of lower extremity and trunk muscles recruitment on serratus anterior muscle activation in healthy male adults. Int J Sports Phys Ther 9(7):924-37",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4275197/"
    }
@@ -2002,7 +2002,7 @@
   },
   "sources": [
    {
-    "short": "Fischer ve ark. 2025",
+    "short": "Fischer et al. 2025",
     "cite": "Fischer J, Burger C, Manieu Seguel J, Paternoster FK, Tilp M, Konrad A, Rodoplu C (2025). Impact of different ranges of motion in the prone barbell row on muscle excitation. J Electromyogr Kinesiol 83:103025",
     "url": "https://acikerisim.uludag.edu.tr/entities/publication/2d1b4870-c566-484a-a8c2-567d83ed6c73/full"
    }
@@ -2063,7 +2063,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Saeterbakken ve ark. 2021",
+    "short": "Saeterbakken et al. 2021",
     "cite": "Saeterbakken AH, Stien N, Pedersen H, et al. (2021). The Effect of Grip Width on Muscle Strength and Electromyographic Activity in Bench Press among Novice- and Resistance-Trained Men. Int J Environ Res Public Health 18(12):6444",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8296276/"
    }
@@ -2140,7 +2140,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Batbayar ve ark. 2015",
+    "short": "Batbayar et al. 2015",
     "cite": "Batbayar Y, Uga D, Nakazawa R, Sakamoto M (2015). Effect of various hand position widths on scapular stabilizing muscles during the push-up plus exercise in healthy people. J Phys Ther Sci 27(8):2573-6",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4563317/"
    }
@@ -2252,12 +2252,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Martín-Fuentes ve ark. 2020",
+    "short": "Martín-Fuentes et al. 2020",
     "cite": "Martín-Fuentes I, Oliva-Lozano JM, Muyor JM (2020). Electromyographic activity in deadlift exercise and its variants. A systematic review. PLoS One 15(2):e0229507",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7046193/"
    },
    {
-    "short": "Hanen ve ark. 2025",
+    "short": "Hanen et al. 2025",
     "cite": "Hanen NC, Ben Mansour K, Ertel GN, Duchene Y, Gauchard GC (2025). Biomechanical analysis of conventional and sumo deadlift. Front Bioeng Biotechnol 13:1597209",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12148905/"
    }
@@ -2271,7 +2271,7 @@
    "longissimus": {
     "pct": 77.2,
     "src": 1,
-    "what": "Erector spinae lumbar (L3) — 85% 1RM, peak normalized EMG; value is MEDIAN (IQR in sd field is NOT SD) — phase 1 (lift-off to knee); IQR 16.7 [tek elektrot; iki kasa aynı değer]"
+    "what": "Erector spinae lumbar (L3) — 85% 1RM, peak normalized EMG; value is MEDIAN (IQR in sd field is NOT SD) — phase 1 (lift-off to knee); IQR 16.7 [one electrode; same value assigned to both muscles]"
    },
    "vastus_lateralis": {
     "pct": 40,
@@ -2312,7 +2312,7 @@
    "iliocostalis": {
     "pct": 77.2,
     "src": 1,
-    "what": "Erector spinae lumbar (L3) — 85% 1RM, peak normalized EMG; value is MEDIAN (IQR in sd field is NOT SD) — phase 1 (lift-off to knee); IQR 16.7 [tek elektrot; iki kasa aynı değer]"
+    "what": "Erector spinae lumbar (L3) — 85% 1RM, peak normalized EMG; value is MEDIAN (IQR in sd field is NOT SD) — phase 1 (lift-off to knee); IQR 16.7 [one electrode; same value assigned to both muscles]"
    }
   },
   "targets": [
@@ -2372,12 +2372,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Schaber ve ark. 2021",
+    "short": "Schaber et al. 2021",
     "cite": "Schaber M, Guiser Z, Brauer L, et al. (2021). The Neuromuscular Effects of the Copenhagen Adductor Exercise: A Systematic Review. Int J Sports Phys Ther 16(5):1210-1221",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486394/"
    },
    {
-    "short": "Schaber ve ark. 2021",
+    "short": "Schaber et al. 2021",
     "cite": "Schaber M, Guiser Z, Brauer L, et al. (2021) The Neuromuscular Effects of the Copenhagen Adductor Exercise: A Systematic Review. Int J Sports Phys Ther 16(5):1210-1221 [secondary; reports Serner A et al. (2014) Br J Sports Med 48(14):1108-1114]",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486394/"
    }
@@ -2427,12 +2427,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Escamilla ve ark. 2016",
+    "short": "Escamilla et al. 2016",
     "cite": "Escamilla RF, Lewis C, Pecson A, Imamura R, Andrews JR (2016). Muscle Activation Among Supine, Prone, and Side Position Exercises With and Without a Swiss Ball. Sports Health 8(4):372-9",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4922527/"
    },
    {
-    "short": "Escamilla ve ark. 2016",
+    "short": "Escamilla et al. 2016",
     "cite": "Escamilla RF, Lewis C, Pecson A, Imamura R, Andrews JR (2016) Muscle Activation Among Supine, Prone, and Side Position Exercises With and Without a Swiss Ball. Sports Health 8(4):372-379",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4922527/"
    }
@@ -2478,13 +2478,13 @@
     "pct": 5,
     "sd": 2,
     "src": 0,
-    "what": "lumbar paraspinal — Crunch (bodyweight, 3-s cadence: 1 s up, 1 s hold, 1 s down), 5 reps; mean (SD) %MVIC [tek elektrot; iki kasa aynı değer]"
+    "what": "lumbar paraspinal — Crunch (bodyweight, 3-s cadence: 1 s up, 1 s hold, 1 s down), 5 reps; mean (SD) %MVIC [one electrode; same value assigned to both muscles]"
    },
    "longissimus": {
     "pct": 5,
     "sd": 2,
     "src": 0,
-    "what": "lumbar paraspinal — Crunch (bodyweight, 3-s cadence: 1 s up, 1 s hold, 1 s down), 5 reps; mean (SD) %MVIC [tek elektrot; iki kasa aynı değer]"
+    "what": "lumbar paraspinal — Crunch (bodyweight, 3-s cadence: 1 s up, 1 s hold, 1 s down), 5 reps; mean (SD) %MVIC [one electrode; same value assigned to both muscles]"
    }
   },
   "targets": [
@@ -2519,7 +2519,7 @@
   ],
   "sources": [
    {
-    "short": "Yun ve ark. 2017",
+    "short": "Yun et al. 2017",
     "cite": "Yun BG, Lee SJ, So HJ, Shin WS (2017). Changes in muscle activity of the abdominal muscles according to exercise method and speed during dead bug exercise. Phys Ther Rehabil Sci 6(1):1-6",
     "url": "https://doi.org/10.14474/ptrs.2017.6.1.1"
    }
@@ -2528,17 +2528,17 @@
    "internal_oblique": {
     "pct": 36.6,
     "src": 0,
-    "what": "Dead bug, kol+bacak birlikte, 60 bpm (yavaş), 30 sağlıklı yetişkin, yüzey EMG, ortalama %MVIC; kasılma öncesi karın içe çekme (drawing-in) yapılmış. 90 bpm: 42,1; 120 bpm: 50,0"
+    "what": "Dead bug, arm and leg together, 60 bpm (slow), 30 healthy adults, surface EMG, mean %MVIC; abdominal drawing-in performed before the contraction. 90 bpm: 42.1; 120 bpm: 50.0"
    },
    "external_oblique": {
     "pct": 35.8,
     "src": 0,
-    "what": "Dead bug, kol+bacak birlikte, 60 bpm (yavaş), 30 sağlıklı yetişkin, yüzey EMG, ortalama %MVIC. 90 bpm: 40,7; 120 bpm: 48,1"
+    "what": "Dead bug, arm and leg together, 60 bpm (slow), 30 healthy adults, surface EMG, mean %MVIC. 90 bpm: 40.7; 120 bpm: 48.1"
    },
    "rectus_abdominis_lower": {
     "pct": 31.5,
     "src": 0,
-    "what": "Dead bug, kol+bacak birlikte, 60 bpm (yavaş), 30 sağlıklı yetişkin, yüzey EMG, ortalama %MVIC. Elektrot göbeğin 2 cm yanı ve altı (göbek altı = alt bölge). 90 bpm: 34,5; 120 bpm: 37,5"
+    "what": "Dead bug, arm and leg together, 60 bpm (slow), 30 healthy adults, surface EMG, mean %MVIC. Electrode 2 cm beside and below the navel (below the navel = lower part). 90 bpm: 34.5; 120 bpm: 37.5"
    }
   }
  },
@@ -2592,7 +2592,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Lauver ve ark. 2016",
+    "short": "Lauver et al. 2016",
     "cite": "Lauver JD, Cayot TE, Scheuermann BW (2016). Influence of bench angle on upper extremity muscular activation during bench press exercise. Eur J Sport Sci 16(3):309-16",
     "url": "https://pubmed.ncbi.nlm.nih.gov/25799093/"
    }
@@ -2661,7 +2661,7 @@
   ],
   "sources": [
    {
-    "short": "Rosa ve ark. 2024",
+    "short": "Rosa et al. 2024",
     "cite": "Rosa M, Martins R, Loureiro N (2024). The Effects of Different Types of External Load Equipment on Muscle Activation Comparing Two Bench Press Exercises Variations. Int J Strength Cond 4(1). doi:10.47206/ijsc.v4i1.254 (CC BY)",
     "url": "https://doi.org/10.47206/ijsc.v4i1.254"
    }
@@ -2670,22 +2670,22 @@
    "pectoralis_major_sternal": {
     "pct": 30.7,
     "src": 0,
-    "what": "Dumbbell bench press (dambıl bench press), 10RM set (1RM'in %75'i), n=12 antrenmanlı genç; yüzey EMG, tekrar başına RMS ortalaması (konsantrik+eksantrik), %MVIC'e normalize; elektrot sternal pektoral (Cram)"
+    "what": "Dumbbell bench press, 10RM set (75% of 1RM), n=12 trained young adults; surface EMG, mean RMS per rep (concentric+eccentric), normalized to %MVIC; electrode on the sternal pectoral (Cram)"
    },
    "deltoid_anterior": {
     "pct": 46.5,
     "src": 0,
-    "what": "Dumbbell bench press, 10RM (1RM'in %75'i), n=12; tekrar başına RMS ortalaması, %MVIC"
+    "what": "Dumbbell bench press, 10RM (75% of 1RM), n=12; mean RMS per rep, %MVIC"
    },
    "triceps_brachii_long": {
     "pct": 15.5,
     "src": 0,
-    "what": "Dumbbell bench press, 10RM (1RM'in %75'i), n=12; tekrar başına RMS ortalaması, %MVIC; elektrot uzun baş (SENIAM)"
+    "what": "Dumbbell bench press, 10RM (75% of 1RM), n=12; mean RMS per rep, %MVIC; electrode on the long head (SENIAM)"
    },
    "biceps_brachii_long": {
     "pct": 19.9,
     "src": 0,
-    "what": "Dumbbell bench press, 10RM (1RM'in %75'i), n=12; tekrar başına RMS ortalaması, %MVIC; makale baş belirtmiyor (biceps brachii), uzun başa yazıldı; tek elektrot"
+    "what": "Dumbbell bench press, 10RM (75% of 1RM), n=12; mean RMS per rep, %MVIC; the paper does not specify the head (biceps brachii), assigned to the long head; one electrode"
    }
   }
  },
@@ -2701,7 +2701,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Parpa ve ark. 2025",
+    "short": "Parpa et al. 2025",
     "cite": "Parpa K, Vasiliou A, Michaelides M, Govindasamy K, Chernov A, Intziegianni K (2025). An Exploratory Study of Biceps Brachii Electromyographic Activity During Traditional Dumbbell Versus Bayesian Cable Curls. Muscles 4(4):45",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12550948/"
    }
@@ -2761,12 +2761,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Demirtas ve ark. 2023",
+    "short": "Demirtas et al. 2023",
     "cite": "Demirtas B, Cakir E, Cetin O, Cilli M (2023). The effects of handgrip and range of motion variations on muscle activity in different deltoid exercises. Kinesiologia Slovenica 29(1):73-87",
     "url": "https://journals.uni-lj.si/kinsi/article/view/11974"
    },
    {
-    "short": "Coratella ve ark. 2020",
+    "short": "Coratella et al. 2020",
     "cite": "Coratella G, Tornatore G, Longo S, Esposito F, Cè E (2020) An Electromyographic Analysis of Lateral Raise Variations and Frontal Raise in Competitive Bodybuilders. Int J Environ Res Public Health 17(17):6015",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7503819/"
    }
@@ -2825,17 +2825,17 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Campos ve ark. 2020",
+    "short": "Campos et al. 2020",
     "cite": "Campos YAC, Vianna JM, Guimaraes MP, et al. (2020). Different Shoulder Exercises Affect the Activation of Deltoid Portions in Resistance-Trained Individuals. J Hum Kinet 75:5-14",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7706677/"
    },
    {
-    "short": "Andersen ve ark. 2008",
+    "short": "Andersen et al. 2008",
     "cite": "Andersen LL, Kjaer M, Andersen CH, et al. (2008). Muscle activation during selected strength exercises in women with chronic neck muscle pain. Phys Ther 88(6):703-711",
     "url": "https://pubmed.ncbi.nlm.nih.gov/18339796/"
    },
    {
-    "short": "Owens ve ark. 2026",
+    "short": "Owens et al. 2026",
     "cite": "Owens LP, Coyles G, Khaiyat O (2026) Whole Body Kinetic Chain Muscle Activity during selected Rehabilitation Exercises in Healthy and Injured Overhead Throwing Athletes. Int J Sports Phys Ther",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13232157/"
    }
@@ -2907,7 +2907,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Fukunaga ve ark. 2023",
+    "short": "Fukunaga et al. 2023",
     "cite": "Fukunaga T, Fedge C, Tyler T, et al. (2023). Flexor-Pronator Mass Training Exercises Selectively Activate Forearm Musculature. Int J Sports Phys Ther 18(1)",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9897040/"
    }
@@ -2952,7 +2952,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Muyor ve ark. 2022",
+    "short": "Muyor et al. 2022",
     "cite": "Muyor JM, Lopez-Minarro PA, Alacid F (2022). Comparison of Electromyographic Activity during Barbell Pullover and Straight Arm Pulldown Exercises. Appl Sci 12(21):11138",
     "url": "https://www.mdpi.com/2076-3417/12/21/11138"
    }
@@ -2962,13 +2962,13 @@
     "pct": 18,
     "approx": true,
     "src": 0,
-    "what": "rectus abdominis — VARIANT: barbell pullover, 30% body mass, 8 reps; approximate value from text [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "rectus abdominis — VARIANT: barbell pullover, 30% body mass, 8 reps; approximate value from text [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    },
    "rectus_abdominis_lower": {
     "pct": 18,
     "approx": true,
     "src": 0,
-    "what": "rectus abdominis — VARIANT: barbell pullover, 30% body mass, 8 reps; approximate value from text [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "rectus abdominis — VARIANT: barbell pullover, 30% body mass, 8 reps; approximate value from text [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    }
   },
   "targets": [
@@ -3028,7 +3028,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Andersen ve ark. 2008",
+    "short": "Andersen et al. 2008",
     "cite": "Andersen LL, Kjaer M, Andersen CH, et al. (2008). Muscle activation during selected strength exercises in women with chronic neck muscle pain. Phys Ther 88(6):703-711",
     "url": "https://pubmed.ncbi.nlm.nih.gov/18339796/"
    }
@@ -3165,7 +3165,7 @@
   },
   "sources": [
    {
-    "short": "Coratella ve ark. 2021",
+    "short": "Coratella et al. 2021",
     "cite": "Coratella G, Tornatore G, Caccavale F, Longo S, Esposito F, Ce E (2021) The Activation of Gluteal, Thigh, and Lower Back Muscles in Different Squat Variations Performed by Competitive Bodybuilders. Int J Environ Res Public Health 18(2):772",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7831128/"
    }
@@ -3235,18 +3235,18 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Ellestad ve ark. 2024",
+    "short": "Ellestad et al. 2024",
     "cite": "Ellestad SH, Holcomb TP, Swiergol AM, et al. (2024). The Quantification of Muscle Activation During the Loaded Carry Movement Pattern. Int J Exerc Sci 17(1):480-490",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11042841/"
    },
    {
-    "short": "Stastny ve ark. 2015",
+    "short": "Stastny et al. 2015",
     "cite": "Stastny P, Lehnert M, Zaatar A, Svoboda Z, Xaverova Z, Pietraszewski P (2015). The Gluteus Medius Vs. Thigh Muscles Strength Ratio and Their Relation to Electromyography Amplitude During a Farmer's Walk Exercise. J Hum Kinet 45:157-165",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4415828/"
    },
    {
-    "short": "McGill ve ark. 2009",
-    "cite": "McGill SM, McDermott A, Fenwick CM (2009). Comparison of different strongman events: trunk muscle activation and lumbar spine motion, load, and stiffness. J Strength Cond Res 23(4):1148-1161 (n=3 strongman yarışmacısı)",
+    "short": "McGill et al. 2009",
+    "cite": "McGill SM, McDermott A, Fenwick CM (2009). Comparison of different strongman events: trunk muscle activation and lumbar spine motion, load, and stiffness. J Strength Cond Res 23(4):1148-1161 (n=3 strongman competitors)",
     "url": "https://doi.org/10.1519/JSC.0b013e318198f8f7"
    }
   ],
@@ -3254,7 +3254,7 @@
    "iliocostalis": {
     "pct": 143.5,
     "src": 2,
-    "what": "lomber erektör spina (longissimus+iliocostalis tek elektrot, L3; iki kasa aynalandı) sağ — Farmer's walk, 2 x 75 kg, n=3 strongman; ortalama TEPE, izometrik MVC'ye göre (dinamik tepe %100'ü aşabilir); sol 105,8"
+    "what": "right lumbar erector spinae (longissimus+iliocostalis, one electrode, L3; assigned to both muscles) — Farmer's walk, 2 x 75 kg, n=3 strongman competitors; average PEAK, normalized to isometric MVC (dynamic peaks can exceed 100%); left side 105.8"
    },
    "internal_oblique": {
     "pct": 110.8,
@@ -3303,12 +3303,12 @@
    "rectus_abdominis_upper": {
     "pct": 10.7,
     "src": 0,
-    "what": "Rectus Abdominis R — Farmer's carry, 2 dumbbells totalling 50.7 kg (matched to plank load), ~25 m, middle 15 s RMS; value is mean +/- SEM (not SD) [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "Rectus Abdominis R — Farmer's carry, 2 dumbbells totalling 50.7 kg (matched to plank load), ~25 m, middle 15 s RMS; value is mean +/- SEM (not SD) [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    },
    "rectus_abdominis_lower": {
     "pct": 10.7,
     "src": 0,
-    "what": "Rectus Abdominis R — Farmer's carry, 2 dumbbells totalling 50.7 kg (matched to plank load), ~25 m, middle 15 s RMS; value is mean +/- SEM (not SD) [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "Rectus Abdominis R — Farmer's carry, 2 dumbbells totalling 50.7 kg (matched to plank load), ~25 m, middle 15 s RMS; value is mean +/- SEM (not SD) [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    }
   },
   "targets": [
@@ -3384,22 +3384,22 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Bautista ve ark. 2020",
+    "short": "Bautista et al. 2020",
     "cite": "Bautista D, Durke D, Cotter JA, Escobar KA, Schick EE (2020). A Comparison of Muscle Activation Among the Front Squat, Overhead Squat, Back Extension and Plank. Int J Exerc Sci 13(1):714-722",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7241624/"
    },
    {
-    "short": "Coratella ve ark. 2021",
+    "short": "Coratella et al. 2021",
     "cite": "Coratella G, Tornatore G, Caccavale F, Longo S, Esposito F, Ce E (2021). The Activation of Gluteal, Thigh, and Lower Back Muscles in Different Squat Variations Performed by Competitive Bodybuilders. Int J Environ Res Public Health 18(2):772",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7831128/"
    },
    {
-    "short": "Bozkurt ve ark. 2026",
+    "short": "Bozkurt et al. 2026",
     "cite": "Bozkurt Ö, Erdağ D, Tinazci C, Burgul N, Bekiroğulları H (2026). Mechanobiological and neuromuscular responses to foot-position variations during front and back squat exercises. Front Physiol 16:1727141",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12820588/"
    },
    {
-    "short": "Coratella ve ark. 2021",
+    "short": "Coratella et al. 2021",
     "cite": "Coratella G, Tornatore G, Caccavale F, Longo S, Esposito F, Ce E (2021) The Activation of Gluteal, Thigh, and Lower Back Muscles in Different Squat Variations Performed by Competitive Bodybuilders. Int J Environ Res Public Health 18(2):772",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7831128/"
    }
@@ -3454,13 +3454,13 @@
     "pct": 12.6,
     "sd": 5.9,
     "src": 0,
-    "what": "RA — Front squat 95% of 3RM [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "RA — Front squat 95% of 3RM [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    },
    "rectus_abdominis_lower": {
     "pct": 12.6,
     "sd": 5.9,
     "src": 0,
-    "what": "RA — Front squat 95% of 3RM [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "RA — Front squat 95% of 3RM [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    }
   },
   "targets": [
@@ -3509,17 +3509,17 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Reinold ve ark. 2007",
+    "short": "Reinold et al. 2007",
     "cite": "Reinold MM, Macrina LC, Wilk KE, et al. (2007). Electromyographic analysis of the supraspinatus and deltoid muscles during 3 common rehabilitation exercises. J Athl Train 42(4):464-469",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2140071/"
    },
    {
-    "short": "Reinold ve ark. 2007",
+    "short": "Reinold et al. 2007",
     "cite": "Reinold MM, Macrina LC, Wilk KE, et al. (2007) Electromyographic Analysis of the Supraspinatus and Deltoid Muscles During 3 Common Rehabilitation Exercises. J Athl Train 42(4):464-469",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2140071/"
    },
    {
-    "short": "Owens ve ark. 2026",
+    "short": "Owens et al. 2026",
     "cite": "Owens LP, Coyles G, Khaiyat O (2026) Whole Body Kinetic Chain Muscle Activity during selected Rehabilitation Exercises in Healthy and Injured Overhead Throwing Athletes. Int J Sports Phys Ther",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13232157/"
    }
@@ -3592,17 +3592,17 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Lehecka ve ark. 2021",
+    "short": "Lehecka et al. 2021",
     "cite": "Lehecka BJ, Smith BS, Rundell T, Cappaert TA, Hakansson NA (2021). The Reliability and Validity of Gluteal Endurance Measures (GEMs). Int J Sports Phys Ther 16(6)",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8637266/"
    },
    {
-    "short": "Khaiyat ve ark. 2018",
+    "short": "Khaiyat et al. 2018",
     "cite": "Khaiyat OA, Norris J (2018) Electromyographic activity of selected trunk, core, and thigh muscles in commonly used exercises for ACL rehabilitation. J Phys Ther Sci 30(4):642-648",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5909019/"
    },
    {
-    "short": "Hegyi ve ark. 2019",
+    "short": "Hegyi et al. 2019",
     "cite": "Hegyi A, Csala D, Peter A, Finni T, Cronin NJ (2019) High-density electromyography activity in various hamstring exercises. Scand J Med Sci Sports 29(1):34-43 (author post-print, Univ. Gloucestershire repository)",
     "url": "https://eprints.glos.ac.uk/8862/"
    }
@@ -3685,7 +3685,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Vigotsky ve ark. 2015",
+    "short": "Vigotsky et al. 2015",
     "cite": "Vigotsky AD, Harper EN, Ryan DR, Contreras B (2015). Effects of load on good morning kinematics and EMG activity. PeerJ 3:e708",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4304869/"
    }
@@ -3694,7 +3694,7 @@
    "longissimus": {
     "pct": 61.4,
     "src": 0,
-    "what": "thoracic erector spinae (TES, T9) — Barbell good morning, single rep at 70% 1RM, mean EMG over whole movement (ecc+con); value is mean with 95% CI [tek elektrot; iki kasa aynı değer]"
+    "what": "thoracic erector spinae (TES, T9) — Barbell good morning, single rep at 70% 1RM, mean EMG over whole movement (ecc+con); value is mean with 95% CI [one electrode; same value assigned to both muscles]"
    },
    "semitendinosus": {
     "pct": 34.4,
@@ -3709,7 +3709,7 @@
    "iliocostalis": {
     "pct": 61.4,
     "src": 0,
-    "what": "thoracic erector spinae (TES, T9) — Barbell good morning, single rep at 70% 1RM, mean EMG over whole movement (ecc+con); value is mean with 95% CI [tek elektrot; iki kasa aynı değer]"
+    "what": "thoracic erector spinae (TES, T9) — Barbell good morning, single rep at 70% 1RM, mean EMG over whole movement (ecc+con); value is mean with 95% CI [one electrode; same value assigned to both muscles]"
    }
   },
   "targets": [
@@ -3799,7 +3799,7 @@
   },
   "sources": [
    {
-    "short": "Uysal ve ark. 2026",
+    "short": "Uysal et al. 2026",
     "cite": "Uysal A, Karaduman B, Soslu R, Lök S, Govindasamy K, Tejaswi J, Uysal HŞ (2026). Effects of grip variation on biceps brachii and brachioradialis electromyographic activity during concentric and eccentric phases of the barbell curl exercise. BMC Sports Sci Med Rehabil 18:461",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13640259/"
    }
@@ -3840,7 +3840,7 @@
   ],
   "sources": [
    {
-    "short": "Brorsson ve ark. 2014",
+    "short": "Brorsson et al. 2014",
     "cite": "Brorsson S, Nilsdotter A, Thorstensson C, Bremander A (2014). Differences in muscle activity during hand-dexterity tasks between women with arthritis and a healthy reference group. BMC Musculoskelet Disord 15:154",
     "url": "https://pubmed.ncbi.nlm.nih.gov/24886491/"
    }
@@ -3849,12 +3849,12 @@
    "extensor_digitorum": {
     "pct": 50.1,
     "src": 0,
-    "what": "Terapi macununu (putty) sıkma — yay tutacağına yakın varyant; medyan, 20 sağlıklı kadın, yüzey EMG, EX-it (parmak ekstansiyon) MVIC'ine göre normalize (IQR 41.1–63.7)"
+    "what": "Squeezing therapy putty — variant close to a spring gripper; median, 20 healthy women, surface EMG, normalized to EX-it (finger extension) MVIC (IQR 41.1–63.7)"
    },
    "flexor_carpi_radialis": {
     "pct": 73.5,
     "src": 0,
-    "what": "Terapi macununu sıkma — yay tutacağına yakın varyant; medyan, 20 sağlıklı kadın, yüzey EMG, Grippit kavrama MVIC'ine göre normalize (IQR 55.0–137.0)"
+    "what": "Squeezing therapy putty — variant close to a spring gripper; median, 20 healthy women, surface EMG, normalized to Grippit grip MVIC (IQR 55.0–137.0)"
    }
   }
  },
@@ -3893,7 +3893,7 @@
   ],
   "sources": [
    {
-    "short": "McGill ve ark. 2015",
+    "short": "McGill et al. 2015",
     "cite": "McGill SM, Andersen JT, Cannon J (2015). Muscle activity and spine load during anterior chain whole body linkage exercises: the body saw, hanging leg raise and walkout from a push-up. J Sports Sci 33(4):419-426 (n=14 men)",
     "url": "https://pubmed.ncbi.nlm.nih.gov/25111163/"
    }
@@ -3940,7 +3940,7 @@
   },
   "sources": [
    {
-    "short": "Brandt ve ark. 2013",
+    "short": "Brandt et al. 2013",
     "cite": "Brandt M, Jakobsen MD, Thorborg K, Sundstrup E, Jay K, Andersen LL (2013). Perceived loading and muscle activity during hip strengthening exercises: comparison of elastic resistance and machine exercises. Int J Sports Phys Ther 8(6):811-819",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3867074/"
    }
@@ -3972,7 +3972,7 @@
   },
   "sources": [
    {
-    "short": "Brandt ve ark. 2013",
+    "short": "Brandt et al. 2013",
     "cite": "Brandt M, Jakobsen MD, Thorborg K, Sundstrup E, Jay K, Andersen LL (2013) Perceived loading and muscle activity during hip strengthening exercises: comparison of elastic resistance and machine exercises. Int J Sports Phys Ther 8(6):811-819",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3867074/"
    }
@@ -3991,12 +3991,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Rodriguez-Ridao ve ark. 2020",
+    "short": "Rodriguez-Ridao et al. 2020",
     "cite": "Rodriguez-Ridao D, Antequera-Vique JA, Martin-Fuentes I, Muyor JM (2020). Effect of Five Bench Inclinations on the Electromyographic Activity of the Pectoralis Major, Anterior Deltoid, and Triceps Brachii during the Bench Press Exercise. Int J Environ Res Public Health 17(19):7339",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505/"
    },
    {
-    "short": "Rodríguez-Ridao ve ark. 2020",
+    "short": "Rodríguez-Ridao et al. 2020",
     "cite": "Rodríguez-Ridao D, Antequera-Vique JA, Martín-Fuentes I, Muyor JM (2020). Effect of Five Bench Inclinations on the Electromyographic Activity of the Pectoralis Major, Anterior Deltoid, and Triceps Brachii during the Bench Press Exercise. Int J Environ Res Public Health 17(19):7339",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505/"
    }
@@ -4056,7 +4056,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Oliveira ve ark. 2009",
+    "short": "Oliveira et al. 2009",
     "cite": "Oliveira LF, Matta TT, Alves DS, Garcia MA, Vieira TM (2009). Effect of the shoulder position on the biceps brachii EMG in different dumbbell curls. J Sports Sci Med 8:24-29",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3737788/"
    }
@@ -4094,17 +4094,17 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Lauver ve ark. 2016",
+    "short": "Lauver et al. 2016",
     "cite": "Lauver JD, Cayot TE, Scheuermann BW (2016). Influence of bench angle on upper extremity muscular activation during bench press exercise. Eur J Sport Sci 16:309-316",
     "url": "https://pubmed.ncbi.nlm.nih.gov/25799093/"
    },
    {
-    "short": "Rodriguez-Ridao ve ark. 2020",
+    "short": "Rodriguez-Ridao et al. 2020",
     "cite": "Rodriguez-Ridao D, Antequera-Vique JA, Martin-Fuentes I, Muyor JM (2020). Effect of Five Bench Inclinations on the Electromyographic Activity of the Pectoralis Major, Anterior Deltoid, and Triceps Brachii during the Bench Press Exercise. Int J Environ Res Public Health 17(19):7339",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505/"
    },
    {
-    "short": "Rodriguez-Ridao ve ark. 2020",
+    "short": "Rodriguez-Ridao et al. 2020",
     "cite": "Rodriguez-Ridao D, Antequera-Vique JA, Martin-Fuentes I, Muyor JM (2020). Effect of five bench inclinations on the electromyographic activity of the pectoralis major, anterior deltoid, and triceps brachii during the bench press exercise. Int J Environ Res Public Health 17(19):7339",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7579505/"
    }
@@ -4220,12 +4220,12 @@
   },
   "sources": [
    {
-    "short": "Reinold ve ark. 2007",
+    "short": "Reinold et al. 2007",
     "cite": "Reinold MM, Macrina LC, Wilk KE, Fleisig GS, Dun S, Barrentine SW, Ellerbusch MT, Andrews JR (2007). Electromyographic analysis of the supraspinatus and deltoid muscles during 3 common rehabilitation exercises. J Athl Train 42(4):464-469",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2140071/"
    },
    {
-    "short": "Owens ve ark. 2026",
+    "short": "Owens et al. 2026",
     "cite": "Owens LP, Coyles G, Khaiyat O (2026) Whole Body Kinetic Chain Muscle Activity during selected Rehabilitation Exercises in Healthy and Injured Overhead Throwing Athletes. Int J Sports Phys Ther",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13232157/"
    }
@@ -4243,12 +4243,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Fenwick ve ark. 2009",
+    "short": "Fenwick et al. 2009",
     "cite": "Fenwick CMJ, Brown SHM, McGill SM (2009). Comparison of different rowing exercises: trunk muscle activation and lumbar spine motion, load, and stiffness. J Strength Cond Res 23(2):350-358",
     "url": "https://pubmed.ncbi.nlm.nih.gov/19197209/"
    },
    {
-    "short": "Youdas ve ark. 2021",
+    "short": "Youdas et al. 2021",
     "cite": "Youdas JW, Kleis M, Krueger ET, Thompson S, Walker WA, Hollman JH (2021). Recruitment of Shoulder Complex and Torso Stabilizer Muscles With Rowing Exercises Using a Suspension Strap Training System. Sports Health 13(1):85-93",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7734360/"
    }
@@ -4387,22 +4387,22 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "McGill ve ark. 2012",
+    "short": "McGill et al. 2012",
     "cite": "McGill SM, Marshall LW (2012). Kettlebell swing, snatch, and bottoms-up carry: back and hip muscle activation, motion, and low back loads. J Strength Cond Res 26:16-27",
     "url": "https://pubmed.ncbi.nlm.nih.gov/21997449/"
    },
    {
-    "short": "Sorensen ve ark. 2021",
+    "short": "Sorensen et al. 2021",
     "cite": "Sorensen B, Aagaard P, Malchow-Moller L, Kreutzfeldt Zebis M, Bencke J (2021). Medio-Lateral Hamstring Muscle Activity in Unilateral vs. Bilateral Strength Exercises in Female Team Handball Players - A Cross-Sectional Study. Int J Sports Phys Ther 16:704-714",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8168984/"
    },
    {
-    "short": "Andersen ve ark. 2019",
+    "short": "Andersen et al. 2019",
     "cite": "Andersen V, Fimland MS, Saeterbakken AH, et al. (2019). Core Muscle Activation in One-Armed and Two-Armed American Kettlebell Swing. Sports Med Int Open 3(1):E12-E18",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6428676/"
    },
    {
-    "short": "Gulgosteren ve ark. 2025",
+    "short": "Gulgosteren et al. 2025",
     "cite": "Gulgosteren E, Yuksel O, Gurol B, Yildiz, et al. (2025) Persistent neuromuscular deficits in the posterior kinetic chain following hamstring strain injury: EMG insights from nordic hamstring curl, kettlebell swing and supine sliding leg curl. BMC Sports Sci Med Rehabil",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12772044/"
    }
@@ -4557,7 +4557,7 @@
   },
   "sources": [
    {
-    "short": "Buonsenso ve ark. 2025",
+    "short": "Buonsenso et al. 2025",
     "cite": "Buonsenso A, Di Fonza D, Di Claudio G, Carangelo M, Centorbi M, di Cagno A, Calcagno G, Fiorilli G (2025) Electromyographic Analysis of Back Muscle Activation During Lat Pulldown Exercise: Effects of Grip Variations and Forearm Orientation. J Funct Morphol Kinesiol 10(3):345",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12452428/"
    }
@@ -4575,7 +4575,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Konrad ve ark. 2001",
+    "short": "Konrad et al. 2001",
     "cite": "Konrad P, Schmitz K, Denner A (2001). Neuromuscular evaluation of trunk-training exercises. J Athl Train 36(2):109-118",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC155519/"
    }
@@ -4654,7 +4654,7 @@
   },
   "sources": [
    {
-    "short": "Thongduang ve ark. 2022",
+    "short": "Thongduang et al. 2022",
     "cite": "Thongduang P, Chatchawan U, Puntumetakul R, Yamauchi J, Peungsuwan P (2022). Quadriceps Electromyographic Activity in Closed and Open Kinetic-Chain Exercises with Hip-Adductor Co-Contraction in Sedentary Women. Int J Environ Res Public Health 19(19):12929",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9566802/"
    }
@@ -4708,7 +4708,7 @@
   },
   "sources": [
    {
-    "short": "Stien ve ark. 2021",
+    "short": "Stien et al. 2021",
     "cite": "Stien N, Saeterbakken AH, Andersen V (2021). Electromyographic comparison of five lower-limb muscles between single- and multi-joint exercises among trained men. J Sports Sci Med 20(1):56-61",
     "url": "https://www.jssm.org/jssm-20-56.xml-Fulltext"
    }
@@ -4797,7 +4797,7 @@
   },
   "sources": [
    {
-    "short": "Hegyi ve ark. 2019",
+    "short": "Hegyi et al. 2019",
     "cite": "Hegyi A, Csala D, Peter A, Finni T, Cronin NJ (2019) High-density electromyography activity in various hamstring exercises. Scand J Med Sci Sports 29(1):34-43 (author post-print, Univ. Gloucestershire repository)",
     "url": "https://eprints.glos.ac.uk/8862/"
    }
@@ -4860,12 +4860,12 @@
   },
   "sources": [
    {
-    "short": "Kim ve ark. 2016",
+    "short": "Kim et al. 2016",
     "cite": "Kim K, Lee T (2016) Comparison of muscular activities in the abdomen and lower limbs while performing sit-up and leg-raise. J Phys Ther Sci 28(2):491-494",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4792997/"
    },
    {
-    "short": "Juan ve ark. 2024",
+    "short": "Juan et al. 2024",
     "cite": "Juan J, Leff G, Kevorken K, Jeanfavre M (2024) Hip Flexor Muscle Activation During Common Rehabilitation and Strength Exercises (systematic review). J Clin Med 13(21):6617",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11546833/"
    }
@@ -4944,12 +4944,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Reed ve ark. 2018",
+    "short": "Reed et al. 2018",
     "cite": "Reed D, Cathers I, Halaki M, Ginn KA (2018). Shoulder muscle activation patterns and levels differ between open and closed-chain abduction. J Sci Med Sport 21:462-466",
     "url": "https://pubmed.ncbi.nlm.nih.gov/28803796/"
    },
    {
-    "short": "Coratella ve ark. 2022",
+    "short": "Coratella et al. 2022",
     "cite": "Coratella G, Tornatore G, Longo S, Esposito F, Ce E (2022) Front vs Back and Barbell vs Machine Overhead Press: An Electromyographic Analysis and Implications For Resistance Training. Front Physiol 13:825880",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9354811/"
    }
@@ -5006,7 +5006,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Vinstrup ve ark. 2015",
+    "short": "Vinstrup et al. 2015",
     "cite": "Vinstrup J, Sundstrup E, Brandt M, Jakobsen MD, Calatayud J, Andersen LL (2015). Core muscle activity, exercise preference, and perceived exertion during core exercise with elastic resistance versus machine. Scientifica 2015:403068",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4628648/"
    }
@@ -5095,7 +5095,7 @@
   },
   "sources": [
    {
-    "short": "Park ve ark. 2021",
+    "short": "Park et al. 2021",
     "cite": "Park JH, et al. (2021) The Effects of Different Surface Level on Muscle Activity of the Upper Body and Exercise Intensity during Mountain Climbing Exercise. Korean J Sport Biomech 31(1):72-78",
     "url": "https://koreascience.or.kr/article/JAKO202112354514607.pdf"
    }
@@ -5166,17 +5166,17 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Yagiz ve ark. 2026",
+    "short": "Yagiz et al. 2026",
     "cite": "Yagiz G, Yuksel F, Monleon C, Kubis HP, Karatay GM, Eler S, Akaras E, Guzel NA, Liebana E (2026). Loaded Single-Leg Roman Chair Hold Preferentially Increases Biceps Femoris Activation, Whereas the Nordic Hamstring Exercise Emphasises Semitendinosus Activation in Professional Athletes. Medicina (Kaunas) 62(1):146",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12843787/"
    },
    {
-    "short": "Keerasomboon ve ark. 2025",
+    "short": "Keerasomboon et al. 2025",
     "cite": "Keerasomboon T, Jamkrajang P, Limroongreungrat W, Chrunarm T, Soga T, Hirose N (2025). Comparing the hamstring muscle activity between injured and non-injured sides during a variety of Nordic hamstring exercises. PLoS One 20(6):e0325392",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12176284/"
    },
    {
-    "short": "Gulgosteren ve ark. 2025",
+    "short": "Gulgosteren et al. 2025",
     "cite": "Gulgosteren E, Yuksel O, Gurol B, Yildiz, et al. (2025) Persistent neuromuscular deficits in the posterior kinetic chain following hamstring strain injury: EMG insights from nordic hamstring curl, kettlebell swing and supine sliding leg curl. BMC Sports Sci Med Rehabil",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12772044/"
    }
@@ -5328,7 +5328,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Soncin ve ark. 2014",
+    "short": "Soncin et al. 2014",
     "cite": "Soncin R, Pennone J, Guimaraes TM, Mezencio B, Amadio AC, Serrao JC (2014). Influence of exercise order on electromyographic activity during upper body resistance training. J Hum Kinet 44:203-210",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4327372/"
    }
@@ -5372,7 +5372,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Escamilla ve ark. 2016",
+    "short": "Escamilla et al. 2016",
     "cite": "Escamilla RF, Lewis C, Pecson A, Imamura R, Andrews JR (2016). Muscle Activation Among Supine, Prone, and Side Position Exercises With and Without a Swiss Ball. Sports Health 8(4):372-379",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4922527/"
    },
@@ -5382,7 +5382,7 @@
     "url": "https://digitalcommons.odu.edu/hms_etds/106"
    },
    {
-    "short": "Escamilla ve ark. 2016",
+    "short": "Escamilla et al. 2016",
     "cite": "Escamilla RF, Lewis C, Pecson A, Imamura R, Andrews JR (2016) Muscle Activation Among Supine, Prone, and Side Position Exercises With and Without a Swiss Ball. Sports Health 8(4):372-379",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4922527/"
    }
@@ -5493,7 +5493,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Oliveira ve ark. 2009",
+    "short": "Oliveira et al. 2009",
     "cite": "Oliveira LF, Matta TT, Alves DS, Garcia MA, Vieira TM (2009). Effect of the shoulder position on the biceps brachii EMG in different dumbbell curls. J Sports Sci Med 8(1):24-29",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3737788/"
    }
@@ -5530,7 +5530,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Snarr ve ark. 2017",
+    "short": "Snarr et al. 2017",
     "cite": "Snarr RL, Hallmark AV, Casey JC, Esco MR (2017). Electromyographical Comparison of a Traditional, Suspension Device, and Towel Pull-Up. J Hum Kinet 58:5-13",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5548150/"
    }
@@ -5606,12 +5606,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Snarr ve ark. 2013",
+    "short": "Snarr et al. 2013",
     "cite": "Snarr RL, Esco MR (2013). Electromyographic comparison of traditional and suspension push-ups. J Hum Kinet 39:75-83",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3916913/"
    },
    {
-    "short": "Kowalski ve ark. 2022",
+    "short": "Kowalski et al. 2022",
     "cite": "Kowalski K, Connelly D, Jakobi J, Sadi J (2022). Shoulder electromyography activity during push-up variations: a scoping review. Shoulder Elbow 14(3):326-340",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9121296/"
    }
@@ -5751,7 +5751,7 @@
   },
   "sources": [
    {
-    "short": "Coratella ve ark. 2023",
+    "short": "Coratella et al. 2023",
     "cite": "Coratella G, Tornatore G, Longo S, Toninelli N, Padovan R, Esposito F, Ce E (2023) Biceps Brachii and Brachioradialis Excitation in Biceps Curl Exercise: Different Handgrips, Different Synergy. Sports 11(3):64",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10054060/"
    }
@@ -5769,7 +5769,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Lehman ve ark. 2004",
+    "short": "Lehman et al. 2004",
     "cite": "Lehman GJ, Buchan DD, Lundy A, Myers N, Nalborczyk A (2004). Variations in muscle activation levels during traditional latissimus dorsi weight training exercises: An experimental study. Dyn Med 3:4",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC449729/"
    }
@@ -5859,7 +5859,7 @@
   },
   "sources": [
    {
-    "short": "Villalba ve ark. 2024",
+    "short": "Villalba et al. 2024",
     "cite": "Villalba MM, Fujita RA, Iossi Junior C, Gomes MM (2024) Forearm Position Influences Triceps Brachii Activation During Triceps Push-Down Exercise. Int J Strength Cond 4(1)",
     "url": "https://journal.iusca.org/index.php/Journal/article/view/250"
    }
@@ -5877,7 +5877,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Botton ve ark. 2013",
+    "short": "Botton et al. 2013",
     "cite": "Botton CE, Wilhelm EN, Ughini CC, Pinto RS, Lima CS (2013). Electromyographical analysis of the deltoid between different strength training exercises. Medicina Sportiva 17(2):67-71",
     "url": "http://www.medicinasportiva.pl/new/pliki/ms_2013_02_03_Botton.pdf"
    }
@@ -5946,7 +5946,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Dicus ve ark. 2023",
+    "short": "Dicus et al. 2023",
     "cite": "Dicus JR, Ellestad SH, Sheaffer JE, Weber CA, Novak NC, Holmstrup ME (2023). A Comparison of Muscle Recruitment Across Three Straight-Legged, Hinge-Pattern Resistance Training Exercises. Int J Exerc Sci 16(4):12-22",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10124728/"
    }
@@ -6042,7 +6042,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Batbayar ve ark. 2015",
+    "short": "Batbayar et al. 2015",
     "cite": "Batbayar Y, Uga D, Nakazawa R, Sakamoto M (2015). Effect of various hand position widths on scapular stabilizing muscles during the push-up plus exercise in healthy people. J Phys Ther Sci 27(8):2573-2576",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4563317/"
    }
@@ -6127,12 +6127,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Lehman ve ark. 2004",
+    "short": "Lehman et al. 2004",
     "cite": "Lehman GJ, Buchan DD, Lundy A, Myers N, Nalborczyk A (2004). Variations in muscle activation levels during traditional latissimus dorsi weight training exercises: An experimental study. Dyn Med 3:4",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC449729/"
    },
    {
-    "short": "Padovan ve ark. 2025",
+    "short": "Padovan et al. 2025",
     "cite": "Padovan R, Ce E, Longo S, Tornatore G, Trentin C, Esposito F, Coratella G (2025) High-Density Surface Electromyography Excitation of Prime Movers in the Narrow vs. Wide Grip Seated Row Exercise. J Hum Kinet 104:71-",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13795292/"
    }
@@ -6226,12 +6226,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Campos ve ark. 2020",
+    "short": "Campos et al. 2020",
     "cite": "Campos YAC, Vianna JM, Guimaraes MP, Oliveira JLD, Hernandez-Mosqueira C, da Silva SF, Marchetti PH (2020). Different Shoulder Exercises Affect the Activation of Deltoid Portions in Resistance-Trained Individuals. J Hum Kinet 75:5-14",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7706677/"
    },
    {
-    "short": "Kim ve ark. 2026",
+    "short": "Kim et al. 2026",
     "cite": "Kim D, Woo J, Lee S, Jung J, Lee D, Hong J, Yu J, Kim J (2026). Effects of Mind-Muscle Connection on Muscle Activity During Machine-Based Shoulder Press in Untrained Individuals. J Clin Med 15(10):3925",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13207441/"
    }
@@ -6297,7 +6297,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Ebben ve ark. 2006",
+    "short": "Ebben et al. 2006",
     "cite": "Ebben WP, Leigh DH, Long N, Clewien R, Davies JA (2006). Electromyographical analysis of hamstring resistance training exercises. XXIV ISBS Symposium, Salzburg (conference proceedings)",
     "url": "https://ojs.ub.uni-konstanz.de/cpa/article/view/142/102"
    }
@@ -6341,7 +6341,7 @@
   ],
   "sources": [
    {
-    "short": "Jeon ve Jang 2020",
+    "short": "Jeon and Jang 2020",
     "cite": "Jeon IC, Jang JH (2020). Comparison of Tibialis Anterior Muscle Activity and Dorsiflexor Strength according to Toe Postures. J Musculoskelet Sci Technol 4(1):13-17",
     "url": "https://www.jkema.org/archive/view_article?pid=jkema-4-1-13"
    }
@@ -6350,7 +6350,7 @@
    "tibialis_anterior": {
     "pct": 54.53,
     "src": 0,
-    "what": "VARYANT: Jeon ve Jang 2020 Tablo 2 — oturarak (diz 90°) nötr ayak bileğinde dorsifleksiyon, ayak parmakları ekstansiyonda, 5 sn izometrik tutuş, elle aşağı direnç (dinamik tibialis raise değil); ortalama %MVIC, n=25 sağlıklı genç; SD 26,34; parmaklar fleksiyondayken 69,01 ± 15,46"
+    "what": "VARIANT: Jeon and Jang 2020 Table 2 — seated (knee 90°) dorsiflexion at a neutral ankle, toes extended, 5 s isometric hold against downward manual resistance (not a dynamic tibialis raise); mean %MVIC, n=25 healthy young adults; SD 26.34; with toes flexed 69.01 ± 15.46"
    }
   }
  },
@@ -6367,12 +6367,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Reinold ve ark. 2004",
+    "short": "Reinold et al. 2004",
     "cite": "Reinold MM, Wilk KE, Fleisig GS, Zheng N, Barrentine SW, Chmielewski T, Cody RC, Jameson GG, Andrews JR (2004). Electromyographic analysis of the rotator cuff and deltoid musculature during common shoulder external rotation exercises. J Orthop Sports Phys Ther 34(7):385-394",
     "url": "https://pubmed.ncbi.nlm.nih.gov/15296366/"
    },
    {
-    "short": "Soylu ve ark. 2025",
+    "short": "Soylu et al. 2025",
     "cite": "Soylu C, Atalay ES, Haksever B, Demir P, Seyhan S, Biyikli T (2025). Selective Activation of the Infraspinatus During External Rotation Exercises in Participants with Rounded Shoulder Posture: Comparison of Three Common Exercises and Muscle Architecture-Based Exercise. Medicina (Kaunas) 61(2):203",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11857205/"
    }
@@ -6422,17 +6422,17 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Boren ve ark. 2011",
+    "short": "Boren et al. 2011",
     "cite": "Boren K, Conrey C, Le Coguic J, Paprocki L, Voight M, Robinson TK (2011). Electromyographic analysis of gluteus medius and gluteus maximus during rehabilitation exercises. Int J Sports Phys Ther 6(3):206-223",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/"
    },
    {
-    "short": "McBeth ve ark. 2012",
+    "short": "McBeth et al. 2012",
     "cite": "McBeth JM, Earl-Boehm JE, Cobb SC, Huddleston WE (2012). Hip muscle activity during 3 side-lying hip-strengthening exercises in distance runners. J Athl Train 47(1):15-23",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3418110/"
    },
    {
-    "short": "Uebayashi ve ark. 2026",
+    "short": "Uebayashi et al. 2026",
     "cite": "Uebayashi K, Okubo Y, Akasaka K, Adachi G, Oshikawa T, Matsunaga N, Kaneoka K (2026). Muscle activity of deep hip muscles across joint positions and elevation phases during side-lying hip abduction. PeerJ 14:e21536",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13353230/"
    }
@@ -6503,7 +6503,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Konrad ve ark. 2001",
+    "short": "Konrad et al. 2001",
     "cite": "Konrad P, Schmitz K, Denner A (2001). Neuromuscular evaluation of trunk-training exercises. J Athl Train 36(2):109-118",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC155519/"
    }
@@ -6535,27 +6535,27 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Youdas ve ark. 2014",
+    "short": "Youdas et al. 2014",
     "cite": "Youdas JW, Boor MMP, Darfler AL, Koenig MK, Mills KM, Hollman JH (2014). Surface electromyographic analysis of core trunk and hip muscles during selected rehabilitation exercises in the side-bridge to neutral spine position. Sports Health 6(5):416-421",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4137676/"
    },
    {
-    "short": "Boren ve ark. 2011",
+    "short": "Boren et al. 2011",
     "cite": "Boren K, Conrey C, Le Coguic J, Paprocki L, Voight M, Robinson TK (2011). Electromyographic analysis of gluteus medius and gluteus maximus during rehabilitation exercises. Int J Sports Phys Ther 6(3):206-223",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/"
    },
    {
-    "short": "Escamilla ve ark. 2016",
+    "short": "Escamilla et al. 2016",
     "cite": "Escamilla RF, Lewis C, Pecson A, Imamura R, Andrews JR (2016). Muscle Activation Among Supine, Prone, and Side Position Exercises With and Without a Swiss Ball. Sports Health 8(4):372-379",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4922527/"
    },
    {
-    "short": "Khosrokiani ve ark. 2022",
+    "short": "Khosrokiani et al. 2022",
     "cite": "Khosrokiani Z, Letafatkar A, Sheikhi B, Thomas AC, Aghaie-Ataabadi P, Hedayati MT (2022). Hip and Core Muscle Activation During High-Load Core Stabilization Exercises. Sports Health 14(3):415-424",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9112702/"
    },
    {
-    "short": "Kinney ve ark. 2020",
+    "short": "Kinney et al. 2020",
     "cite": "Kinney AL, Hummer E, Ranganathan P, et al. (2020). Surface Electromyography of the Internal and External Oblique Muscles During Isometric Tasks Targeting the Lateral Trunk. J Sport Rehabil 30(2):255-260 (n=63)",
     "url": "https://pubmed.ncbi.nlm.nih.gov/32369764/"
    }
@@ -6604,13 +6604,13 @@
     "pct": 5.6,
     "sd": 5,
     "src": 0,
-    "what": "rectus abdominis — trunk-elevated side support (TESS); right-side muscle non-weight-bearing (up); peak %MVIC [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "rectus abdominis — trunk-elevated side support (TESS); right-side muscle non-weight-bearing (up); peak %MVIC [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    },
    "rectus_abdominis_lower": {
     "pct": 5.6,
     "sd": 5,
     "src": 0,
-    "what": "rectus abdominis — trunk-elevated side support (TESS); right-side muscle non-weight-bearing (up); peak %MVIC [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "rectus abdominis — trunk-elevated side support (TESS); right-side muscle non-weight-bearing (up); peak %MVIC [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    }
   },
   "targets": [
@@ -6682,7 +6682,7 @@
   },
   "sources": [
    {
-    "short": "Fenwick ve ark. 2009",
+    "short": "Fenwick et al. 2009",
     "cite": "Fenwick CMJ, Brown SHM, McGill SM (2009) Comparison of different rowing exercises: trunk muscle activation and lumbar spine motion, load, and stiffness. J Strength Cond Res 23(2):350-358",
     "url": "https://doi.org/10.1519/JSC.0b013e3181942019"
    }
@@ -6739,12 +6739,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Distefano ve ark. 2009",
+    "short": "Distefano et al. 2009",
     "cite": "Distefano LJ, Blackburn JT, Marshall SW, Padua DA (2009). Gluteal muscle activation during common therapeutic exercises. J Orthop Sports Phys Ther 39(7):532-540",
     "url": "https://pubmed.ncbi.nlm.nih.gov/19574661/"
    },
    {
-    "short": "Mo ve ark. 2023",
+    "short": "Mo et al. 2023",
     "cite": "Mo RCY, Ngai DCW, Ng CCM, Sin KHS, Luk JTC, Ho IMK (2023). Effects of loading positions on the activation of trunk and hip muscles during flywheel and dumbbell single-leg Romanian deadlift exercises. Front Physiol 14:1264604",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10716453/"
    }
@@ -6851,12 +6851,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Luciano ve ark. 2020",
+    "short": "Luciano et al. 2020",
     "cite": "Luciano F, Zilianti C, Perini L, Guzzardella A, Pavei G (2020). Rectus abdominis activity, but not femoris, is similar in different core training exercises: a statistical parametric mapping analysis. J Electromyogr Kinesiol 52:102424",
     "url": "https://pubmed.ncbi.nlm.nih.gov/32408092/"
    },
    {
-    "short": "Escamilla ve ark. 2006",
+    "short": "Escamilla et al. 2006",
     "cite": "Escamilla RF, McTaggart MS, Fricklas EJ, DeWitt R, Kelleher P, Taylor MK, Hreljac A, Moorman CT (2006). An electromyographic analysis of commercial and common abdominal exercises: implications for rehabilitation and training. J Orthop Sports Phys Ther 36(2):45-57",
     "url": "https://pubmed.ncbi.nlm.nih.gov/16494072/"
    }
@@ -7007,7 +7007,7 @@
   },
   "sources": [
    {
-    "short": "Morin ve ark. 2015",
+    "short": "Morin et al. 2015",
     "cite": "Morin JB, Gimenez P, Edouard P, Arnal P, Jimenez-Reyes P, Samozino P, Brughelli M, Mendiguchia J (2015) Sprint Acceleration Mechanics: The Major Role of Hamstrings in Horizontal Force Production. Front Physiol 6:404",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4689850/"
    }
@@ -7043,7 +7043,7 @@
   ],
   "sources": [
    {
-    "short": "Baldim ve ark. 2024",
+    "short": "Baldim et al. 2024",
     "cite": "Baldim I, Miguel MS, Spinoso DH (2024). Electromyographic activity of the ankle and foot during functional exercises and traditional exercises. J Bodyw Mov Ther 40:862-867",
     "url": "https://pubmed.ncbi.nlm.nih.gov/39593687/"
    }
@@ -7052,7 +7052,7 @@
    "gastrocnemius_medial": {
     "pct": 57.27,
     "src": 0,
-    "what": "Baldim 2024 Tablo 1 — ayakta ('orthostatic') plantar fleksiyon, gövde dik, ek yük belirtilmemiş (vücut ağırlığı varsayılır), 3 sn yukarı/3 sn aşağı, 3 tekrar; ortalama doğrusal zarf / MVIC (elle direnç), n=30 sağlıklı kadın; SD 20,19; tek/çift bacak belirtilmemiş; değer ön baskıdan (rs-3851380); soleus ölçülmedi"
+    "what": "Baldim 2024 Table 1 — standing ('orthostatic') plantar flexion, trunk upright, added load not specified (body weight assumed), 3 s up/3 s down, 3 reps; mean linear envelope / MVIC (manual resistance), n=30 healthy women; SD 20.19; single or double leg not specified; value from the preprint (rs-3851380); soleus not measured"
    }
   }
  },
@@ -7069,7 +7069,7 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Boren ve ark. 2011",
+    "short": "Boren et al. 2011",
     "cite": "Boren K, Conrey C, Le Coguic J, Paprocki L, Voight M, Robinson TK (2011). Electromyographic analysis of gluteus medius and gluteus maximus during rehabilitation exercises. Int J Sports Phys Ther 6(3):206-223",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/"
    },
@@ -7161,7 +7161,7 @@
   ],
   "sources": [
    {
-    "short": "Oshikawa ve ark. 2020",
+    "short": "Oshikawa et al. 2020",
     "cite": "Oshikawa T, Adachi G, Akuzawa H, Okubo Y, Kaneoka K (2020). Electromyographic analysis of abdominal muscles during abdominal bracing and hollowing among six different positions. J Phys Fitness Sports Med 9(4):157-163",
     "url": "https://doi.org/10.7600/jpfsm.9.157"
    }
@@ -7170,7 +7170,7 @@
    "transversus_abdominis": {
     "pct": 107.8,
     "src": 0,
-    "what": "Abdominal hollowing (karnı içe çekme, 5 sn, göbeği omurgaya çek), AYAKTA duruş, 13 sağlıklı genç erkek, ince tel (intramusküler) EMG, ortalama %MVIC; altı pozisyonun en yüksek TrA değeri. %100 üstü: referans MVIC ayakta abdominal bracing ile alındı"
+    "what": "Abdominal hollowing (drawing the abdomen in, 5 s, navel toward the spine), STANDING, 13 healthy young men, fine-wire (intramuscular) EMG, mean %MVIC; highest TrA value of six positions. Above 100%: the reference MVIC was taken during abdominal bracing while standing"
    }
   }
  },
@@ -7214,7 +7214,7 @@
   },
   "sources": [
    {
-    "short": "Muyor ve ark. 2022",
+    "short": "Muyor et al. 2022",
     "cite": "Muyor JM, López-Miñarro PA, Alacid F (2022). Comparison of Electromyographic Activity during Barbell Pullover and Straight Arm Pulldown Exercises. Appl Sci 12(21):11138",
     "url": "https://www.mdpi.com/2076-3417/12/21/11138"
    }
@@ -7232,13 +7232,13 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Ellestad ve ark. 2024",
+    "short": "Ellestad et al. 2024",
     "cite": "Ellestad SH, Holcomb TP, Swiergol AM, Holmstrup ME, Dicus JR (2024). The quantification of muscle activation during the loaded carry movement pattern. Int J Exerc Sci 17(1):480-490",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11042841/"
    },
    {
-    "short": "McGill ve ark. 2009",
-    "cite": "McGill SM, McDermott A, Fenwick CM (2009). Comparison of different strongman events: trunk muscle activation and lumbar spine motion, load, and stiffness. J Strength Cond Res 23(4):1148-1161 (n=3 strongman yarışmacısı)",
+    "short": "McGill et al. 2009",
+    "cite": "McGill SM, McDermott A, Fenwick CM (2009). Comparison of different strongman events: trunk muscle activation and lumbar spine motion, load, and stiffness. J Strength Cond Res 23(4):1148-1161 (n=3 strongman competitors)",
     "url": "https://doi.org/10.1519/JSC.0b013e318198f8f7"
    }
   ],
@@ -7246,7 +7246,7 @@
    "iliocostalis": {
     "pct": 77.4,
     "src": 1,
-    "what": "lomber erektör spina (longissimus+iliocostalis tek elektrot, L3; iki kasa aynalandı) sol (karşı taraf) — sağ el suitcase carry, 36,9 kg, n=3 strongman; ortalama TEPE, izometrik MVC'ye göre; sağ 44,1"
+    "what": "left (contralateral) lumbar erector spinae (longissimus+iliocostalis, one electrode, L3; assigned to both muscles) — right-hand suitcase carry, 36.9 kg, n=3 strongman competitors; average PEAK, normalized to isometric MVC; right side 44.1"
    },
    "internal_oblique": {
     "pct": 62.6,
@@ -7276,12 +7276,12 @@
    "rectus_abdominis_upper": {
     "pct": 18.9,
     "src": 0,
-    "what": "rectus abdominis, left (contralateral) — suitcase carry, right hand 25.3 kg; mean RMS, %MVIC; SEM 2.9; ipsilateral (right) side 7.5 [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "rectus abdominis, left (contralateral) — suitcase carry, right hand 25.3 kg; mean RMS, %MVIC; SEM 2.9; ipsilateral (right) side 7.5 [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    },
    "rectus_abdominis_lower": {
     "pct": 18.9,
     "src": 0,
-    "what": "rectus abdominis, left (contralateral) — suitcase carry, right hand 25.3 kg; mean RMS, %MVIC; SEM 2.9; ipsilateral (right) side 7.5 [tek elektrotla tüm kas için ölçüldü; üst ve alt karına aynı değer]"
+    "what": "rectus abdominis, left (contralateral) — suitcase carry, right hand 25.3 kg; mean RMS, %MVIC; SEM 2.9; ipsilateral (right) side 7.5 [whole muscle measured with one electrode; same value assigned to upper and lower abs]"
    }
   },
   "targets": [
@@ -7345,12 +7345,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Neto ve ark. 2020",
+    "short": "Neto et al. 2020",
     "cite": "Neto WK, Soares EG, Vieira TL, et al. (2020). Gluteus maximus activation during common strength and hypertrophy exercises: a systematic review. J Sports Sci Med 19(1):195-203",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7039033/"
    },
    {
-    "short": "Hanen ve ark. 2025",
+    "short": "Hanen et al. 2025",
     "cite": "Hanen NC, Ben Mansour K, Ertel GN, Duchene Y, Gauchard GC (2025). Biomechanical analysis of conventional and sumo deadlift. Front Bioeng Biotechnol 13:1597209",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12148905/"
    }
@@ -7359,7 +7359,7 @@
    "longissimus": {
     "pct": 74.7,
     "src": 1,
-    "what": "Erector spinae lumbar (L3) — 85% 1RM, peak normalized EMG; value is MEDIAN (IQR in sd field is NOT SD) — phase 1; IQR 27.9 [tek elektrot; iki kasa aynı değer]"
+    "what": "Erector spinae lumbar (L3) — 85% 1RM, peak normalized EMG; value is MEDIAN (IQR in sd field is NOT SD) — phase 1; IQR 27.9 [one electrode; same value assigned to both muscles]"
    },
    "adductor_magnus_adductor": {
     "pct": 72.3,
@@ -7380,7 +7380,7 @@
    "iliocostalis": {
     "pct": 74.7,
     "src": 1,
-    "what": "Erector spinae lumbar (L3) — 85% 1RM, peak normalized EMG; value is MEDIAN (IQR in sd field is NOT SD) — phase 1; IQR 27.9 [tek elektrot; iki kasa aynı değer]"
+    "what": "Erector spinae lumbar (L3) — 85% 1RM, peak normalized EMG; value is MEDIAN (IQR in sd field is NOT SD) — phase 1; IQR 27.9 [one electrode; same value assigned to both muscles]"
    }
   },
   "targets": [
@@ -7479,7 +7479,7 @@
   },
   "sources": [
    {
-    "short": "Fenwick ve ark. 2009",
+    "short": "Fenwick et al. 2009",
     "cite": "Fenwick CMJ, Brown SHM, McGill SM (2009) Comparison of different rowing exercises: trunk muscle activation and lumbar spine motion, load, and stiffness. J Strength Cond Res 23(2):350-358",
     "url": "https://doi.org/10.1519/JSC.0b013e3181942019"
    }
@@ -7504,7 +7504,7 @@
   ],
   "sources": [
    {
-    "short": "Baldim ve ark. 2024",
+    "short": "Baldim et al. 2024",
     "cite": "Baldim I, Miguel MS, Spinoso DH (2024). Electromyographic activity of the ankle and foot during functional exercises and traditional exercises. J Bodyw Mov Ther 40:862-867",
     "url": "https://pubmed.ncbi.nlm.nih.gov/39593687/"
    }
@@ -7513,7 +7513,7 @@
    "tibialis_anterior": {
     "pct": 49.84,
     "src": 0,
-    "what": "VARYANT: Baldim 2024 Tablo 1 — elastik bantla dorsifleksiyon (sırtüstü, diz düz, bant ön ayağın üstünde; 3 sn/3 sn, 3 tekrar), ayakta duvara yaslı tibialis raise değil; ortalama doğrusal zarf / MVIC, n=30 sağlıklı kadın; SD 13,49; bant direnci belirtilmemiş; değer ön baskıdan (rs-3851380)"
+    "what": "VARIANT: Baldim 2024 Table 1 — dorsiflexion with an elastic band (supine, knee straight, band over the forefoot; 3 s/3 s, 3 reps), not a standing tibialis raise against a wall; mean linear envelope / MVIC, n=30 healthy women; SD 13.49; band resistance not specified; value from the preprint (rs-3851380)"
    }
   }
  },
@@ -7550,7 +7550,7 @@
   },
   "sources": [
    {
-    "short": "Villalba ve ark. 2024",
+    "short": "Villalba et al. 2024",
     "cite": "Villalba MM, Fujita RA, Iossi Junior C, Gomes MM (2024) Forearm Position Influences Triceps Brachii Activation During Triceps Push-Down Exercise. Int J Strength Cond 4(1)",
     "url": "https://journal.iusca.org/index.php/Journal/article/view/250"
    }
@@ -7568,12 +7568,12 @@
   "basis": "emg",
   "sources": [
    {
-    "short": "Boren ve ark. 2011",
+    "short": "Boren et al. 2011",
     "cite": "Boren K, Conrey C, Le Coguic J, Paprocki L, Voight M, Robinson TK (2011). Electromyographic analysis of gluteus medius and gluteus maximus during rehabilitation exercises. Int J Sports Phys Ther 6(3):206-223",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064/"
    },
    {
-    "short": "Stastny ve ark. 2015",
+    "short": "Stastny et al. 2015",
     "cite": "Stastny P, Lehnert M, Zaatar AM, Svoboda Z, Xaverova Z (2015). Does the Dumbbell-Carrying Position Change the Muscle Activity in Split Squats and Walking Lunges? J Strength Cond Res 29(11):3177-3187",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4640053/"
    },
@@ -7716,7 +7716,7 @@
   },
   "sources": [
    {
-    "short": "Padovan ve ark. 2025",
+    "short": "Padovan et al. 2025",
     "cite": "Padovan R, Ce E, Longo S, Tornatore G, Trentin C, Esposito F, Coratella G (2025) High-Density Surface Electromyography Excitation of Prime Movers in the Narrow vs. Wide Grip Seated Row Exercise. J Hum Kinet 104:71-",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13795292/"
    }

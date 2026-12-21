@@ -4,7 +4,7 @@ import catalog from '../data/exercises.json';
 import muscleData from '../data/muscles.json';
 
 const KEYS = ['gluteus_maximus', 'vastus_lateralis', 'biceps_brachii_long'];
-const src = [{ short: 'Park ve ark. 2026', cite: 'Park JH et al. (2026). Back squat.', url: 'https://example.org/p' }];
+const src = [{ short: 'Park et al. 2026', cite: 'Park JH et al. (2026). Back squat.', url: 'https://example.org/p' }];
 const ok = () => ({
   back_squat: { en: 'Barbell Back Squat', tr: 'Squat', pattern: 'squat', params: { load: 'barbell', stance: 'shoulder' }, basis: 'emg', sources: structuredClone(src),
     emg: { vastus_lateralis: { pct: 94.9, sd: 47.8, src: 0, what: 'VL' }, gluteus_maximus: { pct: 40, src: 0, what: 'GM' } }, targets: ['vastus_lateralis'] },
@@ -92,7 +92,7 @@ describe('rankExercises', () => {
     expect(r.map((e) => [e.id, e.pct])).toEqual([['back_squat', 94.9], ['leg_press', null]]);
   });
   it('carries the measurement details for the row', () => {
-    expect(rankExercises('vastus_lateralis', ok())[0]).toMatchObject({ pct: 94.9, sd: 47.8, source: 'Park ve ark. 2026' });
+    expect(rankExercises('vastus_lateralis', ok())[0]).toMatchObject({ pct: 94.9, sd: 47.8, source: 'Park et al. 2026' });
   });
   it('the lateral deltoid list puts a lateral raise near the top, not the upright row first', () => {
     // Sıra ölçülen %MVIC'e göre: Y-raise (Reinold 2007, %63) kablolu yan açışın (%55) önüne geçebilir.
@@ -108,11 +108,11 @@ describe('rankExercises', () => {
 describe('exerciseRows', () => {
   it('numbers rows from 1, hides the Turkish name when it equals the English one and keeps the measurement', () => {
     const rows = exerciseRows([
-      { id: 'a', en: 'Back Squat', tr: 'Squat', pct: 94.9, sd: 47.8, approx: false, source: 'Park ve ark. 2026', what: 'VL' },
+      { id: 'a', en: 'Back Squat', tr: 'Squat', pct: 94.9, sd: 47.8, approx: false, source: 'Park et al. 2026', what: 'VL' },
       { id: 'b', en: 'Leg press', tr: 'leg Press', pct: null },
     ]);
     expect(rows).toEqual([
-      { n: 1, id: 'a', en: 'Back Squat', tr: 'Squat', pct: 94.9, sd: 47.8, approx: false, source: 'Park ve ark. 2026', what: 'VL' },
+      { n: 1, id: 'a', en: 'Back Squat', tr: 'Squat', pct: 94.9, sd: 47.8, approx: false, source: 'Park et al. 2026', what: 'VL' },
       { n: 2, id: 'b', en: 'Leg press', tr: null, pct: null },
     ]);
   });
