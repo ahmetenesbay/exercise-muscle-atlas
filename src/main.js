@@ -185,6 +185,16 @@ try {
     if (selectionChanged && s.selected && !wideQuery.matches && !s.playing) scene.focus(s.selected);
   });
 
+  // Links to an exercise or a muscle: ?exercise=barbell_back_squat, ?muscle=gluteus_maximus. One frame later, after the first layout.
+  requestAnimationFrame(() => {
+    const link = new URLSearchParams(location.search);
+    if (Object.hasOwn(catalog, link.get('exercise') ?? '')) state.play(link.get('exercise'));
+    else if (Object.hasOwn(content, link.get('muscle') ?? '')) {
+      state.reveal(link.get('muscle'));
+      scene.focus(link.get('muscle'));
+    }
+  });
+
   // Recompute the area covered by the panel: when the selection, window size or orientation changes.
   function applyLayout() {
     const exOpen = !$('exercises').hidden;

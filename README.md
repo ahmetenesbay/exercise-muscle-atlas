@@ -4,7 +4,7 @@ A 3D anatomy model for the browser that also performs gym exercises. Click a mus
 
 The activation numbers come from published EMG studies, and each one links to its paper. Where I found no usable measurement, the app says so and shows no number.
 
-**[Open the live version](https://claude.ai/artifact/HjMx3UN7B3iuk4V4AxtyTe)**
+**[Open the live version](https://ahmetenesbay.github.io/exercise-muscle-atlas/)**
 
 ![Barbell back squat at the bottom position, with the activation panel open](docs/images/squat.jpg)
 
@@ -65,6 +65,40 @@ npm run dev
 
 With the development server running, `/?qa=barbell_back_squat&t=0,0.5` renders an exercise from six angles at the chosen points in the rep. Add `&fit=body` to frame the body without the equipment.
 
+### Linking to an exercise or a muscle
+
+Add `?exercise=` or `?muscle=` with an id from [`src/data/`](src/data): [`?exercise=lat_pulldown`](https://ahmetenesbay.github.io/exercise-muscle-atlas/?exercise=lat_pulldown), [`?muscle=gluteus_maximus`](https://ahmetenesbay.github.io/exercise-muscle-atlas/?muscle=gluteus_maximus).
+
+## Using it from an AI assistant
+
+The repository includes an [MCP](https://modelcontextprotocol.io) server, so an assistant can look up the atlas and answer with the published values and their sources. It runs on your computer, works offline and only needs Node.js; there is nothing to install after cloning.
+
+Claude Code:
+
+```sh
+claude mcp add muscle-atlas -- node /path/to/exercise-muscle-atlas/mcp/server.mjs
+```
+
+Other clients that run local MCP servers usually take this configuration:
+
+```json
+{
+  "mcpServers": {
+    "muscle-atlas": {
+      "command": "node",
+      "args": ["/path/to/exercise-muscle-atlas/mcp/server.mjs"]
+    }
+  }
+}
+```
+
+| Tool | Answers |
+|---|---|
+| `exercises_for_muscle` | "Which bodyweight exercises work the lats?" |
+| `exercise_details` | "What does a front squat train, and which study says so?" |
+| `list_exercises` | "Which kettlebell exercises are there?" |
+| `list_muscles` | "What is in the rotator cuff?" |
+
 ## How it works
 
 The app is plain JavaScript with [three.js](https://threejs.org), built with Vite.
@@ -80,6 +114,7 @@ src/data/       exercises, sources and muscle descriptions
 src/motion/     skeleton, poses, movement patterns, equipment
 src/ui/         panels, search and playback controls
 src/tests/      app and movement tests
+mcp/            the MCP server for AI assistants
 tools/          model build, collision scan and their tests
 public/model/   the generated 3D model
 ```

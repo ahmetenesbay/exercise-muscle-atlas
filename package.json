@@ -5,10 +5,14 @@
   "description": "3D muscle atlas with animated exercises and published EMG values",
   "license": "CC-BY-SA-4.0",
   "type": "module",
+  "bin": {
+    "exercise-muscle-atlas": "mcp/server.mjs"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "mcp": "node mcp/server.mjs",
     "test": "vitest run",
     "build:model": "node tools/build-model.mjs",
     "check:content": "node tools/check-content.mjs"
