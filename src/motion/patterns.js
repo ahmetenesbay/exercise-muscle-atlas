@@ -12,7 +12,7 @@ import { CRATE_RUBBER } from './props.js';
 import { samplePose } from './pose.js';
 import { addEquipment, MACHINE_OF, seatMachinePads, seatFixedPads } from './equipment.js';
 import { rigidify } from './rigid.js';
-import { plantFeet, FEET_MOVE, clearFloor, keepKnees } from './plant.js';
+import { plantFeet, FEET_MOVE, clearFloor, keepKnees, holdFeet, liftSwing } from './plant.js';
 import { clearBody } from './clear-body.js';
 import { fk } from './fk.js';
 
@@ -157,7 +157,8 @@ export const PATTERNS = Object.fromEntries(Object.entries(RAW).map(([name, fn]) 
   const made = fn(params, id);
   const work = workingLimbs(made);
   const raw = addEquipment(withMat(work ? { ...made, work } : made), id);
-  const m = fitHands(raw, id);
+  // Feet standing on the floor stay put (plant.js holdFeet); before the arms are solved, since the body may shift for it.
+  const m = holdFeet(fitHands(raw, id));
   // Rigid equipment (bar width, machine arm) is corrected to the grip points after the hand poses settle.
   const rigid = rigidify(m, raw, MACHINE_OF[id], handFitter(raw, id));
   // Planted feet do not slide (except exercises where foot movement is part of the pattern).
@@ -173,10 +174,10 @@ export const PATTERNS = Object.fromEntries(Object.entries(RAW).map(([name, fn]) 
   return finish({ ...out, keys }, id);
 }]));
 /**
- * Last step: on the knees the knees stay on the mat and the feet above the floor (plant.js); arms and hand-held load stay outside the body
+ * Last step: on the knees the knees stay on the mat, the feet above the floor, a limb leaving the floor is lifted off it (plant.js); arms and hand-held load stay outside the body
  * (clear-body.js; machines excluded); the machine's back / chest pad rests against the body (equipment.js).
  */
-const finish = (m, id) => { const f = seatFixedPads(barBlocks(clearFloor(keepKnees(m)))); return clearBody(MACHINE_OF[id] ? seatMachinePads(f) : f); };
+const finish = (m, id) => { const f = seatFixedPads(barBlocks(liftSwing(clearFloor(keepKnees(m))))); return clearBody(MACHINE_OF[id] ? seatMachinePads(f) : f); };
 
 /** Large plate of the Olympic bar: radius and distance from the bar centre (m; props.js barbell). */
 const PLATE_R = 0.225, PLATE_X = 0.723;

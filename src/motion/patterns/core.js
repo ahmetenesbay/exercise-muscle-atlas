@@ -3,7 +3,9 @@ import * as THREE from 'three';
 import { fk } from '../fk.js';
 import { HEAD_GEAR, HEAD_PLATE, STRAP } from '../head-gear.js';
 import { gripFrom, ropeHold, gripPoint } from '../hands.js';
-import { handPoints } from '../hulls.js';
+import { handPoints, hullPoints } from '../hulls.js';
+import { limbTo } from '../plant.js';
+import { quat } from '../pose.js';
 import { envelopeWorst } from '../envelope.js';
 import {
   buildPose, place, dir, legDir, legs, leg, straightLeg, bothArms, pair, W, reach, straight, ARMS, lift, hold, CAM,
@@ -62,8 +64,8 @@ function clasp(body, mid, poles) {
 }
 const NECK_CAM = { azimuth: 70, elevation: 10, distance: 2.6, height: 0.9 };
 const bodyLegs = (foot = [15, 0, 0]) => ({ L: { thigh: dir(0, 3, 'L'), shin: dir(0, 3, 'L'), frame: 'body', footLocal: foot }, R: { thigh: dir(0, 3, 'R'), shin: dir(0, 3, 'R'), frame: 'body', footLocal: foot } });
-/** Kneeling legs; the instep / toes are laid onto the mat after the pattern is built (plant.js clearFloor). */
-const kneeling = (thighFwd = 0) => ({ L: { thigh: dir(thighFwd, 6, 'L'), shin: dir(-90, 3, 'L'), footLocal: [40, 0, 0] }, R: { thigh: dir(thighFwd, 6, 'R'), shin: dir(-90, 3, 'R'), footLocal: [40, 0, 0] } });
+/** Kneeling legs (legDir: the knees stay the same distance apart as the thighs lean); the instep / toes are laid onto the mat after the pattern is built (plant.js clearFloor). */
+const kneeling = (thighFwd = 0) => ({ L: { thigh: legDir(thighFwd, 6, 'L'), shin: dir(-90, 3, 'L'), footLocal: [40, 0, 0] }, R: { thigh: legDir(thighFwd, 6, 'R'), shin: dir(-90, 3, 'R'), footLocal: [40, 0, 0] } });
 /** Quadruped (hands and knees on the floor). */
 /**
  * Quadruped: hands (wrist joint 6 cm) and knees (KNEE_PAD) on the mat. The torso's forward tilt is solved so both touch the floor: with a
@@ -78,8 +80,10 @@ const quadruped = (spec) => {
   };
   const p = at(solve(gap, 60, 100));
   const F = fk(p);
-  const low = Math.min(kneePad(F, 'L').y, kneePad(F, 'R').y), sh = Math.min(F.pos.shin_L.y, F.pos.shin_R.y);
-  return place(p, { at: ['shin_L', 'shin_R'], y: sh - low + TOE_Y, z: 0 });
+  // Seated from the knee(s) on the mat: with the midpoint of both the raised knee pushed the body 21 cm over the supporting hand and knee (bird dog).
+  const y = { L: kneePad(F, 'L').y, R: kneePad(F, 'R').y }, low = Math.min(y.L, y.R);
+  const down = ['L', 'R'].filter((s) => y[s] < low + 0.02).map((s) => `shin_${s}`);
+  return place(p, { at: down, y: Math.min(...down.map((j) => F.pos[j].y)) - low + TOE_Y, z: 0 });
 };
 
 const D2R = Math.PI / 180;
@@ -131,18 +135,51 @@ function hipLift() {
   // Top point: side plank (edge of the bottom foot on the mat, from its lowest point).
   const tilt0 = solve((t) => hullLow(fk(bridge(t, 0, 0)), 'foot_R', FOOT_HULL) - TOE_Y, 0, 30);
   const top = bridge(tilt0, 0, 0);
-  const T = fk(top).pos, elbow = T.forearm_R, foot = T.foot_R; // elbow and foot stay put
+  // Elbow and foot stay put. The stiff foot rolls on its edge with the leg: halfway between the ankle and the edge on the mat is held, so neither
+  // the contact slides nor the upper foot swings (holding the ankle alone slid the edge 1.5 cm).
+  const Ft = fk(top), elbow = Ft.pos.forearm_R, sole = hullPoints(Ft, 'foot_R', FOOT_HULL);
+  const edge = sole.reduce((m, p, i) => (p.y < sole[m].y ? i : m), 0);
+  const midX = (F) => (hullPoints(F, 'foot_R', FOOT_HULL)[edge].x + F.pos.foot_R.x) / 2;
   // Bottom / in-between point: leg angle `tilt`; the waist bend brings the ankle down to the floor, the upper arm angle keeps the foot in place.
   const at = (tilt) => {
     const fit = (lean) => {
       const bend = solve((b) => hullLow(fk(pin(bridge(tilt, b, lean), 'forearm_R', elbow)), 'foot_R', FOOT_HULL) - TOE_Y, -45, 15);
       return pin(bridge(tilt, bend, lean), 'forearm_R', elbow);
     };
-    return fit(solve((l) => fk(fit(l)).pos.foot_R.x - foot.x, -30, 30));
+    return fit(solve((l) => midX(fk(fit(l))) - midX(Ft), -30, 30));
   };
   const low = at(HIP_LIFT_LOW), mid = at((HIP_LIFT_LOW + tilt0) / 2);
   return { keys: [low, mid, top, mid], effort: lift(0.25), camera: { azimuth: 5, elevation: 15, distance: 3.4, height: 0.45 }, props: [], hands };
 }
+/** Walking on the spot: stride (m, way of the foot on the floor), share of the cycle on the floor, foot lift, heel rise at toe-off (°), foot out from the midline. */
+const GAIT = { stride: 0.4, stance: 0.6, lift: 0.07, heel: 28, out: 0.11, samples: 24 };
+/**
+ * One walking cycle as on a treadmill (constant speed, spin keys): left foot lands in front at phase 0, right half a cycle later. On the floor a foot goes
+ * back with the belt, the heel rises at the end; then it swings forward above the floor. The hips are highest over the standing leg. There used
+ * to be two poses with both feet always on the floor: the front foot was dragged forward 49 cm (test: foot-slip.test.js).
+ */
+function gait(body) {
+  const { stride, stance, lift: up, heel, out, samples } = GAIT, smooth = (t) => t * t * (3 - 2 * t);
+  const F = fk({ ...body, plant: null }), hip = (F.pos.thigh_L.y + F.pos.thigh_R.y) / 2, hipZ = F.pos.thigh_L.z;
+  // Contact point: the one that is lowest with the heel raised (ball of the foot).
+  const sole = (q) => hullPoints({ pos: { foot_L: new THREE.Vector3() }, quat: { foot_L: q } }, 'foot_L', FOOT_HULL);
+  const raised = sole(quat([heel, 0, 0])), ball = raised.reduce((m, p, i) => (p.y < raised[m].y ? i : m), 0), flat = sole(quat([0, 0, 0]))[ball].z;
+  return Array.from({ length: samples }, (_, i) => {
+    const p = i / samples;
+    const y = 0.845 - 0.01 * Math.cos(4 * Math.PI * (p - 0.03));
+    let pose = { ...body, plant: null, root: { ...body.root, pos: [0, y - hip, -hipZ] } };
+    for (const [s, side, at] of [['L', 1, p], ['R', -1, (p + 0.5) % 1]]) {
+      const u = at / stance, w = (at - stance) / (1 - stance), down = u < 1;
+      const pitch = down ? heel * smooth(Math.max(0, (u - 0.7) / 0.3)) : heel * (1 - smooth(Math.min(1, w / 0.8)));
+      const z = down ? stride * (0.5 - u) : stride * (smooth(w) - 0.5);
+      const q = quat([pitch, side * 8, 0]), pts = sole(q);
+      const rise = 0.002 + (down ? 0 : up * Math.sin(Math.PI * w)) - Math.min(...pts.map((v) => v.y));
+      pose = limbTo(pose, 'foot', s, new THREE.Vector3(side * out, rise, z + flat - pts[ball].z), q);
+    }
+    return { ...pose, spin: true };
+  });
+}
+
 /** Torso rotation to each side (degrees, lumbar + thoracic): left +38°, right -38°. */
 const TORSO_TURN = 38;
 /**
@@ -283,7 +320,7 @@ export const CORE = {
       // cannot be moved (no bones in the belly: model limit); what shows is the torso pose (review stomach_vacuum #1, 2026-12-19: the three phases
       // looked the same). Neck slightly extended: head in line with the spine, eyes on the floor (before, the head drooped below the shoulder line, #2).
       const head = { neck: [-20, 0, 0], head: [-6, 0, 0] };
-      return { keys: [quadruped({ axial: head }), quadruped({ axial: { spine: [14, 0, 0], chest: [10, 0, 0], ...head } })], effort: hold(0.5), camera: CAM.floor, props: [] };
+      return { keys: [quadruped({ axial: head }), quadruped({ axial: { spine: [14, 0, 0], chest: [10, 0, 0], ...head } })], effort: hold(0.5), camera: CAM.floor, props: [], plantHands: true };
     }
     // Forearm plank: static hold. Elbows under the shoulders, forearms parallel on the mat (slightly inward), palms down;
     // body straight from shoulder to heel, toes on the floor. Torso tilt is solved so the toe tip (lowest point of the foot, FOOT_HULL) is on the mat;
@@ -432,17 +469,16 @@ export const CORE = {
 
   carry(params = {}, id = '') {
     // Walking: steps in turn; arms carry the load at the sides.
-    const step = (a, b) => ({ [a]: leg(22, -2, a), [b]: leg(-18, -30, b, { foot: [25, 0, 0] }) });
     const arms = bothArms(ARMS.side);
     if (id === 'plate_pinch') {
       const mk = (p) => stand({ arms, axial: { pelvis: [p, 0, 0] } });
       return { keys: [mk(2), mk(3)], effort: hold(0.6), camera: CAM.front, props: [{ type: 'plate', attach: 'hand_L' }, { type: 'plate', attach: 'hand_R' }] };
     }
     const lean = params.unilateral ? { pelvis: [2, 0, 4], chest: [0, 0, 3] } : { pelvis: [2, 0, 0] };
-    const mk = (a, b) => buildPose({ axial: lean, arms, legs: step(a, b) });
+    const body = buildPose({ axial: lean, arms, legs: { L: leg(20, -10, 'L'), R: leg(20, -10, 'R') } });
     const props = params.unilateral ? [{ type: 'dumbbell', attach: 'hand_R' }] : [{ type: 'dumbbell', attach: 'hand_L' }, { type: 'dumbbell', attach: 'hand_R' }];
     // Neutral grip: palms face the torso, dumbbell handle points forward (not sideways).
-    return { keys: [mk('L', 'R'), mk('R', 'L')], effort: hold(0.7), camera: CAM.side, props, palmDir: [[-1, 0, 0]] };
+    return { keys: gait(body), effort: hold(0.7), camera: CAM.side, props, palmDir: [[-1, 0, 0]] };
   },
 
   neck(params = {}, id = '') {

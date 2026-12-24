@@ -264,14 +264,24 @@ export const LEGS = {
       const hipY = fk(passL).pos.pelvis.y + 0.02;
       const fly = (p) => { const q = ground(p); const dy = hipY - fk(q).pos.pelvis.y; return dy > 0 ? { ...q, root: { ...q.root, pos: [q.root.pos[0], q.root.pos[1] + dy, q.root.pos[2]] } } : q; };
       return {
-        keys: [fly(stride('L', 'R')), passL, fly(stride('R', 'L')), passR], effort: (p) => 0.55 + 0.35 * Math.abs(Math.sin(2 * Math.PI * p)), camera: CAM.side, props: [],
+        keys: [fly(stride('L', 'R')), passL, fly(stride('R', 'L')), passR], effort: (p) => 0.55 + 0.35 * Math.abs(Math.sin(2 * Math.PI * p)), camera: CAM.side, props: [], treadmill: true,
         hands: { shape: 'fist', palm: [-1, 0, 0] },
       };
     }
-    // Lunge: left foot forward, right knee approaches the floor.
+    // Lunge: left foot forward and flat, right knee approaches the floor. The body is placed from the front foot and the rear leg is solved to the
+    // toes, which stay on the same spot. With plant: 'feet' (lowest foot on the floor) the rear toes carried the body and the front foot
+    // hung 13 cm in the air at the bottom (test: foot-slip.test.js).
     const arms = bothArms(ARMS.side);
-    const top = buildPose({ axial: { pelvis: [4, 0, 0] }, legs: { L: leg(32, 32, 'L'), R: leg(-32, -32, 'R', { foot: [35, 0, 0] }) }, arms });
-    const bottom = buildPose({ axial: { pelvis: [6, 0, 0] }, legs: { L: leg(82, -6, 'L'), R: leg(-8, -82, 'R', { foot: [55, 0, 0] }) }, arms });
+    const STRIDE = 0.7; // front ankle to rear toes (m)
+    const pose = (tilt, front, t, s, heel) => place(buildPose({ axial: { pelvis: [tilt, 0, 0] }, legs: { L: front, R: leg(t, s, 'R', { foot: [heel, 0, 0] }) }, arms }), { at: ['foot_L'], y: ANKLE_Y, z: 0.3 });
+    const mk = (tilt, front, heel) => {
+      const poseOf = (t, s) => pose(tilt, front, t, s, heel), F = fk(poseOf(0, -60));
+      const sole = hullPoints(F, 'foot_R', FOOT_HULL), toe = sole.reduce((a, b) => (b.y < a.y ? b : a)), ankle = F.pos.foot_R;
+      const goal = ankle.clone().set(ankle.x, 0.002 + ankle.y - toe.y, 0.3 - STRIDE + ankle.z - toe.z);
+      return poseOf(...rearLegTo(poseOf(0, -60), poseOf, goal));
+    };
+    const top = mk(4, leg(30, 22, 'L'), 45);
+    const bottom = mk(6, leg(78, -6, 'L'), 62);
     return { keys: [bottom, top], effort: lift(0.08), camera: CAM.side, props: params.load === 'dumbbell' ? dumbbells() : [], palmDir: NEUTRAL };
   },
 
@@ -342,7 +352,7 @@ export const LEGS = {
     const mk = (rot, l, arms = bothArms(ARMS.hip)) => place(buildPose({ root: { rot: [rot, 0, 0] }, axial: { neck: [rot < -70 ? 30 : 20, 0, 0] }, legs: l, arms }), { at: ['neck'], y: 0.5, z: -0.3 });
     const feetAt = (l) => (rot) => fk(mk(rot, l)).pos.foot_L.y - ANKLE_Y;
     // Bar in the hip crease, against the front of the pelvis: in every pose the palm is HIP_BAR in front of the hip joint (perpendicular to the torso), converted to the chest frame and given to the arm.
-    const HIP_BAR = 0.155;
+    const HIP_BAR = 0.159;
     const onHips = (rot, l) => {
       const F = fk(mk(rot, l));
       const front = F.pos.pelvis.clone().set(0, 0, 1).applyQuaternion(F.quat.pelvis);
@@ -352,8 +362,12 @@ export const LEGS = {
     // Feet hip width, knees over the feet, toes ~5° out (same as the bridge). It used to be 'wide': thighs 16° apart, toes
     // 25° out; feet 48 cm (3.3x hip width), a "frog" stance (review barbell_hip_thrust #1).
     const lowLegs = legs(112, -20, 'narrow'), highLegs = legs(76, -2, 'narrow');
-    const bottom = onHips(solve(feetAt(lowLegs), -75, -25), lowLegs);
     const top = onHips(solve(feetAt(highLegs), -100, -80), highLegs);
+    // The feet are where they are at the top (shins upright); at the bottom the legs are solved to the same spot. The two poses used to place them
+    // 17 cm apart and the feet slid under the lifter (user report 2026-12-24).
+    const low = solve(feetAt(lowLegs), -75, -25), ankle = fk(top).pos.foot_L;
+    const [t, s] = legTo((t, s) => mk(low, legs(t, s, 'narrow')), [112, -20], ankle.y, ankle.z);
+    const bottom = onHips(low, legs(t, s, 'narrow'));
     return {
       keys: [bottom, top], effort: lift(0.45), camera: CAM.lying,
       props: [{ type: 'barbell', attach: 'hands' }, { type: 'box', variant: 'bench', attach: 'fixed', pos: [0, 0, -0.52], size: [1.0, 0.42, 0.42] }],
@@ -440,7 +454,7 @@ export const LEGS = {
       // Knees on the station's knee pad (NORDIC_PAD + 0.5 cm).
       const mk = (lean) => onKnees(buildPose({
         root: { rot: [lean, 0, 0] }, arms, joints: { hand_L: [-55, 0, 0], hand_R: [-55, 0, 0] },
-        legs: { L: { thigh: dir(-lean, 6, 'L'), shin: dir(-90, 3, 'L'), footLocal: [40, 0, 0] }, R: { thigh: dir(-lean, 6, 'R'), shin: dir(-90, 3, 'R'), footLocal: [40, 0, 0] } },
+        legs: { L: { thigh: legDir(-lean, 6, 'L'), shin: dir(-90, 3, 'L'), footLocal: [40, 0, 0] }, R: { thigh: legDir(-lean, 6, 'R'), shin: dir(-90, 3, 'R'), footLocal: [40, 0, 0] } },
       }), NORDIC_PAD + 0.005);
       return { keys: [mk(0), mk(62)], effort: lift(0.4), camera: CAM.floor, props: [{ type: 'roller', attach: 'ankles', side: 'back', variant: 'nordic' }] };
     }
